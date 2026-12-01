@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Stockma.Application.Identity;
 using Stockma.Application.Identity.Commands;
 using Stockma.Domain.Exceptions;
@@ -25,7 +26,7 @@ public class LoginCommandTests
     public LoginCommandTests() => tenantSettings = new FakeTenantSettingsProvider(tenantContext);
 
     private LoginCommandHandler CreateHandler() =>
-        new(accounts, devices, otps, tokens, sessions, tenantContext, tenantSettings);
+        new(accounts, devices, otps, tokens, sessions, tenantContext, tenantSettings, NullLogger<LoginCommandHandler>.Instance);
 
     private static LoginCommand Command(string? deviceId = DeviceId) =>
         new(Email, Password, deviceId);
@@ -306,5 +307,26 @@ public class LoginCommandTests
 
         devices.CheckedDeviceIds.Should().ContainSingle().Which.Should().Be(DeviceId);
         otps.Issued.Should().ContainSingle().Which.DeviceId.Should().Be(DeviceId);
+    }
+
+    [Fact]
+    public async Task Login_WithPlatformOwnerRole_BypassesSecondFactor()
+    {
+        ArrangeValidUser(PlatformRoles.PlatformOwner);
+        devices.Trusted = false;
+        tenantSettings.RequireSecondFactor = true;
+
+        var result = await CreateHandler().Handle(Command(), default);
+
+        result.RequiresDeviceConfirmation.Should().BeFalse(
+            "el owner de plataforma omite 2FA: es bypass server-side basado en rol DB-backed");
+        result.AccessToken.Should().Be($"jwt-para-{UserId}");
+        result.RefreshToken.Should().Be(FakeRefreshTokenService.IssuedToken);
+        otps.Issued.Should().BeEmpty("no se emite OTP cuando el bypass de plataforma aplica");
+        devices.CheckedDeviceIds.Should().BeEmpty("no se consulta dispositivo confiable en bypass de plataforma");
+        tenantSettings.Reads.Should().Be(0, "el bypass ocurre antes de leer la política 2FA del tenant");
+        tenantContext.SetCalls.Should().ContainSingle().Which.Should().Be(TenantId);
+        tokens.Requests.Should().ContainSingle();
+        tokens.Requests[0].Roles.Should().Contain(PlatformRoles.PlatformOwner);
     }
 }

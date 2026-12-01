@@ -95,4 +95,21 @@ public class SetUserEnabledCommandTests
         trustedDevices.Revocations.Should().BeEmpty();
         refreshTokens.UserRevocations.Should().BeEmpty();
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SetEnabled_ForAPlatformOwnerUser_IsRejectedWithoutSideEffects(bool enabled)
+    {
+        accounts.CurrentRole = PlatformRoles.PlatformOwner;
+
+        Func<Task> act = () => CreateHandler().Handle(new SetUserEnabledCommand(UserId, enabled), default);
+
+        await act.Should()
+            .ThrowAsync<ValidationFailedException>()
+            .WithMessage("*rol de plataforma*");
+        accounts.AccountEnabledSet.Should().BeNull();
+        trustedDevices.Revocations.Should().BeEmpty();
+        refreshTokens.UserRevocations.Should().BeEmpty();
+    }
 }

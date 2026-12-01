@@ -33,3 +33,5 @@ Thumbs.db
 # viven sólo en disco. Las specs los referencian por ruta, nunca replican su copy.
 specs/**/*.html
 specs/**/*.html.map
+
+.atl/

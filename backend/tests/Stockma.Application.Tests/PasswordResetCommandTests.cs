@@ -186,4 +186,20 @@ public class PasswordResetCommandTests
             .ContainSingle("fail-closed a la T061/T068: primero se corta el acceso, aunque la contraseña después falle");
         accounts.PasswordSet.Should().BeNull();
     }
+
+    [Fact]
+    public async Task AdminReset_ForAPlatformOwnerUser_IsRejectedWithoutSideEffects()
+    {
+        accounts.CurrentRole = PlatformRoles.PlatformOwner;
+
+        Func<Task> act = () => CreateAdminResetHandler()
+            .Handle(new ResetUserPasswordCommand(UserId, "Nueva-Larga-1"), default);
+
+        await act.Should()
+            .ThrowAsync<ValidationFailedException>()
+            .WithMessage("*rol de plataforma*");
+        refreshTokens.UserRevocations.Should().BeEmpty();
+        deviceOtps.Invalidations.Should().BeEmpty();
+        accounts.PasswordSet.Should().BeNull();
+    }
 }

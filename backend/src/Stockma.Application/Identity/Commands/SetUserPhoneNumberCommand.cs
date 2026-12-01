@@ -1,4 +1,5 @@
 using MediatR;
+using Stockma.Domain.Exceptions;
 using Stockma.Domain.ValueObjects;
 
 namespace Stockma.Application.Identity.Commands;
@@ -19,6 +20,12 @@ public sealed class SetUserPhoneNumberCommandHandler(
         SetUserPhoneNumberCommand command,
         CancellationToken cancellationToken)
     {
+        if (await accounts.IsInRoleAsync(command.UserId, PlatformRoles.PlatformOwner, cancellationToken))
+        {
+            throw new ValidationFailedException(
+                "No se puede modificar el teléfono de una cuenta con rol de plataforma por esta vía.");
+        }
+
         var phoneNumber = PhoneNumber.Parse(command.PhoneNumber);
 
         await trustedDevices.RevokeAsync(command.UserId, null, cancellationToken);

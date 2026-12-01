@@ -259,6 +259,18 @@ public sealed class UserAccounts(
         return roles.FirstOrDefault() ?? TenantRoles.Member;
     }
 
+    public async Task<bool> IsInRoleAsync(Guid userId, string role, CancellationToken cancellationToken = default)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString()) ?? throw new UserNotFoundException(userId);
+
+        if (user.TenantId != context.CurrentTenantId)
+        {
+            throw new UserNotFoundException(userId);
+        }
+
+        return await userManager.IsInRoleAsync(user, role);
+    }
+
     public async Task<int> CountOtherTenantAdminsAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var admins = await userManager.GetUsersInRoleAsync(TenantRoles.TenantAdmin);

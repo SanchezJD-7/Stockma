@@ -88,6 +88,17 @@ public class RegisterUserCommandTests
                 "ADR-005: el admin de plataforma no es un rol de tenant; sólo TenantAdmin y Member");
     }
 
+    [Fact]
+    public async Task Register_WithPlatformOwnerRole_IsRejected()
+    {
+        Func<Task> act = () => CreateHandler().Handle(Command(role: PlatformRoles.PlatformOwner), default);
+
+        await act.Should()
+            .ThrowAsync<ValidationFailedException>(
+                "PlatformOwner es un rol de plataforma, no asignable por tenant-admin");
+        accounts.Created.Should().BeNull();
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

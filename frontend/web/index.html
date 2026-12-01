@@ -8,7 +8,7 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Stockma" />
-    <meta property="og:title" content="Stockma-app" />
+    <meta property="og:title" content="Stockma" />
     <meta property="og:description" content="Tu negocio centralizado y automatizado" />
     <meta property="og:url" content="https://stockma-app.vercel.app/" />
     <meta property="og:image" content="https://stockma-app.vercel.app/og-image.png" />
@@ -17,7 +17,7 @@
     <meta property="og:locale" content="es_CO" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Stockma-app" />
+    <meta name="twitter:title" content="Stockma" />
     <meta name="twitter:description" content="Tu negocio centralizado y automatizado" />
     <meta name="twitter:image" content="https://stockma-app.vercel.app/og-image.png" />
 
@@ -32,9 +32,8 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>Stockma-app</title>
+    <title>Stockma</title>
     <script>
-      // Aplica el tema guardado antes del primer pintado (igual que la app real).
       try {
         var guardado = localStorage.getItem('stockma-theme')
         if (guardado === 'light' || guardado === 'dark') {
@@ -42,11 +41,10 @@
         } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
           document.documentElement.dataset.theme = 'dark'
         }
-      } catch {
-        /* sin almacenamiento: queda en claro */
-      }
+      } catch {}
     </script>
   </head>
+
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

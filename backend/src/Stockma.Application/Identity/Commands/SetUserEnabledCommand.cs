@@ -15,6 +15,12 @@ public sealed class SetUserEnabledCommandHandler(
 {
     public async Task<SetUserEnabledResult> Handle(SetUserEnabledCommand command, CancellationToken cancellationToken)
     {
+        if (await accounts.IsInRoleAsync(command.UserId, PlatformRoles.PlatformOwner, cancellationToken))
+        {
+            throw new ValidationFailedException(
+                "No se puede modificar el estado de una cuenta con rol de plataforma por esta vía.");
+        }
+
         var role = await accounts.GetRoleAsync(command.UserId, cancellationToken);
 
         if (!command.Enabled)

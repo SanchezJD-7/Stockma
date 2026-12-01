@@ -65,6 +65,7 @@ public sealed class FakeUserAccounts : IUserAccounts
 
     public bool UserExists { get; set; } = true;
     public string CurrentRole { get; set; } = TenantRoles.Member;
+    public HashSet<string> CurrentRoles { get; } = new(StringComparer.Ordinal);
     public int OtherTenantAdmins { get; set; }
     public (Guid UserId, string Role)? RoleSet { get; private set; }
 
@@ -76,6 +77,17 @@ public sealed class FakeUserAccounts : IUserAccounts
         }
 
         return Task.FromResult(CurrentRole);
+    }
+
+    public Task<bool> IsInRoleAsync(Guid userId, string role, CancellationToken cancellationToken = default)
+    {
+        if (!UserExists)
+        {
+            throw new UserNotFoundException(userId);
+        }
+
+        return Task.FromResult(
+            string.Equals(CurrentRole, role, StringComparison.Ordinal) || CurrentRoles.Contains(role));
     }
 
     public Task<int> CountOtherTenantAdminsAsync(Guid userId, CancellationToken cancellationToken = default) =>
