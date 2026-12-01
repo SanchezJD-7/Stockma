@@ -35,3 +35,5 @@ specs/**/*.html
 specs/**/*.html.map
 
 .atl/
+
+ops/runbook.md
