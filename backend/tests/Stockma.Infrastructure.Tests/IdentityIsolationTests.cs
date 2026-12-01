@@ -286,7 +286,7 @@ public class IdentityIsolationTests(PostgresFixture postgres) : IClassFixture<Po
 
         rows.Should()
             .BeEquivalentTo(
-                [TenantRoles.Member, TenantRoles.TenantAdmin],
-                "T062: no puede existir un tenant sin roles disponibles al crear su primer usuario");
+                [TenantRoles.Member, TenantRoles.TenantAdmin, PlatformRoles.PlatformOwner],
+                "T062: no puede existir un tenant sin roles disponibles al crear su primer usuario; PlatformOwner es rol de plataforma seeded separado de la taxonomía tenant");
     }
 }

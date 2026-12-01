@@ -22,6 +22,12 @@ public sealed class SetUserRoleCommandHandler(
             throw new ValidationFailedException($"'{command.Role}' no es un rol de tenant. Valores admitidos: {string.Join(", ", TenantRoles.All)}.");
         }
 
+        if (await accounts.IsInRoleAsync(command.UserId, PlatformRoles.PlatformOwner, cancellationToken))
+        {
+            throw new ValidationFailedException(
+                "No se puede modificar el rol de una cuenta con rol de plataforma por esta vía.");
+        }
+
         var currentRole = await accounts.GetRoleAsync(command.UserId, cancellationToken);
 
         if (currentRole == role)

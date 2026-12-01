@@ -17,6 +17,8 @@ public interface IUserAccounts
 
     Task<string> GetRoleAsync(Guid userId, CancellationToken cancellationToken = default);
 
+    Task<bool> IsInRoleAsync(Guid userId, string role, CancellationToken cancellationToken = default);
+
     Task<int> CountOtherTenantAdminsAsync(Guid userId, CancellationToken cancellationToken = default);
 
     Task SetRoleAsync(Guid userId, string role, CancellationToken cancellationToken = default);

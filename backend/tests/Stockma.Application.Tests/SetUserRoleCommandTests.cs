@@ -64,6 +64,7 @@ public class SetUserRoleCommandTests
 
     [Theory]
     [InlineData("SuperAdmin")]
+    [InlineData(PlatformRoles.PlatformOwner)]
     [InlineData("")]
     [InlineData(null)]
     public async Task SetRole_WithAnUnknownRole_TouchesNothing(string? role)
@@ -73,6 +74,21 @@ public class SetUserRoleCommandTests
         Func<Task> act = () => CreateHandler().Handle(new SetUserRoleCommand(UserId, role!), default);
 
         await act.Should().ThrowAsync<ValidationFailedException>();
+        accounts.RoleSet.Should().BeNull();
+        refreshTokens.UserRevocations.Should().BeEmpty();
+        trustedDevices.Revocations.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task SetRole_ForAPlatformOwnerUser_IsRejectedWithoutSideEffects()
+    {
+        accounts.CurrentRole = PlatformRoles.PlatformOwner;
+
+        Func<Task> act = () => CreateHandler().Handle(new SetUserRoleCommand(UserId, TenantRoles.Member), default);
+
+        await act.Should()
+            .ThrowAsync<ValidationFailedException>()
+            .WithMessage("*rol de plataforma*");
         accounts.RoleSet.Should().BeNull();
         refreshTokens.UserRevocations.Should().BeEmpty();
         trustedDevices.Revocations.Should().BeEmpty();

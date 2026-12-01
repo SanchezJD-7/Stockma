@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Stockma.Application.Common;
 using Stockma.Application.Tenants;
 using Stockma.Domain.Exceptions;
@@ -18,7 +19,8 @@ public sealed class LoginCommandHandler(
     IJwtTokenService tokens,
     IRefreshTokenService sessions,
     ITenantContext tenantContext,
-    ITenantSettingsProvider tenantSettings) : IRequestHandler<LoginCommand, LoginResult>
+    ITenantSettingsProvider tenantSettings,
+    ILogger<LoginCommandHandler> logger) : IRequestHandler<LoginCommand, LoginResult>
 {
     public async Task<LoginResult> Handle(LoginCommand command, CancellationToken cancellationToken)
     {
@@ -28,6 +30,15 @@ public sealed class LoginCommandHandler(
             ?? throw new InvalidCredentialsException();
 
         tenantContext.Set(identity.TenantId);
+
+        if (identity.Roles.Contains(PlatformRoles.PlatformOwner))
+        {
+            logger.LogInformation(
+                "Platform owner login bypassed second factor. UserId={UserId} TenantId={TenantId}",
+                identity.UserId,
+                identity.TenantId);
+            return await IssueTokensAsync(identity, deviceId, cancellationToken);
+        }
 
         if (!await tenantSettings.RequireSecondFactorAsync(cancellationToken))
         {

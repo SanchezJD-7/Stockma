@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Stockma.Application.Identity;
 using Stockma.Application.Identity.Commands;
 using Stockma.Domain.Exceptions;
 
@@ -71,6 +72,22 @@ public class SetUserPhoneNumberCommandTests
         await act.Should().ThrowAsync<ValidationFailedException>();
 
         trustedDevices.Revocations.Should().BeEmpty("la validación va antes de cualquier efecto secundario");
+        refreshTokens.UserRevocations.Should().BeEmpty();
+        deviceOtps.Invalidations.Should().BeEmpty();
+        accounts.PhoneNumberSet.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task SetPhoneNumber_ForAPlatformOwnerUser_IsRejectedWithoutSideEffects()
+    {
+        accounts.CurrentRole = PlatformRoles.PlatformOwner;
+
+        Func<Task> act = () => CreateHandler().Handle(new SetUserPhoneNumberCommand(UserId, ValidPhone), default);
+
+        await act.Should()
+            .ThrowAsync<ValidationFailedException>()
+            .WithMessage("*rol de plataforma*");
+        trustedDevices.Revocations.Should().BeEmpty();
         refreshTokens.UserRevocations.Should().BeEmpty();
         deviceOtps.Invalidations.Should().BeEmpty();
         accounts.PhoneNumberSet.Should().BeNull();
