@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { MutedText, PageTitle } from '../../../../styles/components/texts.styles'
 import { AuthLayout } from '../AuthLayout/AuthLayout'
 import { SessionScreen } from './AuthFlow.styles'
@@ -9,6 +9,7 @@ import { SessionExpiryModal } from '../SessionExpiryModal/SessionExpiryModal'
 import { DeviceOtpForm } from '../DeviceOtpForm/DeviceOtpForm'
 import { LoginPage } from '../LoginPage/LoginPage'
 import PlatformService from '../../../../services/platform-service'
+import { FullScreenProgress } from '../../../../shared/components/FullScreenProgress/FullScreenProgress'
 
 type Screen =
   { name: 'login'; email?: string } | { name: 'otp'; email: string } | { name: 'session' }
@@ -22,8 +23,38 @@ export function AuthFlow() {
   const setSession = useAuthStore((state) => state.setSession)
   const [screen, setScreen] = useState<Screen>(session ? { name: 'session' } : { name: 'login' })
   const [otpSentAt, setOtpSentAt] = useState<number | null>(null)
+  const [checkingSession, setCheckingSession] = useState(Boolean(useAuthStore.getState().session))
+  const profileCheckedRef = useRef(false)
 
   const { warningSecondsLeft, keepSession, logout } = useSessionRenewer()
+
+  useEffect(() => {
+    const currentSession = useAuthStore.getState().session
+    if (!currentSession || profileCheckedRef.current) {
+      setCheckingSession(false)
+      return
+    }
+
+    let active = true
+    void platformService
+      .getProfile()
+      .then((profile) => {
+        profileCheckedRef.current = true
+        if (active && profile.role === 'PlatformOwner') {
+          window.location.href = '/owner'
+          return
+        }
+        if (active) setCheckingSession(false)
+      })
+      .catch(() => {
+        profileCheckedRef.current = true
+        if (active) setCheckingSession(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   async function handleAuthenticated(
     accessToken: string,
@@ -35,16 +66,23 @@ export function AuthFlow() {
 
     try {
       const profile = await platformService.getProfile()
+      profileCheckedRef.current = true
       if (profile.role === 'PlatformOwner') {
         window.location.href = '/owner'
         return
       }
-    } catch {}
+    } catch {
+      profileCheckedRef.current = true
+    }
 
     setScreen({ name: 'session' })
   }
 
   if (screen.name === 'session' && session) {
+    if (checkingSession) {
+      return <FullScreenProgress />
+    }
+
     return (
       <>
         <SessionScreen>

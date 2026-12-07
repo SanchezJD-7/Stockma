@@ -119,13 +119,20 @@ describe('AuthFlow', () => {
 
   it('vuelve al login cuando la sesión vence con la pestaña abierta', async () => {
     vi.useFakeTimers()
-    useAuthStore.getState().setSession('abc', 60)
+    mockApi(json(403, { errorCode: 'FORBIDDEN' }))
+    useAuthStore.getState().setSession('abc', 3600, 1)
 
     render(<AuthFlow />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    await act(async () => {
+      await Promise.resolve()
+    })
     expect(screen.getByText('Sesión iniciada')).toBeTruthy()
 
     await act(async () => {
-      vi.advanceTimersByTime(60_000)
+      await vi.advanceTimersByTimeAsync(2_000)
     })
 
     expect(screen.queryByText('Sesión iniciada')).toBeNull()

@@ -67,6 +67,13 @@ El sistema MUST reutilizar el login existente y dirigir al owner al shell owner 
 - AND el frontend MUST cargar `/api/platform/profile`
 - AND MUST redirigir a `/owner`
 
+#### Scenario: Owner con sesión activa abre login
+
+- GIVEN un `PlatformOwner` con sesión activa
+- WHEN navega a `/login`
+- THEN el frontend MUST redirigir a `/owner`
+- AND MUST NOT mostrar la pantalla genérica de sesión iniciada
+
 #### Scenario: Usuario tenant conserva flujo actual
 
 - GIVEN un usuario tenant no-owner
@@ -92,6 +99,14 @@ El frontend MUST proveer un shell owner con estructura y navegación equivalente
 - WHEN navega a Dashboard, Tenants, Ingresos, Usuarios y roles o Actividad
 - THEN el sistema MUST mostrar placeholder protegido (sin datos reales de negocio)
 - AND MUST NOT exponer lógica de SDDs 2-4
+
+#### Scenario: Ruta owner inexistente
+
+- GIVEN un `PlatformOwner` autenticado
+- WHEN navega a una ruta bajo `/owner/*` que no existe
+- THEN el frontend MUST mostrar mensaje de ruta no disponible
+- AND MUST ofrecer acción para volver a `/owner`
+- AND MUST NOT mostrar mensaje de permisos insuficientes
 
 ### Requirement: Perfil owner real (MVP)
 
