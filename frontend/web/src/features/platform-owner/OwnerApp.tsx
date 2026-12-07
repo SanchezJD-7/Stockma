@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import AuthService from '../../services/auth-service'
 import type { PlatformProfile } from '../../services/platform-service'
 import { useAuthStore } from '../auth/store/auth-store'
@@ -82,11 +82,15 @@ export function OwnerApp({
   if (!isOwnerRoute(pathname)) {
     return (
       <AccessDeniedPage
-        chipLabel='Permisos insuficientes'
-        title='Acceso denegado'
-        description='No tienes permisos para acceder a esta sección. Inicia sesión con una cuenta autorizada.'
-        actionLabel='Ir al login'
-        actionHref='/login'
+        chipLabel='Ruta no encontrada'
+        title='Página no disponible'
+        description={
+          <>
+            La ruta <strong>{pathname}</strong> no está disponible o no existe.
+          </>
+        }
+        actionLabel='Volver'
+        actionHref='/owner'
         actionIcon={<LoginOutlinedIcon aria-hidden='true' />}
       />
     )

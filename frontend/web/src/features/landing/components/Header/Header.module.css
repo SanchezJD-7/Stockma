@@ -112,10 +112,7 @@ button.menuToggle {
     gap: 10px;
     padding: 16px;
     border-top: 1px solid var(--color-border);
-    /* Overlay en vez de flujo: abrir/cerrar el menú no debe cambiar la altura
-       del header, o el destino de scrollIntoView se calcula con el panel
-       abierto y la sección queda desalineada al cerrarse. */
-    background: color-mix(in srgb, var(--color-bg-page) 94%, transparent);
+    background: var(--color-bg-surface);
     backdrop-filter: blur(12px);
     text-align: center;
     animation: navDropDown 220ms ease;
