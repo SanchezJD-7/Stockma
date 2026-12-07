@@ -79,6 +79,10 @@ export function OwnerApp({
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   if (!isOwnerRoute(pathname)) {
     return (
       <AccessDeniedPage
