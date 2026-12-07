@@ -38,6 +38,4 @@ specs/**/*.html.map
 
 ops/runbook.md
 
-# Local agent instructions
 frontend/web/AGENTS.md
-
