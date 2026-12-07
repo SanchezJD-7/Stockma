@@ -1,11 +1,14 @@
 .access-denied {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px;
   background: var(--owner-bg);
   color: var(--owner-text);
   font-family: var(--font-family);
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .access-denied__card {
@@ -45,11 +48,12 @@
   color: var(--owner-muted);
   font-size: var(--fs-12);
   font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .access-denied__title {
   margin: 16px 0 0;
-  font-size: var(--fs-28);
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
   line-height: 1.2;
   color: var(--owner-heading);
   letter-spacing: -0.02em;
@@ -58,7 +62,7 @@
 .access-denied__description {
   margin: 12px auto 0;
   max-width: 360px;
-  font-size: var(--fs-12);
+  font-size: var(--fs-14);
   line-height: 1.6;
   color: var(--owner-text-secondary);
 }
@@ -69,26 +73,26 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 24px;
-  border: none;
-  background-color: var(--color-primary);
-  color: var(--color-primary-contrast);
-  font-family: var(--font-family);
-  font-size: var(--fs-12);
-  font-weight: 500;
+  flex-wrap: nowrap;
   white-space: nowrap;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid var(--brand-navy);
+  background: var(--brand-navy);
+  color: var(--color-white);
+  font-size: var(--fs-14);
+  font-weight: 600;
   text-decoration: none;
-  cursor: pointer;
   transition:
     background-color 120ms ease,
-    color 120ms ease,
-    border-color 120ms ease;
+    border-color 120ms ease,
+    color 120ms ease;
 }
 
 .access-denied__action:hover {
-  background-color: var(--color-primary-active);
+  background: var(--brand-teal);
+  border-color: var(--brand-teal);
 }
 
 .access-denied__action:focus-visible {
@@ -97,5 +101,5 @@
 }
 
 .access-denied__action svg {
-  font-size: var(--fs-18);
+  font-size: var(--fs-20);
 }
