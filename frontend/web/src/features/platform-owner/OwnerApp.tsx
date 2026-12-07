@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import AuthService from '../../services/auth-service'
 import type { PlatformProfile } from '../../services/platform-service'
 import { useAuthStore } from '../auth/store/auth-store'
@@ -79,6 +79,11 @@ export function OwnerApp({
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    const content = document.querySelector<HTMLElement>('.owner-shell__content')
+    content?.scrollTo(0, 0)
+  }, [pathname])
   if (!isOwnerRoute(pathname)) {
     return (
       <AccessDeniedPage

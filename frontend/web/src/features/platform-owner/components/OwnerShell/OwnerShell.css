@@ -1,5 +1,6 @@
 .owner-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--owner-bg);
   color: var(--owner-text);
   font-family: var(--font-family);

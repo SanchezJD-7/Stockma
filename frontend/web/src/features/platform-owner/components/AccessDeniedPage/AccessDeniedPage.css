@@ -1,11 +1,14 @@
 .access-denied {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px;
   background: var(--owner-bg);
   color: var(--owner-text);
   font-family: var(--font-family);
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .access-denied__card {
@@ -50,7 +53,7 @@
 
 .access-denied__title {
   margin: 16px 0 0;
-  font-size: var(--fs-28);
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
   line-height: 1.2;
   color: var(--owner-heading);
   letter-spacing: -0.02em;
@@ -69,7 +72,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   min-height: 44px;
   padding: 0 20px;
   border-radius: 8px;
