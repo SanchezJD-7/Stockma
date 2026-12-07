@@ -1,11 +1,14 @@
-﻿import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
+import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined'
+import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined'
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
+import { useState } from 'react'
 import logoHorizontal from '../../../../assets/Stockma_horizontal.png'
 import logoHorizontalDark from '../../../../assets/Stockma_horizontal_dark.png'
 import { OWNER_ROUTES } from '../../owner-routes'
@@ -40,7 +43,13 @@ export function OwnerShell({
   onLogout,
   children,
 }: Props) {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const isProfile = pathname === '/owner/profile'
+
+  function handleNavigate(path: string) {
+    onNavigate(path)
+    setIsMobileMenuOpen(false)
+  }
 
   return (
     <div className='owner-shell'>
@@ -57,7 +66,7 @@ export function OwnerShell({
               type='button'
               className={`owner-shell__nav-button${item.path === pathname ? ' is-active' : ''}`}
               data-label={item.label}
-              onClick={() => onNavigate(item.path)}
+              onClick={() => handleNavigate(item.path)}
             >
               <item.Icon aria-hidden='true' />
               <span className='owner-shell__nav-label label'>{item.label}</span>
@@ -85,6 +94,21 @@ export function OwnerShell({
           <div className='owner-shell__topbar-right'>
             <button
               type='button'
+              id='owner-mobile-menu-toggle'
+              className='owner-shell__icon-button owner-shell__mobile-menu-toggle'
+              aria-label={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls='owner-mobile-nav'
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+            >
+              {isMobileMenuOpen ? (
+                <CloseOutlinedIcon aria-hidden='true' />
+              ) : (
+                <MenuOutlinedIcon aria-hidden='true' />
+              )}
+            </button>
+            <button
+              type='button'
               id='theme-toggle'
               className='owner-shell__theme-button'
               aria-label='Cambiar tema'
@@ -102,7 +126,7 @@ export function OwnerShell({
               id='profile-btn'
               className={`owner-shell__avatar-button${isProfile ? ' is-active' : ''}`}
               aria-label='Abrir mi perfil'
-              onClick={() => onNavigate('/owner/profile')}
+              onClick={() => handleNavigate('/owner/profile')}
             >
               <span className='owner-shell__avatar' id='user-avatar' data-avatar='true'>
                 {avatarDataUrl ? (
@@ -127,6 +151,23 @@ export function OwnerShell({
             </button>
           </div>
         </header>
+        <nav
+          id='owner-mobile-nav'
+          className={`owner-shell__mobile-nav${isMobileMenuOpen ? ' is-open' : ''}`}
+          aria-label='Navegación móvil'
+          hidden={!isMobileMenuOpen}
+        >
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.path}
+              type='button'
+              className={`owner-shell__mobile-nav-button${item.path === pathname ? ' is-active' : ''}`}
+              onClick={() => handleNavigate(item.path)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
         <div className='owner-shell__content'>{children}</div>
       </div>
     </div>

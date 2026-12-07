@@ -5,7 +5,7 @@ import './AccessDeniedPage.css'
 type Props = {
   chipLabel: string
   title: string
-  description: string
+  description: ReactNode
   actionLabel: string
   actionHref: string
   actionIcon: ReactNode
