@@ -92,7 +92,7 @@ export function useSessionRenewer() {
       return
     }
 
-    const interval = setInterval(async () => {
+    const tick = async () => {
       const current = useAuthStore.getState().session
       if (!current) return
 
@@ -127,6 +127,11 @@ export function useSessionRenewer() {
       } catch {
         clearSession()
       }
+    }
+
+    void tick()
+    const interval = setInterval(() => {
+      void tick()
     }, CHECK_INTERVAL_MS)
 
     return () => clearInterval(interval)
