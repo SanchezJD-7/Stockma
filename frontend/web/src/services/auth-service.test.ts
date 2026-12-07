@@ -27,7 +27,13 @@ describe('AuthService.login', () => {
       password: 'p',
       deviceId: 'd'.repeat(16),
     })
-    expect(result).toEqual({ kind: 'authenticated', accessToken: 'abc', expiresIn: 3600 })
+    expect(result).toEqual({
+      kind: 'authenticated',
+      accessToken: 'abc',
+      expiresIn: 3600,
+      sessionIdleTimeoutSeconds: 1800,
+      refreshToken: '',
+    })
   })
 
   it('devuelve requires-confirmation cuando el dispositivo es desconocido', async () => {

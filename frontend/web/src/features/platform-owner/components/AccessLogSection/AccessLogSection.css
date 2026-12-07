@@ -1,0 +1,55 @@
+.owner-profile__access-list {
+  padding: 6px 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.owner-profile__access-list::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.owner-profile__access-list::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.owner-profile__access-list::-webkit-scrollbar-button:start:decrement,
+.owner-profile__access-list::-webkit-scrollbar-button:end:increment,
+.owner-profile__access-list::-webkit-scrollbar-button:vertical:start:decrement,
+.owner-profile__access-list::-webkit-scrollbar-button:vertical:end:increment {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.owner-profile__access-list::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+.owner-profile__access-list::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+.owner-profile__access-list::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.owner-profile__access-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--owner-border);
+}
+.owner-profile__access-item:first-of-type {
+  border-top: none;
+}
+.owner-profile__access-date {
+  font-size: var(--fs-13);
+  color: var(--owner-text);
+  font-weight: 600;
+}
+.owner-profile__access-device {
+  font-size: var(--fs-12);
+  color: var(--owner-muted);
+  margin-top: 3px;
+  word-break: break-word;
+}

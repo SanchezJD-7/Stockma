@@ -1,0 +1,77 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { OwnerApp } from './OwnerApp'
+import { useAuthStore } from '../auth/store/auth-store'
+import { json, mockApi, restoreHttp } from '../../shared/http.testkit'
+
+const profile = {
+  userId: '11111111-1111-1111-1111-111111111111',
+  tenantId: '22222222-2222-2222-2222-222222222222',
+  email: 'owner@stockma.local',
+  displayName: 'Owner Stockma',
+  role: 'PlatformOwner',
+  phoneNumber: '+573001112233',
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  document.documentElement.removeAttribute('data-theme')
+  useAuthStore.setState({
+    session: {
+      accessToken: 'token',
+      expiresAt: Date.now() + 60_000,
+      sessionIdleTimeoutSeconds: 1800,
+      refreshToken: 'refresh-token',
+      refreshedAt: Date.now(),
+    },
+    refreshKey: 0,
+  })
+})
+
+afterEach(() => {
+  restoreHttp()
+})
+
+describe('OwnerApp shell', () => {
+  it('renderiza navegación y perfil del owner', async () => {
+    mockApi(json(200, profile))
+
+    render(<OwnerApp pathname='/owner/profile' profile={profile} />)
+
+    expect((await screen.findAllByText('Owner Stockma')).length).toBeGreaterThan(0)
+    await screen.findByRole('button', { name: /dashboard/i })
+    await screen.findByRole('button', { name: /tenants/i })
+    await screen.findByRole('button', { name: /ingresos/i })
+    await screen.findByRole('button', { name: /usuarios y roles/i })
+    await screen.findByRole('button', { name: /actividad/i })
+    expect(screen.getAllByRole('button', { name: /mi perfil/i }).length).toBeGreaterThan(0)
+  })
+
+  it('cambia tema y lo persiste', async () => {
+    mockApi(json(200, profile))
+
+    render(<OwnerApp pathname='/owner' profile={profile} />)
+    await screen.findByRole('button', { name: /dashboard/i })
+
+    const toggle = screen.getByRole('button', { name: /cambiar tema/i })
+    fireEvent.click(toggle)
+
+    await waitFor(() => {
+      expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+      expect(localStorage.getItem('stockma.owner.theme')).toBe('dark')
+    })
+  })
+
+  it('ejecuta logout y limpia sesion', async () => {
+    mockApi(json(200, profile), json(200, {}))
+
+    render(<OwnerApp pathname='/owner' profile={profile} />)
+    await screen.findByRole('button', { name: /dashboard/i })
+
+    fireEvent.click(screen.getByRole('button', { name: /salir|cerrar sesi/i }))
+
+    await waitFor(() => {
+      expect(useAuthStore.getState().session).toBeNull()
+    })
+  })
+})

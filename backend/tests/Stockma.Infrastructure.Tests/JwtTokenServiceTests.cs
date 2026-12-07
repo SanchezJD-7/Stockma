@@ -11,6 +11,7 @@ public class JwtTokenServiceTests
 {
     private static readonly Guid TenantId = Guid.Parse("11111111-1111-1111-1111-111111111111");
     private static readonly Guid UserId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    private static readonly Guid SessionId = Guid.Parse("33333333-3333-3333-3333-333333333333");
     private static readonly DateTimeOffset Now = new(2026, 9, 7, 10, 0, 0, TimeSpan.Zero);
 
     private const string SigningKey = "clave-de-firma-de-al-menos-32-bytes-para-hmac-sha256";
@@ -34,7 +35,7 @@ public class JwtTokenServiceTests
     [Fact]
     public void Create_PutsTheUserIdInSub()
     {
-        var token = CreateService().Create(UserId, TenantId, [TenantRoles.Member]);
+        var token = CreateService().Create(UserId, TenantId, SessionId, [TenantRoles.Member]);
 
         ClaimOf(token.Value, JwtRegisteredClaimNames.Sub)
             .Should()
@@ -44,7 +45,7 @@ public class JwtTokenServiceTests
     [Fact]
     public void Create_PutsTheTenantIdInTid()
     {
-        var token = CreateService().Create(UserId, TenantId, [TenantRoles.Member]);
+        var token = CreateService().Create(UserId, TenantId, SessionId, [TenantRoles.Member]);
 
         ClaimOf(token.Value, StockmaClaimTypes.TenantId)
             .Should()
@@ -54,7 +55,7 @@ public class JwtTokenServiceTests
     [Fact]
     public void Create_PutsEveryRoleInTheToken()
     {
-        var token = CreateService().Create(UserId, TenantId, [TenantRoles.TenantAdmin, TenantRoles.Member]);
+        var token = CreateService().Create(UserId, TenantId, SessionId, [TenantRoles.TenantAdmin, TenantRoles.Member]);
 
         Decode(token.Value)
             .Claims.Where(claim => claim.Type == StockmaClaimTypes.Role)
@@ -66,31 +67,31 @@ public class JwtTokenServiceTests
     }
 
     [Fact]
-    public void Create_ExpiresWithinFifteenMinutes()
+    public void Create_ExpiresWithinConfiguredMinutes()
     {
-        var token = CreateService().Create(UserId, TenantId, [TenantRoles.Member]);
+        var token = CreateService().Create(UserId, TenantId, SessionId, [TenantRoles.Member]);
 
         Decode(token.Value)
             .ValidTo
             .Should()
-            .BeOnOrBefore(Now.AddMinutes(15).UtcDateTime, "ADR-019: el JWT DEBE expirar en <= 15 min");
+            .BeOnOrBefore(Now.AddMinutes(15).UtcDateTime, "el JWT expira dentro de la vigencia configurada");
     }
 
     [Fact]
     public void Create_ReportsExpiryInSecondsWithinTheContractCap()
     {
-        var token = CreateService().Create(UserId, TenantId, [TenantRoles.Member]);
+        var token = CreateService().Create(UserId, TenantId, SessionId, [TenantRoles.Member]);
 
         token.ExpiresInSeconds
             .Should()
             .BePositive()
-            .And.BeLessThanOrEqualTo(900, "contrato: expiresIn <= 900");
+            .And.BeLessThanOrEqualTo(3600, "contrato: expiresIn <= 3600 (1 hora)");
     }
 
     [Fact]
     public void Create_UsesTheConfiguredIssuerAndAudience()
     {
-        var token = CreateService().Create(UserId, TenantId, [TenantRoles.Member]);
+        var token = CreateService().Create(UserId, TenantId, SessionId, [TenantRoles.Member]);
         var decoded = Decode(token.Value);
 
         decoded.Issuer.Should().Be("stockma");
@@ -100,7 +101,7 @@ public class JwtTokenServiceTests
     [Fact]
     public void Create_SignsWithTheConfiguredKey()
     {
-        var token = CreateService().Create(UserId, TenantId, [TenantRoles.Member]);
+        var token = CreateService().Create(UserId, TenantId, SessionId, [TenantRoles.Member]);
 
         var act = () => new JwtSecurityTokenHandler().ValidateToken(
             token.Value,
@@ -120,7 +121,7 @@ public class JwtTokenServiceTests
     [Fact]
     public void Create_TokenSignedWithAnotherKey_DoesNotValidate()
     {
-        var token = CreateService().Create(UserId, TenantId, [TenantRoles.Member]);
+        var token = CreateService().Create(UserId, TenantId, SessionId, [TenantRoles.Member]);
 
         var act = () => new JwtSecurityTokenHandler().ValidateToken(
             token.Value,
@@ -139,12 +140,12 @@ public class JwtTokenServiceTests
     }
 
     [Fact]
-    public void Service_RejectsAnExpiryBeyondTheNfrCap()
+    public void Service_RejectsAnExpiryBeyondTheCap()
     {
-        var act = () => CreateService(Options(expiresMinutes: 16));
+        var act = () => CreateService(Options(expiresMinutes: 61));
 
         act.Should()
-            .Throw<ArgumentOutOfRangeException>("NFR-004 es un techo, no una sugerencia")
+            .Throw<ArgumentOutOfRangeException>("el techo de expiraciÛn es una regla, no una sugerencia")
             .WithParameterName("ExpiresMinutes");
     }
 
@@ -172,7 +173,7 @@ public class JwtTokenServiceTests
     [Fact]
     public void Create_RejectsAnEmptyUserId()
     {
-        var act = () => CreateService().Create(Guid.Empty, TenantId, [TenantRoles.Member]);
+        var act = () => CreateService().Create(Guid.Empty, TenantId, SessionId, [TenantRoles.Member]);
 
         act.Should().Throw<ArgumentException>().WithParameterName("userId");
     }
@@ -180,7 +181,7 @@ public class JwtTokenServiceTests
     [Fact]
     public void Create_RejectsAnEmptyTenantId()
     {
-        var act = () => CreateService().Create(UserId, Guid.Empty, [TenantRoles.Member]);
+        var act = () => CreateService().Create(UserId, Guid.Empty, SessionId, [TenantRoles.Member]);
 
         act.Should()
             .Throw<ArgumentException>("un JWT sin tid dejar√≠a al portador fuera de todo aislamiento")
@@ -192,8 +193,8 @@ public class JwtTokenServiceTests
     {
         var service = CreateService();
 
-        var first = ClaimOf(service.Create(UserId, TenantId, [TenantRoles.Member]).Value, JwtRegisteredClaimNames.Jti);
-        var second = ClaimOf(service.Create(UserId, TenantId, [TenantRoles.Member]).Value, JwtRegisteredClaimNames.Jti);
+        var first = ClaimOf(service.Create(UserId, TenantId, SessionId, [TenantRoles.Member]).Value, JwtRegisteredClaimNames.Jti);
+        var second = ClaimOf(service.Create(UserId, TenantId, SessionId, [TenantRoles.Member]).Value, JwtRegisteredClaimNames.Jti);
 
         first.Should().NotBeNullOrEmpty();
         first.Should().NotBe(second, "cada token debe ser identificable para poder revocarlo");

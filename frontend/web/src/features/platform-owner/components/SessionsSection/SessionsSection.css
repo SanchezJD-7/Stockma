@@ -1,0 +1,95 @@
+.owner-profile__session-list {
+  padding: 6px 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.owner-profile__session-list::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.owner-profile__session-list::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.owner-profile__session-list::-webkit-scrollbar-button:start:decrement,
+.owner-profile__session-list::-webkit-scrollbar-button:end:increment,
+.owner-profile__session-list::-webkit-scrollbar-button:vertical:start:decrement,
+.owner-profile__session-list::-webkit-scrollbar-button:vertical:end:increment {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.owner-profile__session-list::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+.owner-profile__session-list::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+.owner-profile__session-list::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.owner-profile__session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--owner-border);
+}
+.owner-profile__session-item:first-of-type {
+  border-top: none;
+}
+.owner-profile__session-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.owner-profile__session-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--owner-surface-alt);
+  border: 1px solid var(--owner-border);
+  color: var(--brand-teal);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.owner-profile__session-icon svg {
+  font-size: var(--fs-18);
+}
+.owner-profile__session-title {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--owner-text);
+}
+.owner-profile__session-meta {
+  font-size: var(--fs-12);
+  color: var(--owner-muted);
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.owner-profile__session-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  background: var(--owner-badge-bg);
+  color: var(--owner-badge-fg);
+  white-space: nowrap;
+  border: none;
+  font-family: inherit;
+  line-height: inherit;
+}
+@media (max-width: 700px) {
+  .owner-profile__session-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

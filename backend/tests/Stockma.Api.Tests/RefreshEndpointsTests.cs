@@ -111,8 +111,6 @@ public class RefreshEndpointsTests(StockmaApiFactory factory) : IClassFixture<St
         var (tenantId, _, cookie) = await ArrangeSessionAsync(app);
         var client = app.CreateClient();
 
-        // tasks.md T067 pide el "último uso" en el listado. Se lo dejamos viejo a propósito para
-        // que sólo la rotación pueda moverlo: el access token es stateless y no toca la base.
         var stale = DateTimeOffset.UtcNow.AddHours(-3);
 
         using (var scope = factory.Services.CreateScope())

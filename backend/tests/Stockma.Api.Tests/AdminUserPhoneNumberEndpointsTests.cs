@@ -141,8 +141,6 @@ public class AdminUserPhoneNumberEndpointsTests(StockmaApiFactory factory) : ICl
         var tenantId = await SeedTenantAsync();
         var adminId = await SeedUserAsync(tenantId, TenantRoles.TenantAdmin);
 
-        // Con fallback de autenticación global, un anónimo recibiría 401 en cualquier path:
-        // el sentinel necesita un cliente autenticado para poder distinguir 404 de 200.
         var client = CreateClient(tenantId, TenantRoles.TenantAdmin, adminId);
 
         var userInfo = await client.GetAsync("/userinfo");

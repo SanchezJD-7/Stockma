@@ -60,13 +60,14 @@ public sealed class LoginCommandHandler(
         string deviceId,
         CancellationToken cancellationToken)
     {
-        var token = tokens.Create(identity.UserId, identity.TenantId, identity.Roles);
         var refreshToken = await sessions.IssueNewFamilyAsync(
             identity.TenantId,
             identity.UserId,
             deviceId,
             cancellationToken);
+        var token = tokens.Create(identity.UserId, identity.TenantId, refreshToken.FamilyId, identity.Roles);
+        var sessionIdleTimeoutMinutes = await tenantSettings.GetSessionIdleTimeoutMinutesAsync(cancellationToken);
 
-        return LoginResult.Issued(token, refreshToken);
+        return LoginResult.Issued(token, refreshToken.PlainToken, sessionIdleTimeoutMinutes * 60);
     }
 }

@@ -28,7 +28,11 @@ describe('readStoredSession', () => {
     const session = { accessToken: 'vigente', expiresAt: Date.now() + 60_000 }
     localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session))
 
-    expect(readStoredSession()).toEqual(session)
+    const stored = readStoredSession()
+    expect(stored?.accessToken).toBe('vigente')
+    expect(stored?.sessionIdleTimeoutSeconds).toBe(30 * 60)
+    expect(stored?.refreshToken).toBe('')
+    expect(typeof stored?.refreshedAt).toBe('number')
   })
 
   it('descarta y borra una sesión vencida', () => {

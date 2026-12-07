@@ -67,8 +67,6 @@ public class TrustedDeviceTests
             .WithParameterName("expiresAt");
     }
 
-    // ADR-007: activo = RevokedAt IS NULL AND ExpiresAt > now()
-
     [Fact]
     public void Device_IsActive_UntilTheInstantItExpires()
     {
@@ -142,8 +140,6 @@ public class TrustedDeviceTests
             .Should()
             .Be(firstRevocation, "T067: revocar dos veces no falla y conserva el primer instante");
     }
-
-    // T067: "último uso" — evidencia de lectura, nunca condiciona seguridad.
 
     [Fact]
     public void NewDevice_StartsBeingUsedAtItsTrust()

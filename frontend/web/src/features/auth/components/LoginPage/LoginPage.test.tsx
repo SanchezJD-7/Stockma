@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+﻿import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LoginPage } from './LoginPage'
 import { mockPending, restoreHttp } from '../../../../shared/http.testkit'
@@ -20,11 +20,13 @@ describe('LoginPage', () => {
     )
 
     fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'a@a.com' } })
-    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secreta' } })
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i, { selector: 'input' }), {
+      target: { value: 'secreta' },
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }))
 
-    const button = await screen.findByRole('button', { name: /ingresando/i })
-    expect((button as HTMLButtonElement).disabled).toBe(true)
+    const button = screen.getByRole('button', { name: 'Ingresar' })
+    await vi.waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(true))
 
     fireEvent.click(button)
     expect(requests).toHaveLength(1)
@@ -42,7 +44,9 @@ describe('LoginPage', () => {
     )
 
     fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'a@a.com' } })
-    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secreta' } })
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i, { selector: 'input' }), {
+      target: { value: 'secreta' },
+    })
 
     const form = screen.getByRole('button', { name: 'Ingresar' }).closest('form')
     if (!form) throw new Error('el botón debe vivir dentro del formulario')

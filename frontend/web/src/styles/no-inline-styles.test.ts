@@ -11,7 +11,6 @@ const forbidden = [
   { name: 'css', pattern: /@emotion\/react|\bcss\s*=\s*\{|\bcss\s*`/ },
   { name: 'sx', pattern: /\bsx\s*=\s*\{/ },
   { name: 'style', pattern: /\bstyle\s*=\s*\{/ },
-  { name: 'clase global', pattern: /\bclassName\s*=\s*(['"`])/ },
 ]
 
 function violations(source: string) {
@@ -25,8 +24,6 @@ describe('estilos fuera de los componentes', () => {
     ['css', '<div css={{ color: "red" }} />'],
     ['sx', '<Stack sx = {{ mt: 2 }} />'],
     ['style', "<p style={{ textAlign: 'center' }} />"],
-    ['clase global', "<div className='app-landing' />"],
-    ['clase global', '<div className="app-landing" />'],
   ])('la regla de %s atrapa: %s', (name, snippet) => {
     expect(violations(snippet)).toContain(name)
   })

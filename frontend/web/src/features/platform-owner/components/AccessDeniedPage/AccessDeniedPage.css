@@ -1,0 +1,100 @@
+.access-denied {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--owner-bg);
+  color: var(--owner-text);
+  font-family: var(--font-family);
+}
+
+.access-denied__card {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: var(--radius-card);
+  padding: 40px 32px;
+  box-shadow: var(--color-shadow-sm);
+}
+
+.access-denied__icon-wrap {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  background: var(--color-tint-red);
+  color: var(--status-red);
+}
+
+.access-denied__icon-wrap svg {
+  font-size: var(--fs-30);
+}
+
+.access-denied__chip {
+  display: inline-flex;
+  align-items: center;
+  margin: 18px 0 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--owner-surface-alt);
+  border: 1px solid var(--owner-border);
+  color: var(--owner-muted);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.access-denied__title {
+  margin: 16px 0 0;
+  font-size: var(--fs-28);
+  line-height: 1.2;
+  color: var(--owner-heading);
+  letter-spacing: -0.02em;
+}
+
+.access-denied__description {
+  margin: 12px auto 0;
+  max-width: 360px;
+  font-size: var(--fs-14);
+  line-height: 1.6;
+  color: var(--owner-text-secondary);
+}
+
+.access-denied__action {
+  margin-top: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid var(--brand-navy);
+  background: var(--brand-navy);
+  color: var(--color-white);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.access-denied__action:hover {
+  background: var(--brand-teal);
+  border-color: var(--brand-teal);
+}
+
+.access-denied__action:focus-visible {
+  outline: none;
+  box-shadow: var(--owner-focus-ring);
+}
+
+.access-denied__action svg {
+  font-size: var(--fs-20);
+}

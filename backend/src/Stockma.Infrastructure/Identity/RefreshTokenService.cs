@@ -18,7 +18,7 @@ public sealed class RefreshTokenService(
 {
     private const string FamilyLockScope = "refresh_tokens";
 
-    public async Task<string> IssueNewFamilyAsync(
+    public async Task<RefreshTokenIssue> IssueNewFamilyAsync(
         Guid tenantId,
         Guid userId,
         string deviceId,
@@ -29,19 +29,18 @@ public sealed class RefreshTokenService(
         var settings = await LoadSettingsAsync(cancellationToken);
         var now = timeProvider.GetUtcNow();
         var plainToken = RefreshTokenMaterial.GenerateToken();
+        var refreshToken = RefreshToken.IssueForNewFamily(
+            tenantId,
+            userId,
+            deviceId,
+            RefreshTokenMaterial.Hash(plainToken),
+            now,
+            settings.SessionIdleTimeoutMinutes,
+            settings.RefreshTokenLifetimeHours);
 
-        await tokens.AddAsync(
-            RefreshToken.IssueForNewFamily(
-                tenantId,
-                userId,
-                deviceId,
-                RefreshTokenMaterial.Hash(plainToken),
-                now,
-                settings.SessionIdleTimeoutMinutes,
-                settings.RefreshTokenLifetimeHours),
-            cancellationToken);
+        await tokens.AddAsync(refreshToken, cancellationToken);
 
-        return plainToken;
+        return new RefreshTokenIssue(plainToken, refreshToken.FamilyId);
     }
 
     public async Task<RefreshTokenSession> RotateAsync(
@@ -135,7 +134,7 @@ public sealed class RefreshTokenService(
         context.RefreshTokens.Add(next);
         await context.SaveChangesAsync(cancellationToken);
 
-        return new RefreshTokenSession(plainToken, token.UserId, token.TenantId, identity.Roles);
+        return new RefreshTokenSession(plainToken, token.FamilyId, token.UserId, token.TenantId, identity.Roles);
     }
 
     private async Task TouchTrustedDeviceAsync(

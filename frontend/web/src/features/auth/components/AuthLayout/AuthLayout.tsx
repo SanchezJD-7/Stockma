@@ -9,7 +9,7 @@ interface AuthLayoutProps {
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <Backdrop>
-      <Card>
+      <Card data-login-theme='light'>
         <Brand>
           <Logo src={logoUrl} alt='Stockma' />
         </Brand>

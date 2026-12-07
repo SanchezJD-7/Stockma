@@ -23,6 +23,7 @@ beforeEach(() => {
 afterEach(() => {
   restoreHttp()
   vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 describe('AuthFlow', () => {
@@ -30,6 +31,7 @@ describe('AuthFlow', () => {
     const requests = mockApi(
       json(200, { requiresDeviceConfirmation: true }),
       json(200, { accessToken: 'xyz', expiresIn: 1800, deviceTrusted: true }),
+      json(403, { errorCode: 'FORBIDDEN' }),
     )
 
     render(<AuthFlow />)
@@ -38,7 +40,7 @@ describe('AuthFlow', () => {
 
     submitOtp('482913')
     await screen.findByText('Sesión iniciada')
-    await waitFor(() => expect(requests).toHaveLength(2))
+    await waitFor(() => expect(requests).toHaveLength(3))
 
     const loginBody = JSON.parse(String(requests[0].data))
     const confirmBody = JSON.parse(String(requests[1].data))
@@ -55,6 +57,32 @@ describe('AuthFlow', () => {
 
     await screen.findByText('Sesión iniciada')
     expect(useAuthStore.getState().session?.accessToken).toBe('abc')
+  })
+
+  it('redirige a /owner cuando el login devuelve rol PlatformOwner', async () => {
+    const location = { ...window.location, href: '/login', replace: vi.fn() }
+    vi.stubGlobal('location', location)
+
+    mockApi(
+      json(200, { accessToken: 'abc', expiresIn: 3600 }),
+      json(200, {
+        userId: '11111111-1111-1111-1111-111111111111',
+        tenantId: '22222222-2222-2222-2222-222222222222',
+        email: 'owner@stockma.local',
+        displayName: 'Owner Stockma',
+        role: 'PlatformOwner',
+        phoneNumber: null,
+      }),
+    )
+
+    render(<AuthFlow />)
+    await fillLoginForm()
+
+    await vi.waitFor(() => {
+      expect(location.href).toBe('/owner')
+    })
+    expect(useAuthStore.getState().session?.accessToken).toBe('abc')
+    expect(screen.queryByText('Sesión iniciada')).toBeNull()
   })
 
   it('muestra un error cuando el OTP es rechazado', async () => {
@@ -89,14 +117,14 @@ describe('AuthFlow', () => {
     await screen.findByText('Demasiados intentos, espera un minuto.')
   })
 
-  it('vuelve al login cuando la sesión vence con la pestaña abierta', () => {
+  it('vuelve al login cuando la sesión vence con la pestaña abierta', async () => {
     vi.useFakeTimers()
     useAuthStore.getState().setSession('abc', 60)
 
     render(<AuthFlow />)
     expect(screen.getByText('Sesión iniciada')).toBeTruthy()
 
-    act(() => {
+    await act(async () => {
       vi.advanceTimersByTime(60_000)
     })
 

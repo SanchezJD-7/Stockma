@@ -143,7 +143,9 @@ public class PhoneNumberChangeEndpointsTests(StockmaApiFactory factory) : IClass
     public async Task RequestChange_ForAnUnknownTokenUser_Returns404()
     {
         var tenantId = await SeedTenantAsync();
-        var client = factory.CreateAuthenticatedClient(tenantId, tenantId, TenantRoles.Member);
+
+        var client = factory.CreateAuthenticatedClient(
+            tenantId, tenantId, TenantRoles.Member, Guid.NewGuid());
 
         var response = await client.PutAsJsonAsync(
             "/api/auth/phone-number",

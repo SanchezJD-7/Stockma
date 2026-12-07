@@ -142,4 +142,9 @@ public sealed class RefreshTokens(StockmaDbContext context) : IRefreshTokens
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public Task<bool> IsFamilyActiveAsync(Guid familyId, CancellationToken cancellationToken = default) =>
+        context.RefreshTokens.AnyAsync(
+            token => token.FamilyId == familyId && token.RevokedAt == null && token.FamilyExpiresAt > DateTimeOffset.UtcNow,
+            cancellationToken);
 }

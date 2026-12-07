@@ -6,7 +6,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Stockma.Api.Middleware;
+using Stockma.Application.Common;
 using Stockma.Application.Identity;
+using Stockma.Domain.Entities;
 using Npgsql;
 using Stockma.Infrastructure.Persistence;
 using Stockma.Infrastructure.Tenancy;
@@ -17,6 +19,8 @@ namespace Stockma.Api.Tests;
 public sealed class StockmaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string AppUserPassword = "app_user_api_test_pwd";
+    private const string SeedUserPassword = "Contrasena-Larga-1";
+    private const string DefaultDeviceId = "api-test-device-0001";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder()
         .WithImage("postgres:16-alpine")
@@ -78,18 +82,53 @@ public sealed class StockmaApiFactory : WebApplicationFactory<Program>, IAsyncLi
         Guid headerTenantId,
         Guid tokenTenantId,
         string role = TenantRoles.Member,
-        Guid? userId = null)
+        Guid? userId = null,
+        string deviceId = DefaultDeviceId)
     {
         var client = CreateClient();
         client.DefaultRequestHeaders.Add(TenantMiddleware.HeaderName, headerTenantId.ToString());
 
         using var scope = Services.CreateScope();
+        var tenantContext = scope.ServiceProvider.GetRequiredService<ITenantContext>();
+        tenantContext.Set(tokenTenantId);
+
+        var actorId = userId ?? SeedUser(scope, tokenTenantId, role);
+
+        var accounts = scope.ServiceProvider.GetRequiredService<IUserAccounts>();
+        var familyOwner = accounts.FindByIdAsync(actorId).GetAwaiter().GetResult() is null
+            ? SeedUser(scope, tokenTenantId, role)
+            : actorId;
+
+        var refreshTokens = scope.ServiceProvider.GetRequiredService<IRefreshTokens>();
+        var refreshToken = RefreshToken.IssueForNewFamily(
+            tokenTenantId,
+            familyOwner,
+            deviceId,
+            tokenHash: Guid.NewGuid().ToString("N"),
+            issuedAt: DateTimeOffset.UtcNow,
+            sessionIdleTimeoutMinutes: 30,
+            refreshTokenLifetimeHours: 8);
+
+        refreshTokens.AddAsync(refreshToken).GetAwaiter().GetResult();
+        refreshTokens.SaveChangesAsync().GetAwaiter().GetResult();
+
         var tokens = scope.ServiceProvider.GetRequiredService<IJwtTokenService>();
-        var token = tokens.Create(userId ?? Guid.NewGuid(), tokenTenantId, [role]);
+        var token = tokens.Create(actorId, tokenTenantId, refreshToken.FamilyId, [role]);
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Value);
 
         return client;
+    }
+
+    private static Guid SeedUser(IServiceScope scope, Guid tenantId, string role)
+    {
+        var accounts = scope.ServiceProvider.GetRequiredService<IUserAccounts>();
+        var email = $"{role}-{Guid.NewGuid():N}@droga.co";
+
+        return accounts
+            .CreateAsync(new NewUser(tenantId, email, SeedUserPassword, "+573001234567", role))
+            .GetAwaiter()
+            .GetResult();
     }
 
     public HttpClient CreateAuthenticatedClient(Guid tenantId, string role = TenantRoles.Member) =>

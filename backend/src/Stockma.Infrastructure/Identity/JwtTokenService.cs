@@ -58,7 +58,7 @@ public sealed class JwtTokenService : IJwtTokenService
             SecurityAlgorithms.HmacSha256);
     }
 
-    public AccessToken Create(Guid userId, Guid tenantId, IReadOnlyCollection<string> roles)
+    public AccessToken Create(Guid userId, Guid tenantId, Guid sessionId, IReadOnlyCollection<string> roles)
     {
         if (userId == Guid.Empty)
         {
@@ -80,6 +80,7 @@ public sealed class JwtTokenService : IJwtTokenService
             new(JwtRegisteredClaimNames.Sub, userId.ToString()),
             new(JwtRegisteredClaimNames.Jti, Guid.CreateVersion7().ToString()),
             new(StockmaClaimTypes.TenantId, tenantId.ToString()),
+            new(StockmaClaimTypes.SessionId, sessionId.ToString()),
         };
 
         claims.AddRange(roles.Select(role => new Claim(StockmaClaimTypes.Role, role)));
