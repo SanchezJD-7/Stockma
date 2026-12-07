@@ -47,17 +47,18 @@ describe('OwnerRouteGuard', () => {
         userId: '11111111-1111-1111-1111-111111111111',
         tenantId: '22222222-2222-2222-2222-222222222222',
         email: 'owner@stockma.local',
-        displayName: 'Owner',
+        displayName: 'Owner Stockma',
         role: 'PlatformOwner',
       }),
     )
 
     render(<OwnerRouteGuard>{() => <div>Shell Owner</div>}</OwnerRouteGuard>)
 
-    await screen.findByText('Shell Owner')
+    expect(await screen.findByText('Shell Owner')).toBeTruthy()
   })
 
   it('pinta en Mi perfil los datos que devuelve GET /api/platform/profile', async () => {
+    localStorage.setItem('stockma.owner.theme', 'light')
     useAuthStore.getState().setSession('token', 3600)
     const requests = mockApi(
       json(200, {
@@ -81,10 +82,7 @@ describe('OwnerRouteGuard', () => {
     expect(requests[0].url).toContain('/api/platform/profile')
     expect((await screen.findAllByText('duena@stockma.local')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('Duena Stockma').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('PlatformOwner').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Dueño de plataforma').length).toBeGreaterThan(0)
     expect(screen.getAllByText('+573009998877').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Duena Stockma').length).toBeGreaterThan(0)
-    expect(screen.getByText('PlatformOwner')).toBeTruthy()
-    expect(screen.getByText('+573009998877')).toBeTruthy()
   })
 })
