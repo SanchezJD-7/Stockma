@@ -7,10 +7,6 @@ using Stockma.Infrastructure.Persistence;
 
 namespace Stockma.Infrastructure.Products;
 
-/// <summary>
-/// Catálogo del tenant activo. Ninguna consulta filtra por tenant a mano: lo
-/// hace el filtro global de EF Core, con RLS como respaldo (NFR-007).
-/// </summary>
 public sealed class ProductRepository(StockmaDbContext context) : IProductRepository
 {
     private const string UniqueViolation = "23505";

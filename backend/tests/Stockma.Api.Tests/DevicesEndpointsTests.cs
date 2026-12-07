@@ -179,7 +179,8 @@ public class DevicesEndpointsTests(StockmaApiFactory factory) : IClassFixture<St
         await SeedTrustedDeviceAsync(tenantId, userId, "web-chrome-a91f2c77", "hash-propio");
         var trustedDeviceId = await GetTrustedDeviceIdAsync(tenantId, userId);
 
-        var response = await CreateClient(tenantId, TenantRoles.Member, userId)
+        var response = await factory
+            .CreateAuthenticatedClient(tenantId, tenantId, TenantRoles.Member, userId, "web-chrome-a91f2c77")
             .PostAsync($"/api/auth/devices/{trustedDeviceId}/revoke", null);
 
         var body = await response.Content.ReadAsStringAsync();

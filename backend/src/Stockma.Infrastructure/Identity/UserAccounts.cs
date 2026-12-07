@@ -151,6 +151,26 @@ public sealed class UserAccounts(
             : await ToIdentityAsync(user.Id, user.TenantId, cancellationToken);
     }
 
+    public async Task<UserProfile?> GetUserProfileAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+
+        if (user is null || IsLockedOut(user.LockoutEnabled, user.LockoutEnd))
+        {
+            return null;
+        }
+
+        var roles = await context.UserRoles
+            .Where(userRole => userRole.UserId == userId)
+            .Join(context.Roles, userRole => userRole.RoleId, role => role.Id, (_, role) => role.Name!)
+            .ToListAsync(cancellationToken);
+
+        var email = user.Email ?? string.Empty;
+        var displayName = string.IsNullOrWhiteSpace(user.UserName) ? email : user.UserName!;
+
+        return new UserProfile(user.Id, user.TenantId, email, displayName, roles, user.PhoneNumber);
+    }
+
     public async Task<Guid> CreateAsync(NewUser newUser, CancellationToken cancellationToken = default)
     {
         if (context.Database.CurrentTransaction is not null)

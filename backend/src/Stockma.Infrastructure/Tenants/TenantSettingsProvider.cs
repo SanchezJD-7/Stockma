@@ -47,4 +47,15 @@ public sealed class TenantSettingsProvider(StockmaDbContext context) : ITenantSe
 
         return settings?.CountryCode;
     }
+
+    public async Task<int> GetSessionIdleTimeoutMinutesAsync(CancellationToken cancellationToken = default)
+    {
+        var settings = await context.TenantSettings
+            .AsNoTracking()
+            .Where(s => s.TenantId == context.CurrentTenantId)
+            .Select(s => new { s.SessionIdleTimeoutMinutes })
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return settings?.SessionIdleTimeoutMinutes ?? TenantSettings.DefaultSessionIdleTimeoutMinutes;
+    }
 }

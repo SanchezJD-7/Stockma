@@ -1,7 +1,33 @@
 import axios from 'axios'
 import { useAuthStore } from '../features/auth/store/auth-store'
+import { useGlobalLoadingStore } from './loading-store'
 
 export const api = axios
+
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    silentLoading?: boolean
+  }
+}
+
+function finishGlobalLoading(config: { silentLoading?: boolean } | undefined): void {
+  if (config?.silentLoading) return
+  useGlobalLoadingStore.getState().end()
+}
+
+function readTenantIdFromAccessToken(accessToken: string): string | null {
+  const parts = accessToken.split('.')
+  if (parts.length < 2) return null
+
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')
+    const payload = JSON.parse(atob(padded)) as { tid?: unknown }
+    return typeof payload.tid === 'string' && payload.tid.length > 0 ? payload.tid : null
+  } catch {
+    return null
+  }
+}
 
 api.interceptors.request.use(
   (config) => {
@@ -9,6 +35,14 @@ api.interceptors.request.use(
 
     if (session) {
       config.headers.Authorization = `Bearer ${session.accessToken}`
+      const tenantId = readTenantIdFromAccessToken(session.accessToken)
+      if (tenantId) {
+        config.headers['X-Tenant-ID'] = tenantId
+      }
+    }
+
+    if (!config.silentLoading) {
+      useGlobalLoadingStore.getState().begin()
     }
 
     return config
@@ -18,8 +52,16 @@ api.interceptors.request.use(
 )
 
 api.interceptors.response.use(
-  (response) => response,
-  (error) => Promise.reject(toApiError(error)),
+  (response) => {
+    finishGlobalLoading(response.config)
+    return response
+  },
+  (error) => {
+    if (error && typeof error === 'object' && 'config' in error) {
+      finishGlobalLoading((error as { config?: { silentLoading?: boolean } }).config)
+    }
+    return Promise.reject(toApiError(error))
+  },
 )
 
 export class ApiError extends Error {

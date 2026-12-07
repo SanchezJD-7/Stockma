@@ -63,8 +63,6 @@ public class TenantSettingsBrandingTests
     [Fact]
     public void NewSettings_HasNoBranding()
     {
-        // Sin branding configurado el backend no guarda nada: los colores por
-        // defecto viven en tokens.css y no se duplican acá.
         TenantSettings.CreateDefault(TenantId).Branding.Should().BeNull();
     }
 

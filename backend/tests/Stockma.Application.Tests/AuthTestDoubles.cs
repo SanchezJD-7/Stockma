@@ -24,6 +24,11 @@ public sealed class FakeUserAccounts : IUserAccounts
     public Task<LoginIdentity?> FindByEmailAsync(string email, CancellationToken cancellationToken = default) =>
         Task.FromResult(ByEmailResult);
 
+    public UserProfile? ProfileResult { get; set; }
+
+    public Task<UserProfile?> GetUserProfileAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(ProfileResult);
+
     public LoginIdentity? ByIdResult { get; set; } =
         new(Guid.Empty, Guid.Empty, Array.Empty<string>());
 
@@ -235,6 +240,11 @@ public sealed class FakeRefreshTokens : IRefreshTokens
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
         Task.CompletedTask;
 
+    public bool FamilyActive { get; set; } = true;
+
+    public Task<bool> IsFamilyActiveAsync(Guid familyId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(FamilyActive);
+
     public Task RevokeFamilyAsync(Guid familyId, DateTimeOffset revokedAt, CancellationToken cancellationToken = default)
     {
         FamilyRevocations.Add((familyId, revokedAt));
@@ -389,16 +399,17 @@ public sealed class FakeSmsSender : ISmsSender
 
 public sealed class FakeJwtTokenService : IJwtTokenService
 {
-    public List<(Guid UserId, Guid TenantId, IReadOnlyCollection<string> Roles)> Requests { get; } = [];
+    public List<(Guid UserId, Guid TenantId, Guid SessionId, IReadOnlyCollection<string> Roles)> Requests { get; } = [];
     public Exception? Throws { get; set; }
-    public AccessToken Create(Guid userId, Guid tenantId, IReadOnlyCollection<string> roles)
+
+    public AccessToken Create(Guid userId, Guid tenantId, Guid sessionId, IReadOnlyCollection<string> roles)
     {
         if (Throws is not null)
         {
             throw Throws;
         }
 
-        Requests.Add((userId, tenantId, roles));
+        Requests.Add((userId, tenantId, sessionId, roles));
         return new AccessToken($"jwt-para-{userId}", 900);
     }
 }
@@ -409,14 +420,14 @@ public sealed class FakeRefreshTokenService : IRefreshTokenService
 
     public List<(Guid TenantId, Guid UserId, string DeviceId)> Issued { get; } = [];
 
-    public Task<string> IssueNewFamilyAsync(
+    public Task<RefreshTokenIssue> IssueNewFamilyAsync(
         Guid tenantId,
         Guid userId,
         string deviceId,
         CancellationToken cancellationToken = default)
     {
         Issued.Add((tenantId, userId, deviceId));
-        return Task.FromResult(IssuedToken);
+        return Task.FromResult(new RefreshTokenIssue(IssuedToken, Guid.CreateVersion7()));
     }
 
     public Task<RefreshTokenSession> RotateAsync(
@@ -455,6 +466,11 @@ public sealed class FakeTenantSettingsProvider(ITenantContext tenantContext) : I
 
     public Task<ExpiryThresholds> GetExpiryThresholdsAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(Thresholds);
+
+    public int SessionIdleTimeoutMinutes { get; set; } = TenantSettings.DefaultSessionIdleTimeoutMinutes;
+
+    public Task<int> GetSessionIdleTimeoutMinutesAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(SessionIdleTimeoutMinutes);
 
     public Task<TenantBranding?> GetBrandingAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(Branding);

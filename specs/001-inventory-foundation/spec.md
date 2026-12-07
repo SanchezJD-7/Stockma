@@ -367,7 +367,7 @@ Keywords normativas en español (RFC 2119): DEBE, NO DEBE, DEBERÍA, PUEDE.
 | **NFR-001** | tenant-isolation | Seguridad: el sistema DEBE resistir fuga cross-tenant con tests de integración y arquitectura obligatorios. |
 | **NFR-002** | tenant-isolation | Performance: la resolución de tenant DEBERÍA ser O(1) (cacheada en request scope). |
 | **NFR-003** | tenant-isolation | RLS DEBERÍA aplicarse con rol no-propietario en la migración inicial. |
-| **NFR-004** | identity-access | Seguridad: hash PBKDF2 (Identity); el JWT DEBERÍA expirar en ≤60 min; el OTP DEBERÍA expirar en ≤10 min. |
+| **NFR-004** | identity-access | Seguridad: hash PBKDF2 (Identity); el JWT DEBERÍA expirar en ≤60 min; el OTP DEBERÍA expirar en ≤10 min. **Actualización (implementada):** JWT configurado en 60 min e incluye claim `sid` (familia de refresh); en cada request autenticada la API valida que el `sid` siga activo/no revocado para corte inmediato server-side al revocar sesión. |
 | **NFR-005** | identity-access | El login DEBERÍA aplicar rate limiting (p. ej. 5 intentos por IP/minuto). |
 | **NFR-006** | product-catalog | Performance: la búsqueda por nombre DEBERÍA responder en `<500ms` (índice trigram/full-text). |
 | **NFR-007** | product-catalog | Seguridad: las consultas DEBE estar acotadas al `TenantId`. |

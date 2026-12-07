@@ -117,6 +117,7 @@ emitir un OTP para estar completo.
 
 - [x] **T015** Domain: `ApplicationUser`, `TrustedDevice`, `DeviceOtp` (FR-005, FR-007, FR-008)
 - [x] **T016** `[P]` `Infrastructure/Identity/JwtTokenService.cs` — claims `sub`, `tid`, `exp` ≤ 60 min (FR-006, NFR-004)
+      **Actualización (implementada):** JWT con claim `sid` (familia refresh). La API valida en cada request autenticada que el `sid` siga activo/no revocado (`OnTokenValidated` + `IsFamilyActiveAsync`) para corte inmediato server-side al revocar/logout.
 - [x] **T017** Application: `RegisterUserCommand`, `LoginCommand`, `ConfirmDeviceCommand` — depende de T015
 - [x] **T018** `[P]` `ISmsSender` / `ConsoleSmsSender` (sender de consola en dev) + expiración de OTP a 10 min (FR-008, NFR-004)
       El OTP viaja por **SMS** al `ApplicationUser.PhoneNumber`, nunca por email. La ventana ≤ 10 min se mantiene.
@@ -234,6 +235,7 @@ emitir un OTP para estar completo.
       **Seguridad**: sin cambios de acceso. Una conexión reusada sin `app.tenant` sigue siendo fail-closed.
       Tests: `APooledConnection_ReusedWithoutATenant_SeesNoRows`.
 - [x] **T065** **Refresh token con rotación y detección de reuso** — `POST /api/auth/refresh` + `POST /api/auth/logout` (FR-006, NFR-004) — depende de T015, T016, T019
+      **Actualización (implementada):** logout/revocación invalida la familia y, por el claim `sid` en el JWT + validación server-side por request, el corte es inmediato (no espera expiración del access token).
       **Bloqueante para cualquier política de re-autenticación.** Hoy el JWT dura ≤ 60 min y **no hay forma de renovarlo**: un turno de 8 horas son **8 logins por persona**. Con OTP en cada login eso da ~1.200 SMS/mes por droguería y convierte al SMS en punto único de falla — si el proveedor se demora, el mostrador no trabaja. Con refresh, el login pasa a **1 por turno**.
       **Entidad** `RefreshToken : ITenantEntity`: `Id`, `TenantId`, `UserId`, `FamilyId`, `DeviceId`, `TokenHash`, `IssuedAt`, `ExpiresAt`, `FamilyExpiresAt`, `ConsumedAt?`, `RevokedAt?`. Ver [`data-model.md`](./data-model.md) y [`contracts/auth-api.md`](./contracts/auth-api.md).
       El token DEBE persistirse **hasheado**, nunca en plano, con **SHA-256** — NO con `IPasswordHasher`: con salt aleatorio la fila no se puede buscar por hash, y el token tiene 256 bits de entropía, así que no necesita un hash lento (ADR-018).

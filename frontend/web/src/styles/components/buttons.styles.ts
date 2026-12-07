@@ -60,3 +60,36 @@ export const GhostButton = styled.button`
     background-color: var(--color-primary-bg);
   }
 `
+
+export const ChipButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-family: var(--font-family);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  line-height: inherit;
+  white-space: nowrap;
+  border: none;
+  background: var(--owner-badge-bg);
+  color: var(--owner-badge-fg);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+
+  &:hover:not(:disabled) {
+    background: var(--owner-badge-bg-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--owner-focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+`

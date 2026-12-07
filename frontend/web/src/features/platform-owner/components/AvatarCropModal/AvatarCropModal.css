@@ -1,0 +1,65 @@
+.profile-modal__crop-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.profile-modal__crop-stage {
+  position: relative;
+  width: min(320px, 100%);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  background: var(--owner-crop-stage-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.profile-modal__crop-stage.is-dragging {
+  cursor: grabbing;
+}
+.profile-modal__crop-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  user-select: none;
+  pointer-events: none;
+  max-width: none;
+}
+.profile-modal__crop-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 12px;
+  box-shadow: 0 0 0 999px var(--owner-crop-mask);
+}
+.profile-modal__crop-mask::after {
+  content: '';
+  position: absolute;
+  inset: 24px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--owner-crop-guide),
+    0 0 0 999px var(--owner-crop-mask-inner);
+}
+.profile-modal__crop-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.profile-modal__crop-label {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--owner-text-secondary);
+  white-space: nowrap;
+}
+.profile-modal__crop-range {
+  width: 100%;
+  accent-color: var(--brand-teal);
+}
+.profile-modal__crop-hint {
+  font-size: var(--fs-12);
+  color: var(--owner-muted);
+  text-align: center;
+}

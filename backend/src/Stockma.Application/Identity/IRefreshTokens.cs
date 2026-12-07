@@ -15,6 +15,8 @@ public interface IRefreshTokens
     Task RevokeByDeviceAsync(Guid userId, IReadOnlyCollection<string> deviceIds, DateTimeOffset revokedAt, CancellationToken cancellationToken = default);
 
     Task RevokeAllForUserAsync(Guid userId, DateTimeOffset revokedAt, CancellationToken cancellationToken = default);
+
+    Task<bool> IsFamilyActiveAsync(Guid familyId, CancellationToken cancellationToken = default);
 }
 
 public sealed record RefreshTokenLookup(

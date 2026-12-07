@@ -21,8 +21,15 @@ public class ConfirmDeviceCommandTests
     private readonly FakeJwtTokenService tokens = new();
     private readonly FakeRefreshTokenService sessions = new();
     private readonly FakeTenantContext tenantContext = new(Guid.Empty);
+    private readonly FakeTenantSettingsProvider tenantSettings;
 
-    private ConfirmDeviceCommandHandler CreateHandler() => new(accounts, devices, otps, tokens, sessions, tenantContext);
+    public ConfirmDeviceCommandTests()
+    {
+        tenantSettings = new FakeTenantSettingsProvider(tenantContext);
+    }
+
+    private ConfirmDeviceCommandHandler CreateHandler() =>
+        new(accounts, devices, otps, tokens, sessions, tenantContext, tenantSettings);
 
     private static ConfirmDeviceCommand Command() => new(Email, DeviceId, Fingerprint, Otp);
 

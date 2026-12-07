@@ -43,30 +43,29 @@ public class TenantSettingsTests
     }
 
     [Fact]
-    public void SessionIdleTimeoutMinutes_RejectsExactlyTheAccessTokenLifetime()
+    public void SessionIdleTimeoutMinutes_RejectsZero()
     {
-        var act = () => Create(sessionIdleTimeoutMinutes: 15);
+        var act = () => Create(sessionIdleTimeoutMinutes: 0);
 
         act.Should()
-            .Throw<ArgumentOutOfRangeException>(
-                "data-model.md: DEBE ser mayor que la vigencia del access token (15 min, ADR-019)")
+            .Throw<ArgumentOutOfRangeException>("la inactividad viene del tenant y debe ser >= 1 minuto")
             .WithParameterName("sessionIdleTimeoutMinutes");
     }
 
     [Fact]
-    public void SessionIdleTimeoutMinutes_RejectsLessThanTheAccessTokenLifetime()
+    public void SessionIdleTimeoutMinutes_RejectsNegative()
     {
-        var act = () => Create(sessionIdleTimeoutMinutes: 10);
+        var act = () => Create(sessionIdleTimeoutMinutes: -1);
 
         act.Should().Throw<ArgumentOutOfRangeException>().WithParameterName("sessionIdleTimeoutMinutes");
     }
 
     [Fact]
-    public void SessionIdleTimeoutMinutes_AcceptsOneMinuteAboveTheAccessTokenLifetime()
+    public void SessionIdleTimeoutMinutes_AcceptsOneMinute()
     {
-        var act = () => Create(sessionIdleTimeoutMinutes: 16, refreshTokenLifetimeHours: 1);
+        var act = () => Create(sessionIdleTimeoutMinutes: 1, refreshTokenLifetimeHours: 1);
 
-        act.Should().NotThrow();
+        act.Should().NotThrow("el tenant define la inactividad; el server la aplica y el cliente renueva antes");
     }
 
     [Fact]

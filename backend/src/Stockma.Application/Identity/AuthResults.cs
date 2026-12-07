@@ -10,11 +10,13 @@ public sealed record LoginResult
     public int? ExpiresIn { get; private init; }
     public bool RequiresDeviceConfirmation { get; private init; }
     public string? RefreshToken { get; private init; }
-    public static LoginResult Issued(AccessToken token, string refreshToken) => new()
+    public int? SessionIdleTimeoutSeconds { get; private init; }
+    public static LoginResult Issued(AccessToken token, string refreshToken, int sessionIdleTimeoutSeconds) => new()
     {
         AccessToken = token.Value,
         ExpiresIn = token.ExpiresInSeconds,
         RefreshToken = refreshToken,
+        SessionIdleTimeoutSeconds = sessionIdleTimeoutSeconds,
     };
 
     public static LoginResult NeedsDeviceConfirmation() => new()
@@ -27,5 +29,6 @@ public sealed record ConfirmDeviceResult(
     string AccessToken,
     int ExpiresIn,
     bool DeviceTrusted,
-    string RefreshToken);
+    string RefreshToken,
+    int SessionIdleTimeoutSeconds);
 public sealed record RegisteredUser(Guid UserId, string Email);

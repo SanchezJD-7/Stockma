@@ -1,5 +1,6 @@
 using MediatR;
 using Stockma.Application.Common;
+using Stockma.Application.Tenants;
 using Stockma.Domain.Entities;
 using Stockma.Domain.Exceptions;
 using Stockma.Domain.ValueObjects;
@@ -18,7 +19,8 @@ public sealed class ConfirmDeviceCommandHandler(
     IDeviceOtpService deviceOtps,
     IJwtTokenService tokens,
     IRefreshTokenService sessions,
-    ITenantContext tenantContext) : IRequestHandler<ConfirmDeviceCommand, ConfirmDeviceResult>
+    ITenantContext tenantContext,
+    ITenantSettingsProvider tenantSettings) : IRequestHandler<ConfirmDeviceCommand, ConfirmDeviceResult>
 {
     public async Task<ConfirmDeviceResult> Handle(
         ConfirmDeviceCommand command,
@@ -39,14 +41,15 @@ public sealed class ConfirmDeviceCommandHandler(
             async () =>
             {
                 var trusted = await trustedDevices.TryTrustAsync(identity.UserId, deviceId, fingerprint, cancellationToken);
-                var token = tokens.Create(identity.UserId, identity.TenantId, identity.Roles);
                 var refreshToken = await sessions.IssueNewFamilyAsync(
                     identity.TenantId,
                     identity.UserId,
                     deviceId,
                     cancellationToken);
+                var token = tokens.Create(identity.UserId, identity.TenantId, refreshToken.FamilyId, identity.Roles);
+                var sessionIdleTimeoutMinutes = await tenantSettings.GetSessionIdleTimeoutMinutesAsync(cancellationToken);
 
-                return new ConfirmDeviceResult(token.Value, token.ExpiresInSeconds, trusted, refreshToken);
+                return new ConfirmDeviceResult(token.Value, token.ExpiresInSeconds, trusted, refreshToken.PlainToken, sessionIdleTimeoutMinutes * 60);
             },
             cancellationToken);
     }

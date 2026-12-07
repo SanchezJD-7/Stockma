@@ -19,7 +19,12 @@ import { authErrorMessage } from '../../utils/auth-error-message'
 interface DeviceOtpFormProps {
   email: string
   deviceId: string
-  onAuthenticated: (accessToken: string, expiresIn: number) => void
+  onAuthenticated: (
+    accessToken: string,
+    expiresIn: number,
+    sessionIdleTimeoutSeconds: number,
+    refreshToken: string,
+  ) => void
   onBack: () => void
   resendAvailableAt?: number
 }
@@ -67,7 +72,12 @@ export function DeviceOtpForm({
         fingerprint: getFingerprint(),
         otp,
       })
-      onAuthenticated(result.accessToken, result.expiresIn)
+      onAuthenticated(
+        result.accessToken,
+        result.expiresIn,
+        result.sessionIdleTimeoutSeconds,
+        result.refreshToken,
+      )
     } catch (err) {
       showError(authErrorMessage(err))
     } finally {

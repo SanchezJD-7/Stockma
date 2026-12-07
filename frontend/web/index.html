@@ -35,14 +35,29 @@
     <title>Stockma</title>
     <script>
       try {
-        var guardado = localStorage.getItem('stockma-theme')
-        if (guardado === 'light' || guardado === 'dark') {
-          document.documentElement.dataset.theme = guardado
-        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          document.documentElement.dataset.theme = 'dark'
+        var esRutaOwner =
+          location.pathname === '/owner' || location.pathname.indexOf('/owner/') === 0
+        if (esRutaOwner) {
+          var temaOwner = localStorage.getItem('stockma.owner.theme')
+          document.documentElement.dataset.theme = temaOwner === 'dark' ? 'dark' : 'light'
+        } else {
+          var guardado = localStorage.getItem('stockma-theme')
+          if (guardado === 'light' || guardado === 'dark') {
+            document.documentElement.dataset.theme = guardado
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.dataset.theme = 'dark'
+          }
         }
       } catch {}
     </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined"
+      rel="stylesheet"
+    />
   </head>
 
   <body>

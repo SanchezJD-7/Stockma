@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using Stockma.Api;
 using Stockma.Api.Cli;
 using Stockma.Api.Middleware;
+using Stockma.Application.Common;
 using Stockma.Application.Identity;
 using Stockma.Application.DependencyInjection;
 using Stockma.Infrastructure.DependencyInjection;
@@ -21,7 +22,6 @@ builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
     {
-        // El contrato expone los enums como string ("Medication"), no como numero.
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 builder.Services.Configure<ApiBehaviorOptions>(options =>
@@ -54,6 +54,29 @@ builder.Services
             RoleClaimType = StockmaClaimTypes.Role,
         };
         options.MapInboundClaims = false;
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var sidValue = context.Principal?.FindFirst(StockmaClaimTypes.SessionId)?.Value;
+                var tidValue = context.Principal?.FindFirst(StockmaClaimTypes.TenantId)?.Value;
+
+                if (!Guid.TryParse(sidValue, out var sessionId) || !Guid.TryParse(tidValue, out var tenantId))
+                {
+                    context.Fail("Token sin sesión revocable");
+                    return;
+                }
+
+                var tenantContext = context.HttpContext.RequestServices.GetRequiredService<ITenantContext>();
+                tenantContext.Set(tenantId);
+
+                var refreshTokens = context.HttpContext.RequestServices.GetRequiredService<IRefreshTokens>();
+                if (!await refreshTokens.IsFamilyActiveAsync(sessionId, context.HttpContext.RequestAborted))
+                {
+                    context.Fail("Sesión revocada");
+                }
+            }
+        };
     });
 
 builder.Services.AddAuthorization(options =>
@@ -65,6 +88,10 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(
         AuthorizationPolicies.TenantAdmin,
         policy => policy.RequireRole(TenantRoles.TenantAdmin));
+
+    options.AddPolicy(
+        AuthorizationPolicies.PlatformOwner,
+        policy => policy.RequireRole(PlatformRoles.PlatformOwner));
 });
 
 var authRateLimit = builder.Configuration.GetSection("RateLimiting:Auth");

@@ -37,3 +37,5 @@ specs/**/*.html.map
 .atl/
 
 ops/runbook.md
+
+frontend/web/AGENTS.md

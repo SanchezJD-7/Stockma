@@ -1,0 +1,53 @@
+.session-expiry__backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--owner-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 200;
+}
+
+.session-expiry__card {
+  width: min(100%, 460px);
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
+  box-shadow: var(--owner-shadow-modal);
+  padding: 24px;
+  font-family: var(--font-family);
+}
+
+.session-expiry__title {
+  margin: 0;
+  font-size: var(--fs-20);
+  color: var(--owner-text);
+}
+
+.session-expiry__text {
+  margin: 12px 0 0;
+  font-size: var(--fs-14);
+  color: var(--owner-text-secondary);
+  line-height: 1.5;
+}
+
+.session-expiry__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.session-expiry__actions > button {
+  flex: 1;
+}
+
+@media (max-width: 520px) {
+  .session-expiry__actions {
+    flex-direction: column;
+  }
+
+  .session-expiry__actions > button {
+    width: 100%;
+  }
+}

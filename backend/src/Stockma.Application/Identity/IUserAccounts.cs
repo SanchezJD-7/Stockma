@@ -32,8 +32,18 @@ public interface IUserAccounts
     Task<bool> TenantHasAnyUserAsync(CancellationToken cancellationToken = default);
 
     Task<string?> GetUserPhoneNumberAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    Task<UserProfile?> GetUserProfileAsync(Guid userId, CancellationToken cancellationToken = default);
 }
 
 public sealed record LoginIdentity(Guid UserId, Guid TenantId, IReadOnlyList<string> Roles);
 
 public sealed record NewUser(Guid TenantId, string Email, string Password, string PhoneNumber, string Role);
+
+public sealed record UserProfile(
+    Guid UserId,
+    Guid TenantId,
+    string Email,
+    string DisplayName,
+    IReadOnlyList<string> Roles,
+    string? PhoneNumber);

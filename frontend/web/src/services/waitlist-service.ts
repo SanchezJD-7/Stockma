@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { config } from '../config'
+import '../shared/http'
 
 export interface WaitlistEntryInput {
   fullName: string

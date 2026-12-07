@@ -1,0 +1,191 @@
+﻿.profile-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--owner-backdrop-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+  backdrop-filter: blur(2px);
+}
+
+.profile-modal__card {
+  width: min(100%, 500px);
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
+  box-shadow: var(--owner-shadow-modal-strong);
+  overflow: hidden;
+}
+.profile-modal__card.is-small {
+  width: min(100%, 440px);
+}
+.profile-modal__card.is-narrow {
+  width: min(100%, 400px);
+}
+
+.profile-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--owner-border);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-bg),
+    var(--owner-accent-soft) 55%,
+    transparent
+  );
+  position: relative;
+}
+.profile-modal__head-main {
+  min-width: 0;
+  flex: 1;
+}
+.profile-modal__title {
+  font-size: var(--fs-24);
+  line-height: 1.2;
+  color: var(--owner-heading);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.profile-modal__sub {
+  font-size: var(--fs-13);
+  color: var(--owner-muted);
+  margin-top: 8px;
+}
+.profile-modal__body {
+  padding: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.profile-modal__footer {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 14px 20px;
+  border-top: none;
+  background: var(--owner-surface);
+}
+
+@media (max-width: 420px) {
+  .profile-modal__footer {
+    flex-direction: column-reverse;
+  }
+
+  .profile-modal__footer > button {
+    width: 100%;
+  }
+}
+
+.profile-modal__form {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.profile-modal__form.is-compact {
+  padding: 14px 20px;
+  gap: 8px;
+}
+
+.profile-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.profile-modal__label {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--owner-text-secondary);
+  text-transform: none;
+}
+.profile-modal__input {
+  width: 100%;
+  background: var(--owner-surface);
+  color: var(--owner-text);
+  border: 1px solid var(--owner-border);
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: var(--fs-13);
+  font-family: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.profile-modal__input:focus {
+  outline: none;
+  border-color: var(--brand-teal);
+  box-shadow: var(--owner-focus-ring);
+}
+.profile-modal__input:disabled {
+  background: var(--owner-surface-alt);
+  color: var(--owner-muted);
+  cursor: not-allowed;
+  opacity: 1;
+  border-color: var(--owner-border);
+}
+
+.profile-modal__input-password-wrap {
+  position: relative;
+}
+.profile-modal__input-password-wrap > .profile-modal__input {
+  padding-right: 42px;
+}
+.profile-modal__password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--owner-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.profile-modal__password-toggle:hover {
+  color: var(--owner-text);
+  background: var(--owner-surface-alt);
+}
+.profile-modal__password-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--owner-focus-ring);
+}
+.profile-modal__password-toggle svg {
+  font-size: var(--fs-20);
+}
+
+.profile-modal__inline-msg {
+  font-size: var(--fs-12);
+  color: var(--status-green);
+  font-weight: 600;
+  min-height: 18px;
+  padding: 0 20px 14px;
+}
+.profile-modal__inline-msg.is-error {
+  color: var(--status-red);
+}
+
+.profile-modal__notice {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--owner-border);
+  background: var(--owner-surface-alt);
+  color: var(--owner-text);
+  font-size: var(--fs-13);
+}
+.profile-modal__muted {
+  color: var(--owner-muted);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  margin: 0;
+}

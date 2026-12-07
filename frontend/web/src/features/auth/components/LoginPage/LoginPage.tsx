@@ -9,7 +9,12 @@ import { authErrorMessage } from '../../utils/auth-error-message'
 interface LoginPageProps {
   initialEmail?: string
   deviceId: string
-  onAuthenticated: (accessToken: string, expiresIn: number) => void
+  onAuthenticated: (
+    accessToken: string,
+    expiresIn: number,
+    sessionIdleTimeoutSeconds: number,
+    refreshToken: string,
+  ) => void
   onRequiresConfirmation: (email: string) => void
 }
 
@@ -43,7 +48,12 @@ export function LoginPage({
         return
       }
 
-      onAuthenticated(result.accessToken, result.expiresIn)
+      onAuthenticated(
+        result.accessToken,
+        result.expiresIn,
+        result.sessionIdleTimeoutSeconds,
+        result.refreshToken,
+      )
     } catch (err) {
       showError(authErrorMessage(err))
     } finally {
@@ -76,7 +86,7 @@ export function LoginPage({
         />
         {error && <FormAlert>{error}</FormAlert>}
         <SubmitButton type='submit' disabled={submitting}>
-          {submitting ? 'Ingresando…' : 'Ingresar'}
+          Ingresar
         </SubmitButton>
       </FormBody>
     </form>

@@ -10,7 +10,6 @@ using Stockma.Infrastructure.Persistence;
 
 namespace Stockma.Api.Tests;
 
-// T068 — offboarding real: deshabilitar corta login, sesión viva y dispositivos en un solo acto.
 public class AdminUserDisableEndpointsTests(StockmaApiFactory factory) : IClassFixture<StockmaApiFactory>
 {
     private const string TenantHeader = "X-Tenant-ID";
@@ -153,7 +152,6 @@ public class AdminUserDisableEndpointsTests(StockmaApiFactory factory) : IClassF
         (await adminClient.PostAsync($"/api/admin/users/{member.Id}/disable", null))
             .StatusCode.Should().Be(HttpStatusCode.OK);
 
-        // JWT del miembro minted ANTES del disable: sigue siendo firmemente válido pero la cuenta no.
         var staleClient = factory.CreateAuthenticatedClient(tenantId, tenantId, TenantRoles.Member, member.Id);
 
         var request = await staleClient.PutAsJsonAsync(

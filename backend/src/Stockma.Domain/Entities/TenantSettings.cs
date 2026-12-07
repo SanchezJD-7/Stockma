@@ -10,7 +10,7 @@ public class TenantSettings : ITenantEntity
     public const int DefaultRefreshTokenLifetimeHours = 8;
     public const int DefaultSessionIdleTimeoutMinutes = 30;
     public const int DefaultTrustedDeviceLifetimeDays = 15;
-    public const int AccessTokenLifetimeMinutes = 15;
+    public const int AccessTokenLifetimeMinutes = 60;
     public const bool DefaultRequireSecondFactor = true;
     public const string DefaultCountryCode = "CO";
 
@@ -49,12 +49,12 @@ public class TenantSettings : ITenantEntity
                 "RefreshTokenLifetimeHours debe ser mayor o igual a 1.");
         }
 
-        if (sessionIdleTimeoutMinutes <= AccessTokenLifetimeMinutes)
+        if (sessionIdleTimeoutMinutes < 1)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(sessionIdleTimeoutMinutes),
                 sessionIdleTimeoutMinutes,
-                $"SessionIdleTimeoutMinutes debe ser mayor que la vigencia del access token ({AccessTokenLifetimeMinutes} min, ADR-019).");
+                "SessionIdleTimeoutMinutes debe ser mayor o igual a 1.");
         }
 
         if (trustedDeviceLifetimeDays < 1)

@@ -27,8 +27,9 @@ export const Card = styled.section`
   border-radius: 20px;
   background: var(--color-bg-surface-login);
   box-shadow: 0 20px 60px var(--color-shadow);
+  color-scheme: light;
 
-  & .MuiFilledInput-root {
+  & .MuiFilledInput-root.MuiFilledInput-root {
     background-color: var(--color-login-field-bg);
     color: var(--color-login-text-primary);
 
@@ -42,13 +43,18 @@ export const Card = styled.section`
     }
   }
 
-  & .MuiFilledInput-input {
+  & .MuiFilledInput-input.MuiFilledInput-input {
     color: var(--color-login-text-primary);
+    background-color: transparent !important;
 
-    &:-webkit-autofill {
-      box-shadow: 0 0 0 100px var(--color-login-field-bg) inset;
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus {
+      background-color: transparent !important;
+      box-shadow: 0 0 0 1000px var(--color-login-field-bg) inset !important;
       -webkit-text-fill-color: var(--color-login-text-primary);
       caret-color: var(--color-login-text-primary);
+      transition: background-color 99999s ease-out;
     }
   }
 

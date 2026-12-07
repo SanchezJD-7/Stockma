@@ -8,4 +8,5 @@ public interface ITenantSettingsProvider
     Task<TenantBranding?> GetBrandingAsync(CancellationToken cancellationToken = default);
     Task<bool> RequireSecondFactorAsync(CancellationToken cancellationToken = default);
     Task<string?> GetCountryCodeAsync(CancellationToken cancellationToken = default);
+    Task<int> GetSessionIdleTimeoutMinutesAsync(CancellationToken cancellationToken = default);
 }
