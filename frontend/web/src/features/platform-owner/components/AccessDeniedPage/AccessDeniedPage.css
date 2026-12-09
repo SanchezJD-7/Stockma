@@ -53,7 +53,7 @@
 
 .access-denied__title {
   margin: 16px 0 0;
-  font-size: clamp(1.2rem, 5vw, 1.5rem);
+  font-size: var(--fs-modal-title);
   line-height: 1.2;
   color: var(--owner-heading);
   letter-spacing: -0.02em;
