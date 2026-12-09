@@ -37,28 +37,9 @@
   justify-content: center;
 }
 
-button.cta,
-a.cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.cta {
   height: 48px;
   padding: 0 36px;
-  border-radius: var(--radius-pill);
-  background: var(--brand-teal);
-  color: var(--color-white);
-  font-size: var(--fs-15);
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
-}
-
-button.cta:hover:not(:disabled) {
-  background: var(--brand-teal-active);
-  transform: translateY(-2px);
 }
 
 @media (max-width: 600px) {
@@ -66,8 +47,7 @@ button.cta:hover:not(:disabled) {
     padding: 36px 20px;
   }
 
-  button.cta,
-  a.cta {
+  .cta {
     width: 100%;
   }
 }

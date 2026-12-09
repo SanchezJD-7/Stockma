@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import shared from '../../landing.module.css'
 import { LandingLead, LandingSectionHead, LandingSectionTitle } from '../../landing-texts'
-import { SecondaryButton } from '../../../../styles/components/buttons.styles'
+import { PrimaryButton } from '../../../../styles/components/buttons.styles'
 import styles from './Pricing.module.css'
 
 interface PlanCard {
@@ -115,7 +115,7 @@ export function Pricing() {
                   <li key={feature}>{feature}</li>
                 ))}
               </ul>
-              <SecondaryButton type='button'>{plan.cta}</SecondaryButton>
+              <PrimaryButton type='button'>{plan.cta}</PrimaryButton>
             </article>
           ))}
         </div>

@@ -1,19 +1,19 @@
-﻿import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
+
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
 import type { PlatformDashboard } from '../../../../services/platform-service'
-import PlatformService from '../../../../services/platform-service'
 import { DASHBOARD_STAT_CARDS, TENANT_COLUMNS } from '../../owner.constants'
 import { DataTable } from '../../../../shared/components/DataTable/DataTable'
 import { LinkButton } from '../../../../styles/components/buttons.styles'
-import { useGlobalLoadingStore } from '../../../../shared/loading-store'
 import { FormAlert } from '../../../../styles/components/FormAlert'
 import './OwnerDashboardPage.css'
 
-const platformService = new PlatformService()
 const PAGE_SIZE = 5
 
 type Props = {
+  dashboard: PlatformDashboard | null
+  error: string | null
   onNavigate: (path: string) => void
 }
 
@@ -22,39 +22,13 @@ function paginate<T>(items: T[], page: number, size: number): T[] {
   return items.slice(start, start + size)
 }
 
-export function OwnerDashboardPage({ onNavigate }: Props) {
-  const [dashboard, setDashboard] = useState<PlatformDashboard | null>(null)
-  const [error, setError] = useState<string | null>(null)
+export function OwnerDashboardPage({ dashboard, error, onNavigate }: Props) {
   const [tenantsPage, setTenantsPage] = useState(1)
   const [activityPage, setActivityPage] = useState(1)
-  const beginLoading = useGlobalLoadingStore((state) => state.begin)
-  const endLoading = useGlobalLoadingStore((state) => state.end)
-
-  useEffect(() => {
-    let active = true
-
-    async function load() {
-      beginLoading()
-      try {
-        setError(null)
-        const data = await platformService.getDashboard()
-        if (active) setDashboard(data)
-      } catch {
-        if (active) setError('No se pudo cargar el dashboard')
-      } finally {
-        endLoading()
-        if (!active) return
-      }
-    }
-
-    void load()
-    return () => {
-      active = false
-    }
-  }, [beginLoading, endLoading])
 
   const recentTenants = dashboard?.recentTenants ?? []
   const recentActivity = dashboard?.recentActivity ?? []
+  const summary = dashboard?.tenantSummary
   const tenantsTotalPages = Math.max(1, Math.ceil(recentTenants.length / PAGE_SIZE))
   const activityTotalPages = Math.max(1, Math.ceil(recentActivity.length / PAGE_SIZE))
   const tenants = paginate(recentTenants, tenantsPage, PAGE_SIZE)
@@ -75,15 +49,13 @@ export function OwnerDashboardPage({ onNavigate }: Props) {
         </div>
       ) : null}
 
-      {!error && dashboard ? (
+      {!error && summary ? (
         <>
           <div className='owner-dashboard__stats'>
             {DASHBOARD_STAT_CARDS.map((card) => (
               <div className='owner-dashboard__stat-card' key={card.key}>
                 <div className='owner-dashboard__stat-label'>{card.label}</div>
-                <div className='owner-dashboard__stat-value'>
-                  {dashboard.tenantSummary[card.key]}
-                </div>
+                <div className='owner-dashboard__stat-value'>{summary[card.key]}</div>
                 <p className='owner-dashboard__stat-meta'>{card.meta}</p>
               </div>
             ))}

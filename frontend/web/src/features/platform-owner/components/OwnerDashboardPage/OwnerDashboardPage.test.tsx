@@ -1,33 +1,26 @@
 ﻿import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { json, mockApi, mockPending, restoreHttp } from '../../../../shared/http.testkit'
+import { describe, expect, it, vi } from 'vitest'
 import { OwnerDashboardPage } from './OwnerDashboardPage'
 
-afterEach(() => {
-  restoreHttp()
-})
+const dashboard = {
+  tenantSummary: { total: 12, active: 7, trial: 3, suspended: 2 },
+  recentTenants: [
+    {
+      id: 't-1',
+      name: 'Acme',
+      plan: 'Pro',
+      status: 'Active' as const,
+      createdAt: '2026-12-01T10:00:00Z',
+    },
+  ],
+  recentActivity: [],
+}
 
 describe('OwnerDashboardPage', () => {
-  it('renderiza KPIs y tenants recientes del dashboard', async () => {
-    mockApi(
-      json(200, {
-        tenantSummary: { total: 12, active: 7, trial: 3, suspended: 2 },
-        recentTenants: [
-          {
-            id: 't-1',
-            name: 'Acme',
-            plan: 'Pro',
-            status: 'Active',
-            createdAt: '2026-12-01T10:00:00Z',
-          },
-        ],
-        recentActivity: [],
-      }),
-    )
+  it('renderiza KPIs y tenants recientes del dashboard', () => {
+    render(<OwnerDashboardPage dashboard={dashboard} error={null} onNavigate={vi.fn()} />)
 
-    render(<OwnerDashboardPage onNavigate={vi.fn()} />)
-
-    expect(await screen.findByText('Dashboard')).toBeTruthy()
+    expect(screen.getByText('Dashboard')).toBeTruthy()
     expect(screen.getByText('TENANTS TOTALES')).toBeTruthy()
     expect(screen.getByText('12')).toBeTruthy()
     expect(screen.getByText('ACTIVOS')).toBeTruthy()
@@ -43,72 +36,61 @@ describe('OwnerDashboardPage', () => {
     expect(screen.getByText('Activo')).toBeTruthy()
   })
 
-  it('muestra estado de carga mientras consulta el dashboard', async () => {
-    mockPending()
-
-    render(<OwnerDashboardPage onNavigate={vi.fn()} />)
+  it('no muestra contenido cuando aún no hay datos cargados', () => {
+    render(<OwnerDashboardPage dashboard={null} error={null} onNavigate={vi.fn()} />)
 
     expect(screen.queryByText(/no se pudo cargar el dashboard/i)).toBeNull()
     expect(screen.queryByText('TENANTS TOTALES')).toBeNull()
   })
 
-  it('muestra error cuando falla la consulta', async () => {
-    mockApi(json(500, { message: 'boom' }))
-
-    render(<OwnerDashboardPage onNavigate={vi.fn()} />)
-
-    expect(await screen.findByText(/no se pudo cargar el dashboard/i)).toBeTruthy()
-  })
-
-  it('muestra estado vacío cuando no hay tenants recientes', async () => {
-    mockApi(
-      json(200, {
-        tenantSummary: { total: 0, active: 0, trial: 0, suspended: 0 },
-        recentTenants: [],
-        recentActivity: [],
-      }),
+  it('muestra error cuando falla la consulta', () => {
+    render(
+      <OwnerDashboardPage
+        dashboard={null}
+        error='No se pudo cargar el dashboard'
+        onNavigate={vi.fn()}
+      />,
     )
 
-    render(<OwnerDashboardPage onNavigate={vi.fn()} />)
-
-    expect(await screen.findByText(/no hay tenants registrados en el último mes/i)).toBeTruthy()
+    expect(screen.getByText(/no se pudo cargar el dashboard/i)).toBeTruthy()
   })
 
-  it('muestra actividad reciente vac�a sin datos inventados', async () => {
-    mockApi(
-      json(200, {
-        tenantSummary: { total: 1, active: 1, trial: 0, suspended: 0 },
-        recentTenants: [],
-        recentActivity: [],
-      }),
+  it('muestra estado vacío cuando no hay tenants recientes', () => {
+    render(
+      <OwnerDashboardPage
+        dashboard={{
+          tenantSummary: { total: 0, active: 0, trial: 0, suspended: 0 },
+          recentTenants: [],
+          recentActivity: [],
+        }}
+        error={null}
+        onNavigate={vi.fn()}
+      />,
     )
 
-    render(<OwnerDashboardPage onNavigate={vi.fn()} />)
-
-    expect(await screen.findByText('Sin actividad registrada hoy')).toBeTruthy()
+    expect(screen.getByText(/no hay tenants registrados en el último mes/i)).toBeTruthy()
   })
 
-  it('navega a tenants al hacer click en Ver todos y no navega al clickear filas', async () => {
+  it('muestra actividad reciente vacía sin datos inventados', () => {
+    render(
+      <OwnerDashboardPage
+        dashboard={{
+          tenantSummary: { total: 1, active: 1, trial: 0, suspended: 0 },
+          recentTenants: [],
+          recentActivity: [],
+        }}
+        error={null}
+        onNavigate={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Sin actividad registrada hoy')).toBeTruthy()
+  })
+
+  it('navega a tenants al hacer click en Ver todos y no navega al clickear filas', () => {
     const onNavigate = vi.fn()
-    mockApi(
-      json(200, {
-        tenantSummary: { total: 1, active: 1, trial: 0, suspended: 0 },
-        recentTenants: [
-          {
-            id: 't-1',
-            name: 'Acme',
-            plan: 'Pro',
-            status: 'Active',
-            createdAt: '2026-12-01T10:00:00Z',
-          },
-        ],
-        recentActivity: [],
-      }),
-    )
+    render(<OwnerDashboardPage dashboard={dashboard} error={null} onNavigate={onNavigate} />)
 
-    render(<OwnerDashboardPage onNavigate={onNavigate} />)
-
-    await screen.findByText('Acme')
     fireEvent.click(screen.getByRole('button', { name: /ver todos/i }))
     expect(onNavigate).toHaveBeenCalledWith('/owner/tenants')
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+﻿import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { OwnerApp } from './OwnerApp'
 import { useAuthStore } from '../auth/store/auth-store'
@@ -30,10 +30,11 @@ const dashboard = {
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.removeAttribute('data-theme')
+  window.history.pushState({}, '', '/owner')
   useAuthStore.setState({
     session: {
       accessToken: 'token',
-      expiresAt: Date.now() + 60_000,
+      expiresAt: Date.now() + 60 * 60_000,
       sessionIdleTimeoutSeconds: 1800,
       refreshToken: 'refresh-token',
       refreshedAt: Date.now(),
@@ -97,5 +98,25 @@ describe('OwnerApp shell', () => {
     await waitFor(() => {
       expect(useAuthStore.getState().session).toBeNull()
     })
+  })
+
+  it('no vuelve a cargar dashboard al cambiar de modulo y regresar', async () => {
+    const requests = mockApi(json(200, dashboard))
+
+    render(<OwnerApp pathname='/owner' profile={profile} />)
+    expect(await screen.findByText('Acme')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /^tenants$/i }))
+    expect(
+      await screen.findByText('Este módulo estará disponible en un siguiente slice.'),
+    ).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /dashboard/i }))
+    expect(await screen.findByText('Acme')).toBeTruthy()
+
+    const dashboardCalls = requests.filter((config) =>
+      String(config.url).includes('/api/platform/dashboard'),
+    )
+    expect(dashboardCalls).toHaveLength(1)
   })
 })

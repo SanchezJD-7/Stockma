@@ -25,6 +25,12 @@ export const SubmitButton = styled(PrimaryButton)`
   width: 100%;
   height: 44px;
   font-size: var(--fs-16);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary-active);
+  }
 `
 
 export const BackButton = styled(GhostButton)`

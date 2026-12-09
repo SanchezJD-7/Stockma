@@ -30,23 +30,23 @@ const base = `
 
 export const PrimaryButton = styled.button`
   ${base}
-  border: none;
-  background-color: var(--color-primary);
-  color: var(--color-primary-contrast);
+  border: 1px solid transparent;
+  background-color: var(--brand-teal);
+  color: var(--color-white);
 
   &:hover:not(:disabled) {
-    background-color: var(--color-primary-active);
+    background-color: var(--brand-teal-active);
   }
 `
 
 export const SecondaryButton = styled.button`
   ${base}
-  border: 1.5px solid var(--color-primary);
+  border: 1px solid var(--color-border);
   background-color: var(--color-bg-surface);
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 
   &:hover:not(:disabled) {
-    background-color: var(--color-primary-bg);
+    background-color: var(--color-bg-surface-2);
   }
 `
 

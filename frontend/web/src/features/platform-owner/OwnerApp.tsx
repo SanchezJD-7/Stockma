@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AuthService from '../../services/auth-service'
-import type { PlatformProfile } from '../../services/platform-service'
+import type { PlatformDashboard, PlatformProfile } from '../../services/platform-service'
+import PlatformService from '../../services/platform-service'
 import { useAuthStore } from '../auth/store/auth-store'
 import { useSessionRenewer } from '../auth/hooks/useSessionRenewer'
 import { SessionExpiryModal } from '../auth/components/SessionExpiryModal/SessionExpiryModal'
@@ -10,6 +11,7 @@ import { OwnerDashboardPage } from './components/OwnerDashboardPage/OwnerDashboa
 import { OwnerProfilePage } from './components/OwnerProfilePage/OwnerProfilePage'
 import { OwnerShell } from './components/OwnerShell/OwnerShell'
 import { isOwnerRoute } from './owner-routes'
+import { useGlobalLoadingStore } from '../../shared/loading-store'
 import {
   PlaceholderText,
   PlaceholderTitle,
@@ -25,6 +27,7 @@ import {
 import { OWNER_THEME_KEY, applyOwnerTheme, readOwnerTheme, type OwnerTheme } from './owner-theme'
 
 const authService = new AuthService()
+const platformService = new PlatformService()
 
 function normalizePath(pathname: string): string {
   const clean = pathname.replace(/\/+$/, '') || '/owner'
@@ -58,6 +61,10 @@ export function OwnerApp({
   const [localProfile, setLocalProfile] = useState<OwnerLocalProfile>(EMPTY_OWNER_PROFILE)
   const [sessions, setSessions] = useState<OwnerSession[]>([])
   const [accessLog] = useState<OwnerAccessLog[]>([])
+  const [dashboard, setDashboard] = useState<PlatformDashboard | null>(null)
+  const [dashboardError, setDashboardError] = useState<string | null>(null)
+  const dashboardRef = useRef<PlatformDashboard | null>(null)
+  const dashboardRequestRef = useRef<Promise<void> | null>(null)
 
   useEffect(() => {
     applyOwnerTheme(theme)
@@ -85,6 +92,38 @@ export function OwnerApp({
     const content = document.querySelector<HTMLElement>('.owner-shell__content')
     if (typeof content?.scrollTo === 'function') content.scrollTo(0, 0)
   }, [pathname])
+
+  useEffect(() => {
+    if (pathname !== '/owner') return
+    void loadDashboard(false)
+  }, [pathname])
+
+  async function loadDashboard(force: boolean) {
+    if (!force && (dashboardRef.current || dashboardRequestRef.current)) return
+    if (force) {
+      dashboardRef.current = null
+      dashboardRequestRef.current = null
+    }
+
+    let request!: Promise<void>
+    request = (async () => {
+      useGlobalLoadingStore.getState().begin()
+      try {
+        setDashboardError(null)
+        const data = await platformService.getDashboard()
+        dashboardRef.current = data
+        setDashboard(data)
+      } catch {
+        if (!dashboardRef.current) setDashboardError('No se pudo cargar el dashboard')
+      } finally {
+        useGlobalLoadingStore.getState().end()
+        if (dashboardRequestRef.current === request) dashboardRequestRef.current = null
+      }
+    })()
+
+    dashboardRequestRef.current = request
+    await request
+  }
   if (!isOwnerRoute(pathname)) {
     return (
       <AccessDeniedPage
@@ -137,7 +176,7 @@ export function OwnerApp({
     ) : pathname === '/owner/activity' ? (
       <Placeholder title='Actividad' />
     ) : (
-      <OwnerDashboardPage onNavigate={navigate} />
+      <OwnerDashboardPage dashboard={dashboard} error={dashboardError} onNavigate={navigate} />
     )
 
   return (
