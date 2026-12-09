@@ -6,6 +6,7 @@ import { useSessionRenewer } from '../auth/hooks/useSessionRenewer'
 import { SessionExpiryModal } from '../auth/components/SessionExpiryModal/SessionExpiryModal'
 import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
 import { AccessDeniedPage } from './components/AccessDeniedPage/AccessDeniedPage'
+import { OwnerDashboardPage } from './components/OwnerDashboardPage/OwnerDashboardPage'
 import { OwnerProfilePage } from './components/OwnerProfilePage/OwnerProfilePage'
 import { OwnerShell } from './components/OwnerShell/OwnerShell'
 import { isOwnerRoute } from './owner-routes'
@@ -82,7 +83,7 @@ export function OwnerApp({
   useEffect(() => {
     window.scrollTo(0, 0)
     const content = document.querySelector<HTMLElement>('.owner-shell__content')
-    content?.scrollTo(0, 0)
+    if (typeof content?.scrollTo === 'function') content.scrollTo(0, 0)
   }, [pathname])
   if (!isOwnerRoute(pathname)) {
     return (
@@ -91,7 +92,7 @@ export function OwnerApp({
         title='Página no disponible'
         description={
           <>
-            La ruta <strong>{pathname}</strong> no está disponible o no existe.
+            La ruta <strong>{pathname}</strong> no está disponible o no existe{' '}
           </>
         }
         actionLabel='Volver'
@@ -136,7 +137,7 @@ export function OwnerApp({
     ) : pathname === '/owner/activity' ? (
       <Placeholder title='Actividad' />
     ) : (
-      <Placeholder title='Dashboard' />
+      <OwnerDashboardPage onNavigate={navigate} />
     )
 
   return (

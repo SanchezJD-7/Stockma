@@ -78,7 +78,7 @@ public class OwnerMigrationTests(PostgresFixture postgres) : IClassFixture<Postg
 
         await using var command = new NpgsqlCommand(
             $"""
-            INSERT INTO tenants (id) VALUES ('{tenantId}');
+            INSERT INTO tenants (id, name, status, created_at) VALUES ('{tenantId}', 'Test Tenant', 1, NOW());
             SELECT set_config('app.tenant', '{tenantId}', false);
             INSERT INTO users (id, tenant_id, email, normalized_email, user_name, normalized_user_name,
                                email_confirmed, password_hash, security_stamp, concurrency_stamp,

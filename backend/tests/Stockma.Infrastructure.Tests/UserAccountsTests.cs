@@ -64,7 +64,7 @@ public class UserAccountsTests(PostgresFixture postgres) : IClassFixture<Postgre
         var context = provider.GetRequiredService<StockmaDbContext>();
 
         await context.Database.ExecuteSqlRawAsync(
-            "INSERT INTO tenants (id) VALUES ({0}), ({1}) ON CONFLICT DO NOTHING;",
+            "INSERT INTO tenants (id, name, status, created_at) VALUES ({0}, 'Test Tenant A', 1, NOW()), ({1}, 'Test Tenant B', 1, NOW()) ON CONFLICT DO NOTHING;",
             TenantA,
             TenantB);
 
@@ -304,7 +304,7 @@ public class UserAccountsTests(PostgresFixture postgres) : IClassFixture<Postgre
     {
         var emptyTenant = Guid.NewGuid();
         var (accounts, context, _) = await BuildAsync(activeTenant: emptyTenant);
-        await context.Database.ExecuteSqlRawAsync("INSERT INTO tenants (id) VALUES ({0});", emptyTenant);
+        await context.Database.ExecuteSqlRawAsync("INSERT INTO tenants (id, name, status, created_at) VALUES ({0}, 'Test Tenant', 1, NOW());", emptyTenant);
 
         (await accounts.TenantHasAnyUserAsync()).Should().BeFalse();
     }
@@ -326,7 +326,7 @@ public class UserAccountsTests(PostgresFixture postgres) : IClassFixture<Postgre
 
         var emptyTenant = Guid.NewGuid();
         var (accounts, context, _) = await BuildAsync(activeTenant: emptyTenant);
-        await context.Database.ExecuteSqlRawAsync("INSERT INTO tenants (id) VALUES ({0});", emptyTenant);
+        await context.Database.ExecuteSqlRawAsync("INSERT INTO tenants (id, name, status, created_at) VALUES ({0}, 'Test Tenant', 1, NOW());", emptyTenant);
 
         (await accounts.TenantHasAnyUserAsync())
             .Should()

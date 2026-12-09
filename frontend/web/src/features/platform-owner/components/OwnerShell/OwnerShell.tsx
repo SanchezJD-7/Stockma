@@ -12,6 +12,7 @@ import { useState } from 'react'
 import logoHorizontal from '../../../../assets/Stockma_horizontal.png'
 import logoHorizontalDark from '../../../../assets/Stockma_horizontal_dark.png'
 import { OWNER_ROUTES } from '../../owner-routes'
+import { MobileMenuOverlayButton } from '../../../../styles/components/buttons.styles'
 import './OwnerShell.css'
 
 const NAV_ITEMS = [
@@ -153,7 +154,7 @@ export function OwnerShell({
         </header>
         <nav
           id='owner-mobile-nav'
-          className={`owner-shell__mobile-nav${isMobileMenuOpen ? ' is-open' : ''}`}
+          className={'owner-shell__mobile-nav' + (isMobileMenuOpen ? ' is-open' : '')}
           aria-label='Navegación móvil'
           hidden={!isMobileMenuOpen}
         >
@@ -161,13 +162,19 @@ export function OwnerShell({
             <button
               key={item.path}
               type='button'
-              className={`owner-shell__mobile-nav-button${item.path === pathname ? ' is-active' : ''}`}
+              className={
+                'owner-shell__mobile-nav-button' + (item.path === pathname ? ' is-active' : '')
+              }
               onClick={() => handleNavigate(item.path)}
             >
-              {item.label}
+              <item.Icon aria-hidden='true' className='owner-shell__mobile-nav-icon' />
+              <span className='owner-shell__mobile-nav-label'>{item.label}</span>
             </button>
           ))}
         </nav>
+        {isMobileMenuOpen ? (
+          <MobileMenuOverlayButton onClick={() => setIsMobileMenuOpen(false)} />
+        ) : null}
         <div className='owner-shell__content'>{children}</div>
       </div>
     </div>

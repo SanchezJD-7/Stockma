@@ -13,6 +13,20 @@ const profile = {
   phoneNumber: '+573001112233',
 }
 
+const dashboard = {
+  tenantSummary: { total: 2, active: 1, trial: 1, suspended: 0 },
+  recentTenants: [
+    {
+      id: 't-1',
+      name: 'Acme',
+      plan: 'Pro',
+      status: 'Active',
+      createdAt: '2026-12-01T10:00:00Z',
+    },
+  ],
+  recentActivity: [],
+}
+
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.removeAttribute('data-theme')
@@ -47,8 +61,18 @@ describe('OwnerApp shell', () => {
     expect(screen.getAllByRole('button', { name: /mi perfil/i }).length).toBeGreaterThan(0)
   })
 
+  it('renderiza dashboard en /owner', async () => {
+    mockApi(json(200, dashboard))
+
+    render(<OwnerApp pathname='/owner' profile={profile} />)
+
+    expect(await screen.findByText('TENANTS TOTALES')).toBeTruthy()
+    expect(screen.getByText('Acme')).toBeTruthy()
+    expect(screen.getByText('Sin actividad registrada hoy')).toBeTruthy()
+  })
+
   it('cambia tema y lo persiste', async () => {
-    mockApi(json(200, profile))
+    mockApi(json(200, dashboard))
 
     render(<OwnerApp pathname='/owner' profile={profile} />)
     await screen.findByRole('button', { name: /dashboard/i })
@@ -63,7 +87,7 @@ describe('OwnerApp shell', () => {
   })
 
   it('ejecuta logout y limpia sesion', async () => {
-    mockApi(json(200, profile), json(200, {}))
+    mockApi(json(200, dashboard), json(200, {}))
 
     render(<OwnerApp pathname='/owner' profile={profile} />)
     await screen.findByRole('button', { name: /dashboard/i })

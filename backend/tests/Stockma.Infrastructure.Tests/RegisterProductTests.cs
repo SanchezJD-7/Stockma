@@ -30,7 +30,7 @@ public class RegisterProductTests(PostgresFixture postgres) : IClassFixture<Post
         await context.Database.MigrateAsync();
 
         await context.Database.ExecuteSqlRawAsync(
-            "INSERT INTO tenants (id) VALUES ('" + tenantId + "') ON CONFLICT DO NOTHING;");
+            "INSERT INTO tenants (id, name, status, created_at) VALUES ('" + tenantId + "', 'Test Tenant', 1, NOW()) ON CONFLICT DO NOTHING;");
         await context.Database.ExecuteSqlRawAsync(
             "INSERT INTO tenant_settings (tenant_id, max_trusted_devices, green_months, yellow_months, next_sku_number) "
             + "VALUES ('" + tenantId + "', 2, 6, 3, 1) ON CONFLICT DO NOTHING;");

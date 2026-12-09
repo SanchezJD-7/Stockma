@@ -24,12 +24,12 @@ public class SkuGeneratorTests(PostgresFixture postgres) : IClassFixture<Postgre
         await using var context = CreateContext(tenantIds[0]);
         await context.Database.MigrateAsync();
 
-        var tenantValues = string.Join(", ", tenantIds.Select(id => $"('{id}')"));
+        var tenantValues = string.Join(", ", tenantIds.Select((id, i) => $"('{id}', 'Test Tenant {i}', 1, NOW())"));
         var settingsValues = string.Join(", ", tenantIds.Select(id => $"('{id}', 2, 6, 3, 1)"));
 
         await context.Database.ExecuteSqlRawAsync(
             $"""
-            INSERT INTO tenants (id) VALUES {tenantValues} ON CONFLICT DO NOTHING;
+            INSERT INTO tenants (id, name, status, created_at) VALUES {tenantValues} ON CONFLICT DO NOTHING;
 
             INSERT INTO tenant_settings (tenant_id, max_trusted_devices, green_months, yellow_months, next_sku_number)
             VALUES {settingsValues} ON CONFLICT DO NOTHING;
