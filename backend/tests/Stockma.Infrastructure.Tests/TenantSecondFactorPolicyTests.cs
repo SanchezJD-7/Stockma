@@ -28,7 +28,7 @@ public class TenantSecondFactorPolicyTests(PostgresFixture postgres) : IClassFix
         await context.Database.MigrateAsync();
 
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO tenants (id) VALUES ({tenantId}) ON CONFLICT DO NOTHING");
+            $"INSERT INTO tenants (id, name, status, created_at) VALUES ({tenantId}, {"Test Tenant"}, 1, {DateTimeOffset.UtcNow}) ON CONFLICT DO NOTHING");
 
         if (withSettings)
         {

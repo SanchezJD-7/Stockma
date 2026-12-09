@@ -111,7 +111,7 @@ public class DeviceOtpServiceTests(PostgresFixture postgres) : IClassFixture<Pos
         user.NormalizedUserName = user.UserName!.ToUpperInvariant();
 
         await seeding.Database.ExecuteSqlRawAsync(
-            "INSERT INTO tenants (id) VALUES ({0}) ON CONFLICT DO NOTHING;",
+            "INSERT INTO tenants (id, name, status, created_at) VALUES ({0}, 'Test Tenant', 1, NOW()) ON CONFLICT DO NOTHING;",
             TenantId);
 
         seeding.Users.Add(user);

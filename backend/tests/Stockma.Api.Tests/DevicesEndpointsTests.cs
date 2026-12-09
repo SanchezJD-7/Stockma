@@ -27,7 +27,7 @@ public class DevicesEndpointsTests(StockmaApiFactory factory) : IClassFixture<St
         var context = scope.ServiceProvider.GetRequiredService<StockmaDbContext>();
 
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO tenants (id) VALUES ({tenantId}) ON CONFLICT DO NOTHING");
+            $"INSERT INTO tenants (id, name, status, created_at) VALUES ({tenantId}, {"Test Tenant"}, 1, {DateTimeOffset.UtcNow}) ON CONFLICT DO NOTHING");
         await context.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO tenant_settings (tenant_id, max_trusted_devices, green_months, yellow_months, next_sku_number) VALUES ({tenantId}, 2, 6, 3, 1) ON CONFLICT DO NOTHING");
 

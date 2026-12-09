@@ -38,7 +38,7 @@ public class BootstrapAdminTests(PostgresFixture postgres) : IClassFixture<Postg
         await using var context = new StockmaDbContext(
             new DbContextOptionsBuilder<StockmaDbContext>().UseNpgsql(postgres.ConnectionString).Options,
             new Tenancy.TenantContext());
-        await context.Database.ExecuteSqlRawAsync("INSERT INTO tenants (id) VALUES ({0});", tenantId);
+        await context.Database.ExecuteSqlRawAsync("INSERT INTO tenants (id, name, status, created_at) VALUES ({0}, 'Test Tenant', 1, NOW());", tenantId);
 
         return tenantId;
     }

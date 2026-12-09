@@ -36,7 +36,7 @@ public class TrustedDevicesTests(PostgresFixture postgres) : IClassFixture<Postg
         {
             await seeding.Database.ExecuteSqlRawAsync(
                 """
-                INSERT INTO tenants (id) VALUES ({0}) ON CONFLICT DO NOTHING;
+                INSERT INTO tenants (id, name, status, created_at) VALUES ({0}, 'Test Tenant', 1, NOW()) ON CONFLICT DO NOTHING;
 
                 INSERT INTO tenant_settings (tenant_id, max_trusted_devices, green_months, yellow_months, next_sku_number)
                 VALUES ({0}, {1}, 6, 3, 1) ON CONFLICT (tenant_id) DO UPDATE SET max_trusted_devices = {1};

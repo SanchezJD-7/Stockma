@@ -11,6 +11,29 @@ export interface PlatformProfile {
   phoneNumber: string | null
 }
 
+export type TenantStatus = 'Active' | 'Trial' | 'Suspended'
+
+export interface TenantSummary {
+  total: number
+  active: number
+  trial: number
+  suspended: number
+}
+
+export interface RecentTenant {
+  id: string
+  name: string
+  plan: string | null
+  status: TenantStatus
+  createdAt: string
+}
+
+export interface PlatformDashboard {
+  tenantSummary: TenantSummary
+  recentTenants: RecentTenant[]
+  recentActivity: unknown[]
+}
+
 let inflightProfile: Promise<PlatformProfile> | null = null
 
 class PlatformService {
@@ -25,6 +48,11 @@ class PlatformService {
       })
 
     return inflightProfile
+  }
+
+  async getDashboard(): Promise<PlatformDashboard> {
+    const { data } = await axios.get<PlatformDashboard>(`${config.API_URL}/api/platform/dashboard`)
+    return data
   }
 }
 

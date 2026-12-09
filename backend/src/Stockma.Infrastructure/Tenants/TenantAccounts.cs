@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Stockma.Application.Identity;
 using Stockma.Domain.Entities;
+using Stockma.Domain.Enums;
 using Stockma.Infrastructure.Persistence;
 
 namespace Stockma.Infrastructure.Tenants;
@@ -19,7 +20,11 @@ public sealed class TenantAccounts(StockmaDbContext context) : ITenantAccounts
     {
         if (!await context.Tenants.AnyAsync(tenant => tenant.Id == tenantId, cancellationToken))
         {
-            context.Tenants.Add(new Tenant(tenantId));
+            context.Tenants.Add(new Tenant(
+                tenantId,
+                $"Tenant {tenantId.ToString("N")[..8]}",
+                TenantStatus.Active,
+                DateTimeOffset.UtcNow));
         }
 
         var settings = await context.TenantSettings

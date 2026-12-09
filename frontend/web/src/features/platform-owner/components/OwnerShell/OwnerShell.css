@@ -373,14 +373,19 @@
     top: var(--owner-topbar-h);
     left: 0;
     right: 0;
-    background: color-mix(in srgb, var(--owner-bg) 94%, transparent);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--owner-border);
-    padding: 16px;
+    background: var(--owner-surface);
+    border-bottom: none;
+    box-shadow: var(--color-shadow-lg);
+    padding: 8px 10px;
     z-index: 45;
     flex-direction: column;
-    align-items: center;
-    gap: 10px;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  [data-theme='dark'] .owner-shell__mobile-nav {
+    background: var(--owner-surface);
+    box-shadow: var(--color-shadow-lg);
   }
 
   .owner-shell__mobile-nav.is-open {
@@ -389,28 +394,65 @@
 
   .owner-shell__mobile-nav-button {
     width: 100%;
+    min-height: 44px;
     border: none;
-    border-radius: var(--radius-pill);
+    border-radius: 8px;
     background: transparent;
-    color: var(--owner-text-secondary);
-    font-size: var(--fs-14);
-    font-weight: 500;
+    color: var(--owner-muted);
+    font-size: var(--fs-12);
+    font-weight: 600;
     font-family: inherit;
-    text-align: center;
-    padding: 10px 14px;
+    text-align: left;
+    padding: 10px 12px;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .owner-shell__mobile-nav-icon {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: var(--fs-20);
+    color: var(--owner-muted);
+    flex-shrink: 0;
+  }
+
+  .owner-shell__mobile-nav-label {
+    line-height: 1.2;
   }
 
   .owner-shell__mobile-nav-button:hover,
   .owner-shell__mobile-nav-button:focus-visible {
-    background: var(--owner-surface);
+    background: transparent;
     color: var(--owner-text);
     outline: none;
   }
 
-  .owner-shell__mobile-nav-button.is-active {
-    background: var(--owner-surface);
+  .owner-shell__mobile-nav-button:hover .owner-shell__mobile-nav-icon,
+  .owner-shell__mobile-nav-button:focus-visible .owner-shell__mobile-nav-icon {
     color: var(--owner-text);
+  }
+
+  .owner-shell__mobile-nav-button.is-active {
+    background: color-mix(in srgb, var(--brand-teal) 14%, transparent);
+    color: var(--brand-teal);
     font-weight: 600;
+  }
+
+  .owner-shell__mobile-nav-button.is-active .owner-shell__mobile-nav-icon {
+    color: var(--brand-teal);
+  }
+
+  [data-theme='dark'] .owner-shell__mobile-nav-button.is-active {
+    background: color-mix(in srgb, var(--brand-teal) 22%, transparent);
+    color: var(--brand-teal);
+  }
+
+  [data-theme='dark'] .owner-shell__mobile-nav-button.is-active .owner-shell__mobile-nav-icon {
+    color: var(--brand-teal);
   }
 }

@@ -29,7 +29,7 @@ public class TenantFilterTests(PostgresFixture postgres) : IClassFixture<Postgre
 
         await context.Database.ExecuteSqlRawAsync(
             $"""
-            INSERT INTO tenants (id) VALUES ('{TenantA}'), ('{TenantB}') ON CONFLICT DO NOTHING;
+            INSERT INTO tenants (id, name, status, created_at) VALUES ('{TenantA}', 'Tenant A', 1, NOW()), ('{TenantB}', 'Tenant B', 1, NOW()) ON CONFLICT DO NOTHING;
 
             INSERT INTO tenant_settings (tenant_id, max_trusted_devices, green_months, yellow_months)
             VALUES ('{TenantA}', 2, 6, 3), ('{TenantB}', 5, 9, 4) ON CONFLICT DO NOTHING;

@@ -41,7 +41,7 @@ public class IdentityIsolationTests(PostgresFixture postgres) : IClassFixture<Po
             $"""
             ALTER ROLE app_user PASSWORD '{AppUserPassword}';
 
-            INSERT INTO tenants (id) VALUES ('{TenantA}'), ('{TenantB}') ON CONFLICT DO NOTHING;
+            INSERT INTO tenants (id, name, status, created_at) VALUES ('{TenantA}', 'Tenant A', 1, NOW()), ('{TenantB}', 'Tenant B', 1, NOW()) ON CONFLICT DO NOTHING;
 
             INSERT INTO users (id, tenant_id, email, normalized_email, user_name, normalized_user_name,
                                email_confirmed, password_hash, security_stamp, concurrency_stamp,

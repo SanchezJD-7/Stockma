@@ -39,7 +39,7 @@ public class LogoutEndpointsTests(StockmaApiFactory factory) : IClassFixture<Sto
             scope.ServiceProvider.GetRequiredService<Stockma.Application.Common.ITenantContext>().Set(tenantId);
             var context = scope.ServiceProvider.GetRequiredService<Stockma.Infrastructure.Persistence.StockmaDbContext>();
             await context.Database.ExecuteSqlInterpolatedAsync(
-                $"INSERT INTO tenants (id) VALUES ({tenantId}) ON CONFLICT DO NOTHING");
+                $"INSERT INTO tenants (id, name, status, created_at) VALUES ({tenantId}, {"Test Tenant"}, 1, {DateTimeOffset.UtcNow}) ON CONFLICT DO NOTHING");
             await context.Database.ExecuteSqlInterpolatedAsync(
                 $"INSERT INTO tenant_settings (tenant_id, max_trusted_devices, green_months, yellow_months, next_sku_number) VALUES ({tenantId}, 2, 6, 3, 1) ON CONFLICT DO NOTHING");
             await scope.ServiceProvider.GetRequiredService<IUserAccounts>().CreateAsync(

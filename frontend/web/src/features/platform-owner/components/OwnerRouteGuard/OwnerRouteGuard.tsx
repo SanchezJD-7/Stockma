@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
 import PlatformService, { type PlatformProfile } from '../../../../services/platform-service'
 import { ApiError } from '../../../../shared/http'
@@ -24,6 +24,7 @@ export function OwnerRouteGuard({
   children: (profile: PlatformProfile) => ReactNode
 }) {
   const hasAccessToken = useAuthStore((s) => Boolean(s.session?.accessToken))
+  const redirectedRef = useRef(false)
   const [state, setState] = useState<GuardState>(() =>
     cachedProfile ? { status: 'allowed', profile: cachedProfile } : { status: 'loading' },
   )
@@ -70,12 +71,15 @@ export function OwnerRouteGuard({
     }
   }, [hasAccessToken])
 
-  useEffect(() => {
-    if (state.status !== 'redirect-login') return
-    window.location.replace('/login')
-  }, [state.status])
+  if (state.status === 'redirect-login') {
+    if (!redirectedRef.current) {
+      redirectedRef.current = true
+      window.location.replace('/login')
+    }
+    return null
+  }
 
-  if (state.status === 'loading' || state.status === 'redirect-login') {
+  if (state.status === 'loading') {
     return null
   }
 

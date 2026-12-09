@@ -40,7 +40,7 @@ public class ConfirmDeviceEndpointsTests(StockmaApiFactory factory) : IClassFixt
         scope.ServiceProvider.GetRequiredService<ITenantContext>().Set(tenantId);
         var context = scope.ServiceProvider.GetRequiredService<StockmaDbContext>();
 
-        await context.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO tenants (id) VALUES ({tenantId})");
+        await context.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO tenants (id, name, status, created_at) VALUES ({tenantId}, {"Test Tenant"}, 1, {DateTimeOffset.UtcNow})");
         await scope.ServiceProvider.GetRequiredService<IUserAccounts>().CreateAsync(
             new NewUser(tenantId, email, Password, "+5491100000055", TenantRoles.Member));
 
