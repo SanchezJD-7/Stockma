@@ -34,19 +34,10 @@
   }
 }
 
-button.cta {
+.cta {
   min-height: 48px;
   padding: 0 28px;
-  border-radius: var(--radius-pill);
-  background: var(--brand-teal);
-  color: var(--color-white);
-  font-size: var(--fs-15);
-  font-weight: 500;
   white-space: nowrap;
-}
-
-button.cta:hover:not(:disabled) {
-  background: var(--brand-teal-active);
 }
 
 @media (max-width: 900px) {
@@ -61,7 +52,7 @@ button.cta:hover:not(:disabled) {
     text-align: center;
   }
 
-  button.cta {
+  .cta {
     width: 100%;
   }
 }

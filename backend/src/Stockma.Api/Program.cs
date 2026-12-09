@@ -180,7 +180,13 @@ app.MapControllers();
 
 app.MapGet(
         "/health",
-        () => Results.Ok(new { status = "healthy", utc = DateTimeOffset.UtcNow }))
+        async (Stockma.Infrastructure.Persistence.StockmaDbContext db, CancellationToken cancellationToken) =>
+        {
+            var canConnect = await db.Database.CanConnectAsync(cancellationToken);
+            return canConnect
+                ? Results.Ok(new { status = "healthy", utc = DateTimeOffset.UtcNow })
+                : Results.Json(new { status = "unhealthy", utc = DateTimeOffset.UtcNow }, statusCode: StatusCodes.Status503ServiceUnavailable);
+        })
     .AllowAnonymous();
 
 app.Run();

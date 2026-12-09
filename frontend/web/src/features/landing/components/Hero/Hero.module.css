@@ -1,4 +1,4 @@
-.root {
+﻿.root {
   position: relative;
   overflow: hidden;
   padding: 88px 0 96px;
@@ -64,40 +64,30 @@
   }
 }
 
-button.cta,
+.cta {
+  min-height: 52px;
+  padding: 0 30px;
+  font-size: var(--fs-16);
+}
+
 a.cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 30px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-pill);
-  background: var(--brand-teal);
-  color: var(--color-white);
-  font: inherit;
-  font-size: var(--fs-16);
-  font-weight: 400;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: transparent;
+  color: var(--color-text-primary);
   text-decoration: none;
   cursor: pointer;
   transition:
-    transform 120ms ease,
-    background-color 120ms ease;
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
 }
 
-button.cta:hover,
 a.cta:hover {
-  transform: translateY(-1px);
-}
-
-button.cta:hover:not(:disabled) {
-  background: var(--brand-teal-active);
-}
-
-a.cta {
-  background: transparent;
-  border-color: var(--color-border);
-  color: var(--color-text-primary);
+  background: var(--color-bg-surface-2);
 }
 
 @media (max-width: 900px) {

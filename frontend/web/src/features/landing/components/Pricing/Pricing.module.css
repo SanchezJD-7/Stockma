@@ -127,18 +127,7 @@
 
 .plan button {
   width: 100%;
-  height: 44px;
   margin-top: 16px;
-  padding: 0 30px;
-  border-radius: var(--radius-pill);
-  background: var(--brand-teal);
-  color: var(--color-white);
-  font-size: var(--fs-15);
-  font-weight: 500;
-}
-
-.plan button:hover:not(:disabled) {
-  background: var(--brand-teal-active);
 }
 
 @media (max-width: 1000px) {
@@ -169,7 +158,5 @@
 @media (max-width: 600px) {
   .plan button {
     width: 100%;
-    height: auto;
-    min-height: 44px;
   }
 }
