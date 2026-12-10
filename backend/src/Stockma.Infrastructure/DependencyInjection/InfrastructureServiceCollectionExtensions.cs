@@ -13,7 +13,7 @@ using Stockma.Infrastructure.Persistence.Interceptors;
 using Stockma.Infrastructure.Batches;
 using Stockma.Infrastructure.Tenants;
 using Stockma.Infrastructure.Products;
-using Stockma.Infrastructure.Tenancy;
+using Stockma.Infrastructure.Tenants;
 using Stockma.Application.Identity;
 using Stockma.Application.Waitlist;
 using Stockma.Application.Platform.Dashboard;

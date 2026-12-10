@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
-import AuthService from '../../services/auth-service'
-import type { PlatformDashboard, PlatformProfile } from '../../services/platform-service'
-import PlatformService from '../../services/platform-service'
+import AuthService from '../auth/api/auth-service'
+import type { PlatformDashboard, PlatformProfile } from './api/platform-service'
+import PlatformService from './api/platform-service'
 import { useAuthStore } from '../auth/store/auth-store'
 import { useSessionRenewer } from '../auth/hooks/useSessionRenewer'
 import { SessionExpiryModal } from '../auth/components/SessionExpiryModal/SessionExpiryModal'
 import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
-import { AccessDeniedPage } from './components/AccessDeniedPage/AccessDeniedPage'
-import { OwnerDashboardPage } from './components/OwnerDashboardPage/OwnerDashboardPage'
-import { OwnerProfilePage } from './components/OwnerProfilePage/OwnerProfilePage'
-import { OwnerShell } from './components/OwnerShell/OwnerShell'
+import { AccessDeniedPage } from './shell/AccessDeniedPage/AccessDeniedPage'
+import { OwnerDashboardPage } from './dashboard/OwnerDashboardPage/OwnerDashboardPage'
+import { OwnerProfilePage } from './profile/OwnerProfilePage/OwnerProfilePage'
+import { OwnerShell } from './shell/OwnerShell/OwnerShell'
 import { isOwnerRoute } from './owner-routes'
-import { useGlobalLoadingStore } from '../../shared/loading-store'
+import { useGlobalLoadingStore } from '../../shared/state/loading-store'
 import {
   PlaceholderText,
   PlaceholderTitle,
   PlaceholderWrap,
-} from './components/OwnerPlaceholder/OwnerPlaceholder.styles'
+} from './shell/OwnerPlaceholder/OwnerPlaceholder.styles'
 import {
   EMPTY_OWNER_PROFILE,
   ownerInitials,

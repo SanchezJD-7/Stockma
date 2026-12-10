@@ -1,6 +1,6 @@
 ﻿import { useState, type MouseEvent } from 'react'
 import Tooltip from '@mui/material/Tooltip'
-import type { RecentTenant, TenantStatus, TenantSummary } from '../../services/platform-service'
+import type { RecentTenant, TenantStatus, TenantSummary } from './api/platform-service'
 import type { DataTableColumn } from '../../shared/components/DataTable/DataTable'
 
 export type DashboardStatKey = keyof TenantSummary

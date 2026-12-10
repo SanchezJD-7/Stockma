@@ -1,7 +1,7 @@
 import { fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { WaitlistModalProvider, useOpenWaitlist } from './WaitlistModalProvider'
-import { json, mockApi, restoreHttp } from '../../../../shared/http.testkit'
+import { json, mockApi, restoreHttp } from '../../../../shared/http/http.testkit'
 
 afterEach(() => {
   restoreHttp()

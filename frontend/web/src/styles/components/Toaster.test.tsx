@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { notify, useNotify } from '../../shared/notify'
+import { notify, useNotify } from '../../shared/notify/notify'
 import { Toaster } from './Toaster'
 
 beforeEach(() => {

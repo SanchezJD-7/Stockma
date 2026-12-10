@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { AxiosError } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WaitlistModal } from './WaitlistModal'
-import { api } from '../../../../shared/http'
-import { json, mockApi, mockPending, restoreHttp } from '../../../../shared/http.testkit'
+import { api } from '../../../../shared/http/http'
+import { json, mockApi, mockPending, restoreHttp } from '../../../../shared/http/http.testkit'
 
 afterEach(() => {
   restoreHttp()

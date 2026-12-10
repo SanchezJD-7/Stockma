@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError } from '../../../shared/http'
+import { ApiError } from '../../../shared/http/http'
 import { authErrorMessage } from './auth-error-message'
 
 describe('authErrorMessage', () => {

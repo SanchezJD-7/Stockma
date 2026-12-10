@@ -8,7 +8,7 @@ import { useSessionRenewer } from '../../hooks/useSessionRenewer'
 import { SessionExpiryModal } from '../SessionExpiryModal/SessionExpiryModal'
 import { DeviceOtpForm } from '../DeviceOtpForm/DeviceOtpForm'
 import { LoginPage } from '../LoginPage/LoginPage'
-import PlatformService from '../../../../services/platform-service'
+import PlatformService from '../../../platform-owner/api/platform-service'
 import { FullScreenProgress } from '../../../../shared/components/FullScreenProgress/FullScreenProgress'
 
 type Screen =

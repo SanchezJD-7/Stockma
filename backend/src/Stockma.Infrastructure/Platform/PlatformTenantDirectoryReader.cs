@@ -23,7 +23,7 @@ public sealed class PlatformTenantDirectoryReader(StockmaDbContext context) : IP
         {
             var pattern = $"%{EscapeLike(filter.Search)}%";
             baseQuery = baseQuery.Where(t =>
-               e(t.Name, pattern) ||
+               EF.Functions.ILike(t.Name, pattern) ||
                 context.Users.IgnoreQueryFilters().Any(u =>
                     u.TenantId == t.Id &&
                     u.Email != null &&

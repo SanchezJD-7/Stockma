@@ -1,7 +1,7 @@
 import CircularProgress from '@mui/material/CircularProgress'
 import TextField from '@mui/material/TextField'
 import { useRef, useState, type FormEvent } from 'react'
-import WaitlistService from '../../../../services/waitlist-service'
+import WaitlistService from '../../api/waitlist-service'
 import { FormAlert } from '../../../../styles/components/FormAlert'
 import { Modal } from '../../../../styles/components/Modal'
 import styles from './WaitlistModal.module.css'

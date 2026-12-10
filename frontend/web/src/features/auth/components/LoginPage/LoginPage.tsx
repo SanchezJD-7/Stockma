@@ -1,6 +1,6 @@
 import TextField from '@mui/material/TextField'
 import { useRef, useState, type FormEvent } from 'react'
-import AuthService from '../../../../services/auth-service'
+import AuthService from '../../api/auth-service'
 import { FormAlert } from '../../../../styles/components/FormAlert'
 import { FormBody, FormTitle, SubmitButton } from '../../styles/auth-form.styles'
 import { useFlashError } from '../../hooks/useFlashError'
