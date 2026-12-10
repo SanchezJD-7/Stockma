@@ -88,4 +88,54 @@ public class TenantTests
 
         act.Should().Throw<ArgumentException>().WithParameterName("name");
     }
+
+    [Fact]
+    public void Constructor_SetsUpdatedAtToCreatedAtAndLastActivityAtToNull()
+    {
+        var tenant = new Tenant(Guid.NewGuid(), "Tenant Uno", TenantStatus.Active, CreatedAt);
+
+        tenant.UpdatedAt.Should().Be(CreatedAt);
+        tenant.LastActivityAt.Should().BeNull();
+    }
+
+    [Fact]
+    public void TouchActivity_SetsLastActivityAt_WithoutChangingCreatedAtOrUpdatedAt()
+    {
+        var tenant = new Tenant(Guid.NewGuid(), "Tenant Uno", TenantStatus.Active, CreatedAt);
+        var activityAt = CreatedAt.AddHours(5);
+
+        tenant.TouchActivity(activityAt);
+
+        tenant.LastActivityAt.Should().Be(activityAt);
+        tenant.CreatedAt.Should().Be(CreatedAt);
+        tenant.UpdatedAt.Should().Be(CreatedAt);
+    }
+
+    [Fact]
+    public void TouchActivity_KeepsLatestActivityWhenEarlierValueIsProvided()
+    {
+        var tenant = new Tenant(Guid.NewGuid(), "Tenant Uno", TenantStatus.Active, CreatedAt);
+        var latestActivity = CreatedAt.AddHours(2);
+        var earlierActivity = CreatedAt.AddHours(1);
+
+        tenant.TouchActivity(latestActivity);
+        tenant.TouchActivity(earlierActivity);
+
+        tenant.LastActivityAt.Should().Be(latestActivity);
+        tenant.CreatedAt.Should().Be(CreatedAt);
+        tenant.UpdatedAt.Should().Be(CreatedAt);
+    }
+
+    [Fact]
+    public void MarkUpdated_UpdatesUpdatedAt_WithoutChangingCreatedAtOrLastActivityAt()
+    {
+        var tenant = new Tenant(Guid.NewGuid(), "Tenant Uno", TenantStatus.Active, CreatedAt);
+        var updatedAt = CreatedAt.AddDays(3);
+
+        tenant.MarkUpdated(updatedAt);
+
+        tenant.UpdatedAt.Should().Be(updatedAt);
+        tenant.CreatedAt.Should().Be(CreatedAt);
+        tenant.LastActivityAt.Should().BeNull();
+    }
 }

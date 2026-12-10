@@ -33,6 +33,7 @@ public class Tenant
         Name = name.Trim();
         Status = status;
         CreatedAt = createdAt;
+        UpdatedAt = createdAt;
         BusinessType = Normalize(businessType);
         Plan = Normalize(plan);
         City = Normalize(city);
@@ -45,9 +46,24 @@ public class Tenant
     public string? Plan { get; private set; }
     public TenantStatus Status { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset UpdatedAt { get; private set; }
+    public DateTimeOffset? LastActivityAt { get; private set; }
     public string? City { get; private set; }
     public string? ContactPhone { get; private set; }
     public TenantSettings? Settings { get; private set; }
+
+    public void TouchActivity(DateTimeOffset occurredAt)
+    {
+        if (LastActivityAt is null || occurredAt > LastActivityAt)
+        {
+            LastActivityAt = occurredAt;
+        }
+    }
+
+    public void MarkUpdated(DateTimeOffset occurredAt)
+    {
+        UpdatedAt = occurredAt;
+    }
 
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

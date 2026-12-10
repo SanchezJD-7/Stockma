@@ -17,6 +17,8 @@ public sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(t => t.Plan).HasColumnName("plan").HasMaxLength(100);
         builder.Property(t => t.Status).HasColumnName("status").HasConversion<int>().HasDefaultValue(TenantStatus.Active);
         builder.Property(t => t.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+        builder.Property(t => t.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
+        builder.Property(t => t.LastActivityAt).HasColumnName("last_activity_at");
         builder.Property(t => t.City).HasColumnName("city").HasMaxLength(150);
         builder.Property(t => t.ContactPhone).HasColumnName("contact_phone").HasMaxLength(50);
         builder.HasOne(t => t.Settings).WithOne().HasForeignKey<TenantSettings>(s => s.TenantId).OnDelete(DeleteBehavior.Cascade);
