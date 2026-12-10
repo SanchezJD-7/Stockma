@@ -17,6 +17,7 @@ using Stockma.Infrastructure.Tenancy;
 using Stockma.Application.Identity;
 using Stockma.Application.Waitlist;
 using Stockma.Application.Platform.Dashboard;
+using Stockma.Application.Platform.Tenants;
 using Stockma.Infrastructure.Email;
 using Stockma.Infrastructure.Identity;
 using Stockma.Infrastructure.Waitlist;
@@ -49,6 +50,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ITenantSettingsProvider, TenantSettingsProvider>();
         services.AddScoped<IWaitlistRepository, WaitlistRepository>();
         services.AddScoped<IPlatformDashboardReader, PlatformDashboardReader>();
+        services.AddScoped<IPlatformTenantDirectoryReader, PlatformTenantDirectoryReader>();
         services.AddSingleton<IEmailQueue, EmailQueue>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ISkuGenerator, SkuGenerator>();

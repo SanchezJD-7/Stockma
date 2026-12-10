@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Stockma.Application.Identity;
 using Stockma.Application.Identity.Queries;
 using Stockma.Application.Platform.Dashboard;
+using Stockma.Application.Platform.Tenants;
+using Stockma.Domain.Enums;
 
 namespace Stockma.Api.Controllers;
 
@@ -26,6 +28,36 @@ public sealed class PlatformController(ISender sender) : ControllerBase
     {
         var dashboard = await sender.Send(new GetPlatformOwnerDashboardQuery(), cancellationToken);
         return Ok(dashboard);
+    }
+
+    [HttpGet("tenants")]
+    public async Task<ActionResult<PlatformTenantsResult>> GetTenants(
+        [FromQuery] string? search,
+        [FromQuery] string? q,
+        [FromQuery] string? sort,
+        [FromQuery] string? businessType,
+        [FromQuery] TenantStatus? status,
+        [FromQuery] string? plan,
+        [FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetPlatformTenantsQuery(
+                Search: string.IsNullOrWhiteSpace(search) ? q : search,
+                Sort: sort,
+                BusinessType: businessType,
+                Status: status,
+                Plan: plan,
+                From: from,
+                To: to,
+                Page: page,
+                PageSize: pageSize),
+            cancellationToken);
+
+        return Ok(result);
     }
 
     private Guid GetUserIdFromClaims()

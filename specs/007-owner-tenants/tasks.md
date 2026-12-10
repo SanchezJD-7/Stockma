@@ -33,11 +33,11 @@ Chain strategy: size-exception
 
 ## Fase 2: Backend listado tenants (read)
 
-- [ ] 2.1 Crear DTOs/contrato en `Application/Platform/Tenants/*` (`TenantListItem` con `details` anidado, paginación, charts, filtro).
-- [ ] 2.2 Crear `GetPlatformTenantsQuery` + handler MediatR; validar `search` efectivo solo con `>=3` chars.
-- [ ] 2.3 Implementar reader SQL en `Infrastructure/Platform/*`: filtros, paginación `pageSize=10`, `COUNT(*) OVER()`, `usersCount` COUNT SQL real por `TenantId`, admin derivado null-safe, `generatedRevenue=0`, agregados charts por misma CTE/filtro (sin N+1/memoria).
-- [ ] 2.4 Exponer `GET /api/platform/tenants` en `Api/Controllers/PlatformController.cs` con `[Authorize(Policy=PlatformOwner)]` (opcional `GET /{id}` misma forma).
-- [ ] 2.5 Tests backend: 401/403 no-owner, 200 contrato, paginación 10, filtros/search>=3, charts coherentes con filtro, `usersCount` SQL, `generatedRevenue=0`.
+- [x] 2.1 Crear DTOs/contrato en `Application/Platform/Tenants/*` (`TenantListItem` con `details` anidado, paginación, charts, filtro).
+- [x] 2.2 Crear `GetPlatformTenantsQuery` + handler MediatR; validar `search` efectivo solo con `>=3` chars.
+- [x] 2.3 Implementar reader SQL en `Infrastructure/Platform/*`: filtros, paginación `pageSize=10`, `COUNT(*) OVER()`, `usersCount` COUNT SQL real por `TenantId`, admin derivado null-safe, `generatedRevenue=0`, agregados charts por misma CTE/filtro (sin N+1/memoria).
+- [x] 2.4 Exponer `GET /api/platform/tenants` en `Api/Controllers/PlatformController.cs` con `[Authorize(Policy=PlatformOwner)]` (opcional `GET /{id}` misma forma).
+- [x] 2.5 Tests backend: 401/403 no-owner, 200 contrato, paginación 10, filtros/search>=3, charts coherentes con filtro, `usersCount` SQL, `generatedRevenue=0`.
 
 ## Fase 3: Última actividad (logout)
 
@@ -65,3 +65,4 @@ Chain strategy: size-exception
 - Sin badge "En línea"; `lastActivityAt` solo logout best-effort.
 - Sin acción real de suspender/reactivar ni endpoints de comando.
 - Respeta convención `specs/<change>/`; sin abrir `openspec/`.
+

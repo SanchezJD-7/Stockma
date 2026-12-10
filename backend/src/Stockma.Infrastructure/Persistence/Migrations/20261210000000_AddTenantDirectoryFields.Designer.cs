@@ -13,7 +13,7 @@ namespace Stockma.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(StockmaDbContext))]
     [Migration("20261210000000_AddTenantDirectoryFields")]
-    partial class AddTenantProfileFields
+    partial class AddTenantDirectoryFields
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
