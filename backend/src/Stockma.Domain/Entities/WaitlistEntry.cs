@@ -1,5 +1,5 @@
 using Stockma.Domain.Common;
-using Stockma.Domain.Waitlist;
+using Stockma.Domain.Services;
 
 namespace Stockma.Domain.Entities;
 

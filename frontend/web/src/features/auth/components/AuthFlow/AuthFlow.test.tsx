@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthFlow } from './AuthFlow'
 import { useAuthStore } from '../../store/auth-store'
-import { json, mockApi, restoreHttp } from '../../../../shared/http.testkit'
+import { json, mockApi, restoreHttp } from '../../../../shared/http/http.testkit'
 
 async function fillLoginForm(email = 'farmacia@ejemplo.co', password = 'S3gura#2026') {
   fireEvent.change(screen.getByLabelText(/email/i), { target: { value: email } })

@@ -1,7 +1,7 @@
 ﻿import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LoginPage } from './LoginPage'
-import { mockPending, restoreHttp } from '../../../../shared/http.testkit'
+import { mockPending, restoreHttp } from '../../../../shared/http/http.testkit'
 
 afterEach(() => {
   restoreHttp()

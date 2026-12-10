@@ -1,4 +1,4 @@
-import { ApiError } from '../../../../shared/http'
+import { ApiError } from '../../../../shared/http/http'
 
 export const ERROR_MESSAGES = {
   validation: 'Revisa los campos marcados e intenta de nuevo.',

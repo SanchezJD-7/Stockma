@@ -1,4 +1,4 @@
-import { useGlobalLoadingStore } from '../../loading-store'
+import { useGlobalLoadingStore } from '../../state/loading-store'
 import { FullScreenProgress } from '../FullScreenProgress/FullScreenProgress'
 
 export function GlobalLoading() {

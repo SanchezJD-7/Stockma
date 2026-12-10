@@ -2,7 +2,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import TextField from '@mui/material/TextField'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import AuthService from '../../../../services/auth-service'
+import AuthService from '../../api/auth-service'
 import { FormAlert } from '../../../../styles/components/FormAlert'
 import {
   ActionRow,

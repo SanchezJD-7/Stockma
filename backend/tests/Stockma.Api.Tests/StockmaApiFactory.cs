@@ -11,7 +11,7 @@ using Stockma.Application.Identity;
 using Stockma.Domain.Entities;
 using Npgsql;
 using Stockma.Infrastructure.Persistence;
-using Stockma.Infrastructure.Tenancy;
+using Stockma.Infrastructure.Tenants;
 using Testcontainers.PostgreSql;
 
 namespace Stockma.Api.Tests;

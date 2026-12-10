@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { useNotify } from '../../shared/notify'
+import { useNotify } from '../../shared/notify/notify'
 import { FormAlert } from './FormAlert'
 import { Toast, Viewport } from './Toaster.styles'
 

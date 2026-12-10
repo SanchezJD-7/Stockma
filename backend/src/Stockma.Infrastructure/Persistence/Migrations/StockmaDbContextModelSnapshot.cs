@@ -443,6 +443,16 @@ namespace Stockma.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(1)
                         .HasColumnName("status");
 
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<DateTimeOffset?>("LastActivityAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_activity_at");
+
                     b.HasKey("Id");
 
                     b.ToTable("tenants", (string)null);

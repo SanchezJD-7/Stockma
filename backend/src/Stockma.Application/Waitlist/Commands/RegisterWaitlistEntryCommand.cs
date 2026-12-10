@@ -3,8 +3,8 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Stockma.Application.Waitlist.Exceptions;
 using Stockma.Domain.Entities;
+using Stockma.Domain.Services;
 using Stockma.Domain.Exceptions;
-using Stockma.Domain.Waitlist;
 using System.Net.Mail;
 
 namespace Stockma.Application.Waitlist.Commands;

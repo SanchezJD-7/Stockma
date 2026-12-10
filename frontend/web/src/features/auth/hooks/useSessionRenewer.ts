@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuthStore } from '../store/auth-store'
-import AuthService from '../../../services/auth-service'
+import AuthService from '../api/auth-service'
 import { getOrCreateDeviceId } from '../utils/device'
 
 const RENEW_THRESHOLD_MS = 2 * 60 * 1000

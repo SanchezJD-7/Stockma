@@ -2,8 +2,8 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSessionRenewer } from './useSessionRenewer'
 import { useAuthStore } from '../store/auth-store'
-import { useGlobalLoadingStore } from '../../../shared/loading-store'
-import { json, mockApi, restoreHttp } from '../../../shared/http.testkit'
+import { useGlobalLoadingStore } from '../../../shared/state/loading-store'
+import { json, mockApi, restoreHttp } from '../../../shared/http/http.testkit'
 
 function setSession(accessToken: string, expiresIn: number, sessionIdleTimeoutSeconds?: number) {
   useAuthStore.getState().setSession(accessToken, expiresIn, sessionIdleTimeoutSeconds)

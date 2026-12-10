@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { OwnerApp } from './OwnerApp'
 import { useAuthStore } from '../auth/store/auth-store'
-import { json, mockApi, restoreHttp } from '../../shared/http.testkit'
+import { json, mockApi, restoreHttp } from '../../shared/http/http.testkit'
 
 const profile = {
   userId: '11111111-1111-1111-1111-111111111111',

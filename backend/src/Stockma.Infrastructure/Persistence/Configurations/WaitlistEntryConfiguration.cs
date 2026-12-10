@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Stockma.Domain.Entities;
-using Stockma.Domain.Waitlist;
+using Stockma.Domain.Services;
 
 namespace Stockma.Infrastructure.Persistence.Configurations;
 
