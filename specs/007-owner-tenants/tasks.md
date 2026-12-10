@@ -41,8 +41,8 @@ Chain strategy: size-exception
 
 ## Fase 3: Última actividad (logout)
 
-- [ ] 3.1 En `Application/Identity/*` + `Infrastructure/Identity/*` + `Api/Controllers/AuthController.cs`, registrar `LastActivityAt` en logout (best-effort, sin romper logout si falla).
-- [ ] 3.2 Tests: logout actualiza `LastActivityAt`; no se toca en login/refresh; fallo de escritura no bloquea respuesta logout.
+- [x] 3.1 En `Application/Identity/*` + `Infrastructure/Identity/*` + `Api/Controllers/AuthController.cs`, registrar `LastActivityAt` en logout (best-effort, sin romper logout si falla).
+- [x] 3.2 Tests: logout actualiza `LastActivityAt`; no se toca en login/refresh; fallo de escritura no bloquea respuesta logout.
 
 ## Fase 4: Frontend Owner Tenants
 

@@ -81,6 +81,7 @@ public sealed class RefreshTokenService(
         tenantContext.Set(lookup.TenantId);
 
         await tokens.RevokeFamilyAsync(lookup.FamilyId, timeProvider.GetUtcNow(), cancellationToken);
+        await TouchTenantLastActivityAsync(lookup.TenantId, cancellationToken);
     }
 
     private async Task<RefreshTokenSession> RotateLockedAsync(
@@ -179,5 +180,25 @@ public sealed class RefreshTokenService(
             .FirstOrDefaultAsync(cancellationToken);
 
         return settings ?? TenantSettings.CreateDefault(tenantContext.TenantId);
+    }
+
+    private async Task TouchTenantLastActivityAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var tenant = await context.Tenants
+                .SingleOrDefaultAsync(candidate => candidate.Id == tenantId, cancellationToken);
+
+            if (tenant is null)
+            {
+                return;
+            }
+
+            tenant.TouchActivity(timeProvider.GetUtcNow());
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+        }
     }
 }
