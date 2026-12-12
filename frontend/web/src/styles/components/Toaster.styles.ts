@@ -6,9 +6,19 @@ const slideIn = keyframes`
   to { opacity: 1; transform: translateX(0); }
 `
 
+const slideInTop = keyframes`
+  from { opacity: 0; transform: translateY(-120%); }
+  to { opacity: 1; transform: translateY(0); }
+`
+
 const slideOut = keyframes`
   from { opacity: 1; transform: translateX(0); }
   to { opacity: 0; transform: translateX(120%); }
+`
+
+const slideOutTop = keyframes`
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-120%); }
 `
 
 const shrink = keyframes`
@@ -26,6 +36,15 @@ export const Viewport = styled.div`
   gap: 10px;
   width: min(400px, 100vw);
   pointer-events: none;
+
+  @media (max-width: 499px) {
+    top: max(65px, env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    width: 100vw;
+    max-width: 100vw;
+    gap: 0;
+  }
 `
 
 export const ToastItem = styled.div<{ $closing: boolean }>`
@@ -34,6 +53,14 @@ export const ToastItem = styled.div<{ $closing: boolean }>`
 
   &.toast-item--closing {
     animation: ${slideOut} 220ms ease-in forwards;
+  }
+
+  @media (max-width: 499px) {
+    animation: ${slideInTop} 220ms ease-out;
+
+    &.toast-item--closing {
+      animation: ${slideOutTop} 220ms ease-in forwards;
+    }
   }
 `
 
@@ -49,6 +76,23 @@ export const ToastCard = styled.div`
 
   & .MuiAlert-root .MuiAlert-message > span[aria-hidden='true'] {
     display: none;
+  }
+
+  @media (max-width: 499px) {
+    border-radius: 0;
+
+    & .MuiAlert-root {
+      border-radius: 0;
+    }
+
+    & .MuiAlert-icon {
+      display: none;
+    }
+
+    & .MuiAlert-message {
+      width: 100%;
+      text-align: center;
+    }
   }
 `
 
