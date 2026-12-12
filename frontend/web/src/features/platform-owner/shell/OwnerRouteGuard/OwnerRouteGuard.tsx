@@ -1,9 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
 import PlatformService, { type PlatformProfile } from '../../api/platform-service'
 import { ApiError } from '../../../../shared/http/http'
 import { useAuthStore } from '../../../auth/store/auth-store'
-import { AccessDeniedPage } from '../AccessDeniedPage/AccessDeniedPage'
 
 const platformService = new PlatformService()
 let cachedProfile: PlatformProfile | null = null
@@ -60,6 +58,7 @@ export function OwnerRouteGuard({
         if (!active) return
         if (error instanceof ApiError && error.status === 401) {
           cachedProfile = null
+          useAuthStore.getState().clearSession()
           setState({ status: 'redirect-login' })
           return
         }
@@ -84,16 +83,13 @@ export function OwnerRouteGuard({
   }
 
   if (state.status === 'denied') {
-    return (
-      <AccessDeniedPage
-        chipLabel='Permisos insuficientes'
-        title='Acceso denegado'
-        description='No tienes permisos para acceder al panel de propietario. Inicia sesión con una cuenta autorizada.'
-        actionLabel='Ir al login'
-        actionHref='/login'
-        actionIcon={<LoginOutlinedIcon aria-hidden='true' />}
-      />
-    )
+    if (!redirectedRef.current) {
+      redirectedRef.current = true
+      cachedProfile = null
+      useAuthStore.getState().clearSession()
+      window.location.replace('/login')
+    }
+    return null
   }
 
   return <>{children(state.profile)}</>

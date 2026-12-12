@@ -30,14 +30,19 @@ describe('OwnerRouteGuard', () => {
     expect(screen.queryByText(/acceso denegado/i)).toBeNull()
   })
 
-  it('muestra acceso denegado cuando el perfil no es PlatformOwner', async () => {
+  it('redirige al login cuando el perfil no es PlatformOwner', async () => {
+    const replace = vi.fn()
+    vi.stubGlobal('location', { ...window.location, replace })
     useAuthStore.getState().setSession('token', 3600)
     mockApi(json(403, { errorCode: 'FORBIDDEN' }))
 
     render(<OwnerRouteGuard>{() => <div>Shell Owner</div>}</OwnerRouteGuard>)
 
-    await screen.findByText(/acceso denegado/i)
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith('/login')
+    })
     expect(screen.queryByText('Shell Owner')).toBeNull()
+    expect(useAuthStore.getState().session).toBeNull()
   })
 
   it('renderiza children cuando el perfil es PlatformOwner', async () => {

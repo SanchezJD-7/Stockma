@@ -88,33 +88,6 @@
   flex-direction: column;
 }
 
-.owner-dashboard__panel-head {
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--owner-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  background: linear-gradient(180deg, var(--owner-surface), var(--owner-surface-alt));
-}
-
-.owner-dashboard__panel-title {
-  font-size: var(--fs-12);
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--owner-text);
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-
-.owner-dashboard__panel-title svg {
-  color: var(--brand-teal);
-  font-size: var(--fs-18);
-}
-
 .owner-dashboard__cell-primary {
   font-weight: 600;
   color: var(--owner-text);
@@ -210,49 +183,11 @@
   line-height: 1.35;
 }
 
-.owner-dashboard__activity-tenant {
-  font-weight: 500;
-  color: var(--owner-muted);
-}
-
 .owner-dashboard__activity-time {
   font-size: var(--fs-12);
   color: var(--owner-muted);
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
-}
-
-.owner-dashboard__error-wrap {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(280px, 40%, 560px);
-  max-width: 100%;
-  margin-inline: auto;
-}
-
-.owner-dashboard__error-wrap > * {
-  width: 100%;
-}
-
-.owner-dashboard__error-wrap .MuiAlert-icon {
-  display: none;
-}
-
-.owner-dashboard__error-wrap .MuiAlert-message {
-  width: 100%;
-  text-align: center;
-}
-
-.owner-dashboard__state {
-  padding: 32px 20px;
-  text-align: center;
-  color: var(--owner-muted);
-  font-size: var(--fs-12);
-  background: var(--owner-surface);
-  border: 1px solid var(--owner-border);
-  border-radius: 8px;
 }
 
 @media (max-width: 1200px) {
@@ -274,9 +209,7 @@
     font-size: var(--fs-22);
   }
 
-  .owner-dashboard__panel-head,
-  .owner-dashboard__activity,
-  .owner-dashboard__state {
+  .owner-dashboard__activity {
     padding-left: 14px;
     padding-right: 14px;
   }

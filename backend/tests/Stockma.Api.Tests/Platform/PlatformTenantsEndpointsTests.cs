@@ -224,6 +224,31 @@ public class PlatformTenantsEndpointsTests(StockmaApiFactory factory) : IClassFi
         withPayload.GetProperty("items").GetArrayLength()
             .Should().Be(withoutPayload.GetProperty("items").GetArrayLength());
     }
+
+    [Fact]
+    public async Task GetTenants_filtra_por_multiples_status_y_planes()
+    {
+        var ownerTenantId = await SeedTenantAsync("Owner Multi", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-1), "Enterprise", "Retail");
+        var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-multi@stockma.local");
+
+        var matchTrial = await SeedTenantAsync("Libreria Trial Multi", TenantStatus.Trial, DateTimeOffset.UtcNow.AddDays(-2), "Basic", "Libreria");
+        var matchActive = await SeedTenantAsync("Bazar Active Multi", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-3), "Basic", "Bazar");
+        var excludedByStatus = await SeedTenantAsync("Bazar Susp Multi", TenantStatus.Suspended, DateTimeOffset.UtcNow.AddDays(-4), "Basic", "Bazar");
+        var excludedByPlan = await SeedTenantAsync("Libreria Pro Multi", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-5), "Pro", "Libreria");
+
+        var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
+
+        var response = await client.GetAsync("/api/platform/tenants?status=Trial&status=Active&plan=Basic&pageSize=10");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);
+        var ids = payload.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).ToList();
+
+        ids.Should().Contain(matchTrial);
+        ids.Should().Contain(matchActive);
+        ids.Should().NotContain(excludedByStatus);
+        ids.Should().NotContain(excludedByPlan);
+    }
 }
 
 

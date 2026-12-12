@@ -6,9 +6,9 @@ namespace Stockma.Application.Platform.Tenants;
 public sealed record GetPlatformTenantsQuery(
     string? Search = null,
     string? Sort = null,
-    string? BusinessType = null,
-    TenantStatus? Status = null,
-    string? Plan = null,
+    IReadOnlyList<string>? BusinessTypes = null,
+    IReadOnlyList<TenantStatus>? Statuses = null,
+    IReadOnlyList<string>? Plans = null,
     DateTimeOffset? From = null,
     DateTimeOffset? To = null,
     int Page = 1,
@@ -29,9 +29,9 @@ public sealed class GetPlatformTenantsQueryHandler(IPlatformTenantDirectoryReade
         var filter = new PlatformTenantsFilter(
             Search: search,
             Sort: Normalize(request.Sort),
-            BusinessType: Normalize(request.BusinessType),
-            Status: request.Status,
-            Plan: Normalize(request.Plan),
+            BusinessTypes: NormalizeList(request.BusinessTypes),
+            Statuses: request.Statuses?.Distinct().ToArray() ?? [],
+            Plans: NormalizeList(request.Plans),
             From: request.From,
             To: request.To,
             Page: request.Page < 1 ? 1 : request.Page,
@@ -48,5 +48,19 @@ public sealed class GetPlatformTenantsQueryHandler(IPlatformTenantDirectoryReade
         }
 
         return value.Trim();
+    }
+
+    private static IReadOnlyList<string> NormalizeList(IReadOnlyList<string>? values)
+    {
+        if (values is null || values.Count == 0)
+        {
+            return [];
+        }
+
+        return values
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .Select(v => v.Trim())
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
     }
 }

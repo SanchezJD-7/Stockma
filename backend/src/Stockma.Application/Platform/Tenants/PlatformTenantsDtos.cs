@@ -29,9 +29,9 @@ public sealed record PlatformTenantChartPointDto(string Label, int Count);
 public sealed record PlatformTenantsFilter(
     string? Search,
     string? Sort,
-    string? BusinessType,
-    TenantStatus? Status,
-    string? Plan,
+    IReadOnlyList<string> BusinessTypes,
+    IReadOnlyList<TenantStatus> Statuses,
+    IReadOnlyList<string> Plans,
     DateTimeOffset? From,
     DateTimeOffset? To,
     int Page,

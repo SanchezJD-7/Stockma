@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Stockma.Application.Identity;
 using Stockma.Application.Platform.Dashboard;
+using Stockma.Application.Platform.Tenants;
 using Stockma.Domain.Enums;
 using Stockma.Infrastructure.Persistence;
 
@@ -24,11 +26,35 @@ public sealed class PlatformDashboardReader(StockmaDbContext context) : IPlatfor
 
     public async Task<IReadOnlyList<RecentTenantDto>> GetRecentTenantsAsync(DateTimeOffset createdSinceUtc, CancellationToken cancellationToken = default)
     {
+        var normalizedAdminRole = TenantRoles.TenantAdmin.ToUpperInvariant();
+
         return await context.Tenants
             .AsNoTracking()
             .Where(t => t.CreatedAt >= createdSinceUtc)
             .OrderByDescending(t => t.CreatedAt)
-            .Select(t => new RecentTenantDto(t.Id, t.Name, t.Plan, t.Status, t.CreatedAt))
+            .Select(t => new RecentTenantDto(
+                t.Id,
+                t.Name,
+                t.Plan,
+                t.Status,
+                t.BusinessType,
+                new PlatformTenantDetailsDto(
+                    t.City,
+                    t.ContactPhone,
+                    null,
+                    context.Users.IgnoreQueryFilters()
+                        .Where(u => u.TenantId == t.Id &&
+                                    context.UserRoles.Any(ur =>
+                                        ur.UserId == u.Id &&
+                                        context.Roles.Any(r => r.Id == ur.RoleId && r.NormalizedName == normalizedAdminRole)))
+                        .OrderBy(u => u.Email)
+                        .Select(u => u.Email)
+                        .FirstOrDefault(),
+                    context.Users.IgnoreQueryFilters().Count(u => u.TenantId == t.Id),
+                    0m,
+                    t.CreatedAt,
+                    t.UpdatedAt,
+                    t.LastActivityAt)))
             .ToListAsync(cancellationToken);
     }
 }

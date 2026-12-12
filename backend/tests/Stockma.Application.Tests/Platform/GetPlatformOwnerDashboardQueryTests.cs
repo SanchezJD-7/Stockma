@@ -1,5 +1,6 @@
 ﻿using FluentAssertions;
 using Stockma.Application.Platform.Dashboard;
+using Stockma.Application.Platform.Tenants;
 using Stockma.Domain.Enums;
 
 namespace Stockma.Application.Tests;
@@ -31,7 +32,13 @@ public class GetPlatformOwnerDashboardQueryTests
         var timeProvider = new FixedTimeProvider(now);
         var reader = new FakePlatformDashboardReader(
             new TenantSummaryDto(2, 1, 1, 0),
-            [new RecentTenantDto(Guid.NewGuid(), "Reciente", "Basic", TenantStatus.Active, now.AddDays(-1))]);
+            [new RecentTenantDto(
+                Guid.NewGuid(),
+                "Reciente",
+                "Basic",
+                TenantStatus.Active,
+                "Retail",
+                new PlatformTenantDetailsDto("CABA", "+54", null, "admin@reciente.test", 1, 0m, now.AddDays(-1), now.AddDays(-1), null))]);
         var handler = new GetPlatformOwnerDashboardQueryHandler(reader, timeProvider);
 
         var result = await handler.Handle(new GetPlatformOwnerDashboardQuery(), CancellationToken.None);

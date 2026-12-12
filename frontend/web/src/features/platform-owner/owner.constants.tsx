@@ -99,7 +99,7 @@ export const TENANT_COLUMNS: DataTableColumn<RecentTenant>[] = [
     key: 'createdAt',
     label: 'Fecha de alta',
     render: (tenant) => (
-      <span className='owner-dashboard__date'>{formatTenantDate(tenant.createdAt)}</span>
+      <span className='owner-dashboard__date'>{formatTenantDate(tenant.details.createdAt)}</span>
     ),
   },
 ]

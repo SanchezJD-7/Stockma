@@ -1,0 +1,321 @@
+.tenant-detail-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--owner-backdrop-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 1200;
+}
+
+.tenant-detail-modal {
+  width: min(100%, 500px);
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
+  box-shadow: var(--owner-shadow-modal-strong);
+  overflow: hidden;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.tenant-detail-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--owner-border);
+  background: linear-gradient(
+    135deg,
+    var(--owner-surface-alt),
+    var(--owner-badge-bg) 55%,
+    transparent
+  );
+}
+
+.tenant-detail-modal__head-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.tenant-detail-modal__title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tenant-detail-modal__title {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-24);
+  line-height: 1.2;
+  color: var(--owner-heading);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.tenant-detail-modal__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--owner-text-secondary);
+  white-space: nowrap;
+}
+
+.tenant-detail-modal__status-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.tenant-detail-modal__status-dot::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  margin-left: -7px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: tenant-detail-modal-status-pulse 2s ease-out infinite;
+}
+
+.tenant-detail-modal__status-dot--active {
+  background: var(--status-green);
+  color: var(--status-green);
+}
+
+.tenant-detail-modal__status-dot--trial {
+  background: var(--status-yellow);
+  color: var(--status-yellow);
+}
+
+.tenant-detail-modal__status-dot--suspended {
+  background: var(--status-red);
+  color: var(--status-red);
+}
+
+@keyframes tenant-detail-modal-status-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  70% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.tenant-detail-modal__sub {
+  margin: 8px 0 0;
+  font-size: var(--fs-13);
+  color: var(--owner-muted);
+}
+
+.tenant-detail-modal__head-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.tenant-detail-modal__body {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.tenant-detail-modal__section {
+  padding: 14px 20px 16px;
+  border-bottom: 1px solid var(--owner-border);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tenant-detail-modal__section:last-child {
+  border-bottom: none;
+}
+
+.tenant-detail-modal__section-title {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--owner-heading);
+  margin: 0 0 10px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--owner-badge-bg);
+  text-align: center;
+}
+
+.tenant-detail-modal__info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+  align-items: start;
+}
+
+.tenant-detail-modal__plan-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 10px;
+}
+
+.tenant-detail-modal__info-item {
+  padding: 6px 0;
+}
+
+.tenant-detail-modal__info-item .k {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--owner-muted);
+  margin-bottom: 4px;
+}
+
+.tenant-detail-modal__info-item .v {
+  font-size: var(--fs-12);
+  color: var(--owner-text);
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.tenant-detail-modal__info-item--right {
+  text-align: right;
+}
+
+.tenant-detail-modal__info-item--center {
+  text-align: center;
+}
+
+.tenant-detail-modal__info-item--centered {
+  grid-column: 1 / -1;
+  justify-self: center;
+  text-align: center;
+  width: min(100%, 420px);
+}
+
+.tenant-detail-modal__muted {
+  color: var(--owner-muted);
+}
+
+.tenant-detail-modal__plan-value {
+  font-size: var(--fs-12);
+  font-weight: 500;
+  color: var(--owner-text);
+}
+
+.tenant-detail-modal__metric {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--owner-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tenant-detail-modal__revenue-value {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--owner-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+.tenant-detail-modal__revenue-sub {
+  font-size: var(--fs-12);
+  color: var(--owner-muted);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tenant-detail-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 14px 20px;
+  border-top: 1px solid var(--owner-border);
+  background: var(--owner-surface);
+}
+
+.tenant-detail-modal__actions-footer {
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+
+.tenant-detail-modal__actions-footer--col {
+  flex-direction: column;
+}
+
+.tenant-detail-modal__actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.tenant-detail-modal__actions-row {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+@media (max-width: 400px) {
+  .tenant-detail-modal__actions-row {
+    flex-direction: column;
+  }
+
+  .tenant-detail-modal__actions-row > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .tenant-detail-modal__head,
+  .tenant-detail-modal__section,
+  .tenant-detail-modal__footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .tenant-detail-modal__head {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .tenant-detail-modal__info-grid,
+  .tenant-detail-modal__plan-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+
+  .tenant-detail-modal__plan-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 8px;
+  }
+
+  .tenant-detail-modal__info-item--centered {
+    width: 100%;
+  }
+}

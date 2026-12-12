@@ -1,4 +1,4 @@
-export type OwnerLocalProfile = {
+﻿export type OwnerLocalProfile = {
   name: string
   email: string
   phone: string
@@ -60,13 +60,13 @@ export function formatDateEs(value: string): string {
 
 export function ownerInitials(name: string): string {
   const source = name.trim()
-  if (!source) return '—'
+  if (!source) return '--'
   const parts = source.split(/\s+/).filter(Boolean)
   return (
     parts
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || '—'
+      .join('') || '--'
   )
 }
 

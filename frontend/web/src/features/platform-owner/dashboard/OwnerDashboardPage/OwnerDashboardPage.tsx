@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
-
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
-import type { PlatformDashboard } from '../../api/platform-service'
+import type { PlatformDashboard, RecentTenant } from '../../api/platform-service'
 import { DASHBOARD_STAT_CARDS, TENANT_COLUMNS } from '../../owner.constants'
 import { DataTable } from '../../../../shared/components/DataTable/DataTable'
 import { LinkButton } from '../../../../styles/components/buttons.styles'
-import { FormAlert } from '../../../../styles/components/FormAlert'
+import { TenantDetailModal } from '../../components/TenantDetailModal/TenantDetailModal'
 import './OwnerDashboardPage.css'
 
 const PAGE_SIZE = 5
 
 type Props = {
   dashboard: PlatformDashboard | null
-  error: string | null
   onNavigate: (path: string) => void
 }
 
@@ -22,9 +20,10 @@ function paginate<T>(items: T[], page: number, size: number): T[] {
   return items.slice(start, start + size)
 }
 
-export function OwnerDashboardPage({ dashboard, error, onNavigate }: Props) {
+export function OwnerDashboardPage({ dashboard, onNavigate }: Props) {
   const [tenantsPage, setTenantsPage] = useState(1)
   const [activityPage, setActivityPage] = useState(1)
+  const [selectedTenant, setSelectedTenant] = useState<RecentTenant | null>(null)
 
   const recentTenants = dashboard?.recentTenants ?? []
   const recentActivity = dashboard?.recentActivity ?? []
@@ -43,13 +42,7 @@ export function OwnerDashboardPage({ dashboard, error, onNavigate }: Props) {
         </p>
       </div>
 
-      {error ? (
-        <div className='owner-dashboard__error-wrap'>
-          <FormAlert>{error}</FormAlert>
-        </div>
-      ) : null}
-
-      {!error && summary ? (
+      {summary ? (
         <>
           <div className='owner-dashboard__stats'>
             {DASHBOARD_STAT_CARDS.map((card) => (
@@ -63,16 +56,14 @@ export function OwnerDashboardPage({ dashboard, error, onNavigate }: Props) {
 
           <div className='owner-dashboard__grid'>
             <div className='owner-dashboard__panel'>
-              <div className='owner-dashboard__panel-head'>
-                <h2 className='owner-dashboard__panel-title'>
-                  <StorefrontOutlinedIcon aria-hidden='true' />
-                  Tenants recientes
-                </h2>
-                <LinkButton type='button' onClick={() => onNavigate('/owner/tenants')}>
-                  Ver todos
-                </LinkButton>
-              </div>
               <DataTable
+                title='Tenants recientes'
+                icon={<StorefrontOutlinedIcon aria-hidden='true' />}
+                action={
+                  <LinkButton type='button' onClick={() => onNavigate('/owner/tenants')}>
+                    Ver todos
+                  </LinkButton>
+                }
                 columns={TENANT_COLUMNS}
                 rows={tenants}
                 rowKey={(tenant) => tenant.id}
@@ -82,20 +73,19 @@ export function OwnerDashboardPage({ dashboard, error, onNavigate }: Props) {
                   totalPages: tenantsTotalPages,
                   onPageChange: setTenantsPage,
                 }}
+                onRowClick={(tenant) => setSelectedTenant(tenant)}
               />
             </div>
 
             <div className='owner-dashboard__panel'>
-              <div className='owner-dashboard__panel-head'>
-                <h2 className='owner-dashboard__panel-title'>
-                  <HistoryOutlinedIcon aria-hidden='true' />
-                  Actividad reciente
-                </h2>
-                <LinkButton type='button' onClick={() => onNavigate('/owner/activity')}>
-                  Ver registro
-                </LinkButton>
-              </div>
               <DataTable
+                title='Actividad reciente'
+                icon={<HistoryOutlinedIcon aria-hidden='true' />}
+                action={
+                  <LinkButton type='button' onClick={() => onNavigate('/owner/activity')}>
+                    Ver registro
+                  </LinkButton>
+                }
                 rows={activity}
                 rowKey={(item, index) => String((item as { id?: string }).id ?? index)}
                 emptyMessage='Sin actividad registrada hoy'
@@ -122,6 +112,10 @@ export function OwnerDashboardPage({ dashboard, error, onNavigate }: Props) {
               />
             </div>
           </div>
+
+          {selectedTenant ? (
+            <TenantDetailModal tenant={selectedTenant} onClose={() => setSelectedTenant(null)} />
+          ) : null}
         </>
       ) : null}
     </section>

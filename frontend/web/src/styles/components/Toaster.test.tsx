@@ -1,10 +1,15 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+﻿import { act, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { notify, useNotify } from '../../shared/notify/notify'
 import { Toaster } from './Toaster'
 
 beforeEach(() => {
   useNotify.setState({ toasts: [] })
+  vi.useFakeTimers()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 describe('Toaster', () => {
@@ -36,14 +41,38 @@ describe('Toaster', () => {
     expect(alerts[1].classList.contains('MuiAlert-colorSuccess')).toBe(true)
   })
 
-  it('el botón de cierre descarta el aviso', () => {
+  it('muestra una barra de progreso lineal por alerta', () => {
+    render(<Toaster />)
+
+    act(() => notify.info('Cargando'))
+
+    const progress = document.querySelector('.toast-progress--info')
+    expect(progress).toBeTruthy()
+  })
+
+  it('se oculta automáticamente a los 6 segundos', () => {
+    render(<Toaster />)
+
+    act(() => notify.warning('Atención'))
+    expect(screen.getByRole('alert')).toBeTruthy()
+
+    act(() => {
+      vi.advanceTimersByTime(6000)
+    })
+    // cierre suave antes de desmontar
+    act(() => {
+      vi.advanceTimersByTime(220)
+    })
+
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('no muestra bot?n de cierre', () => {
     render(<Toaster />)
 
     act(() => notify.error('Fallo'))
 
     const [alert] = screen.getAllByRole('alert')
-    fireEvent.click(within(alert).getByRole('button'))
-
-    expect(screen.queryByRole('alert')).toBeNull()
+    expect(within(alert).queryByRole('button')).toBeNull()
   })
 })

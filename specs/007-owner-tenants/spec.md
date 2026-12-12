@@ -14,7 +14,7 @@ Entregar el módulo **Tenants** (`/owner/tenants`) para `PlatformOwner`: directo
 
 ### Requirement: Listado paginado con detalles
 
-El endpoint `GET /api/platform/tenants` MUST aceptar filtros (búsqueda negocio/administrador, orden, rubro, estado, plan, rango de fechas) y paginación (10 items por página). La consulta MUST usar filtros/agregación SQL (sin N+1, sin conteo en memoria). La respuesta MUST incluir items (con objeto `details` anidado por tenant), metadatos de paginación y agregados para charts calculados sobre el mismo filtro.
+El endpoint `GET /api/platform/tenants` MUST aceptar filtros (búsqueda negocio/administrador, orden, rubro, estado, plan, rango de fechas) y paginación (10 items por página). Los filtros de rubro, estado y plan MUST soportar multi-selección (repeated query params). La consulta MUST usar filtros/agregación SQL (sin N+1, sin conteo en memoria). La respuesta MUST incluir items (con objeto `details` anidado por tenant), metadatos de paginación y agregados para charts calculados sobre el mismo filtro.
 
 #### Scenario: Carga inicial
 

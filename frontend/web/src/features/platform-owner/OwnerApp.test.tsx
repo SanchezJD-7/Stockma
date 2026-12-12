@@ -21,7 +21,18 @@ const dashboard = {
       name: 'Acme',
       plan: 'Pro',
       status: 'Active',
-      createdAt: '2026-12-01T10:00:00Z',
+      businessType: 'Retail',
+      details: {
+        city: null,
+        contactPhone: null,
+        adminName: null,
+        adminEmail: null,
+        usersCount: 0,
+        generatedRevenue: 0,
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+        lastActivityAt: null,
+      },
     },
   ],
   recentActivity: [],
@@ -101,15 +112,20 @@ describe('OwnerApp shell', () => {
   })
 
   it('no vuelve a cargar dashboard al cambiar de modulo y regresar', async () => {
-    const requests = mockApi(json(200, dashboard))
+    const requests = mockApi(
+      json(200, dashboard),
+      json(200, {
+        items: [],
+        pagination: { page: 1, pageSize: 10, totalItems: 0, totalPages: 0 },
+        charts: { byStatus: [], byPlan: [], byBusinessType: [] },
+      }),
+    )
 
     render(<OwnerApp pathname='/owner' profile={profile} />)
     expect(await screen.findByText('Acme')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /^tenants$/i }))
-    expect(
-      await screen.findByText('Este módulo estará disponible en un siguiente slice.'),
-    ).toBeTruthy()
+    expect(await screen.findByText('Listado de tenants')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /dashboard/i }))
     expect(await screen.findByText('Acme')).toBeTruthy()

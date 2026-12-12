@@ -114,7 +114,12 @@ public class PlatformDashboardEndpointsTests(StockmaApiFactory factory) : IClass
         first.GetProperty("name").GetString().Should().Be("Drogueria Centro");
         first.GetProperty("plan").GetString().Should().Be("Pro");
         first.GetProperty("status").GetString().Should().Be("Suspended");
-        first.TryGetProperty("createdAt", out var createdAt).Should().BeTrue();
+        first.TryGetProperty("businessType", out _).Should().BeTrue();
+        var details = first.GetProperty("details");
+        details.GetProperty("usersCount").GetInt32().Should().BeGreaterThanOrEqualTo(0);
+        details.GetProperty("generatedRevenue").GetDecimal().Should().Be(0m);
+        details.TryGetProperty("createdAt", out var createdAt).Should().BeTrue();
         createdAt.ValueKind.Should().Be(JsonValueKind.String);
+        details.TryGetProperty("lastActivityAt", out _).Should().BeTrue();
     }
 }

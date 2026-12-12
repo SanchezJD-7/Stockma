@@ -1,37 +1,25 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { notify, useNotify } from './notify'
+﻿import { beforeEach, describe, expect, it } from 'vitest'
+import { TOAST_DURATION_MS, notify, useNotify } from './notify'
 
 beforeEach(() => {
   useNotify.setState({ toasts: [] })
-  vi.useFakeTimers()
-})
-
-afterEach(() => {
-  vi.useRealTimers()
 })
 
 describe('notify', () => {
-  it('apila un toast por llamada con su severidad', () => {
+  it('apila un toast por llamada con su severidad y duración por defecto', () => {
     notify.error('No hay conexión con el servidor')
     notify.success('Registro completado')
 
-    expect(useNotify.getState().toasts.map((toast) => [toast.severity, toast.message])).toEqual([
-      ['error', 'No hay conexión con el servidor'],
-      ['success', 'Registro completado'],
+    expect(
+      useNotify.getState().toasts.map((toast) => [toast.severity, toast.message, toast.durationMs]),
+    ).toEqual([
+      ['error', 'No hay conexión con el servidor', TOAST_DURATION_MS],
+      ['success', 'Registro completado', TOAST_DURATION_MS],
     ])
+    expect(TOAST_DURATION_MS).toBe(6000)
   })
 
-  it('descarta el toast automáticamente a los 6 segundos', () => {
-    notify.warning('Atención')
-
-    vi.advanceTimersByTime(5999)
-    expect(useNotify.getState().toasts).toHaveLength(1)
-
-    vi.advanceTimersByTime(1)
-    expect(useNotify.getState().toasts).toHaveLength(0)
-  })
-
-  it('dismiss lo saca de inmediato sin esperar el temporizador', () => {
+  it('dismiss lo saca de inmediato', () => {
     notify.error('Fallo')
     const [toast] = useNotify.getState().toasts
 
