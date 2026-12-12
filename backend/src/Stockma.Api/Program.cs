@@ -133,7 +133,8 @@ builder.Services.AddCors(options =>
         policy => policy
             .WithOrigins(allowedCorsOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod()));
+            .AllowAnyMethod()
+            .AllowCredentials()));
 
 if (CorsConfigurationCheck.AppliesTo(builder.Environment))
 {
