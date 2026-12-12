@@ -51,7 +51,7 @@ public sealed class AuthController(ISender sender) : ControllerBase
     public async Task<ActionResult<RefreshResult>> Refresh(RefreshCommand command, CancellationToken cancellationToken)
     {
         var result = await sender.Send(
-            command with { RefreshToken = Request.Cookies[RefreshCookie.Name] },
+            command with { RefreshToken = Request.Cookies[RefreshCookie.Name] ?? command.RefreshToken },
             cancellationToken);
 
         SetRefreshCookie(result.RefreshToken);
@@ -61,9 +61,10 @@ public sealed class AuthController(ISender sender) : ControllerBase
 
     [HttpPost("logout")]
     [AllowAnonymous]
-    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+    public async Task<IActionResult> Logout([FromBody] LogoutCommand? command, CancellationToken cancellationToken)
     {
-        await sender.Send(new LogoutCommand(Request.Cookies[RefreshCookie.Name]), cancellationToken);
+        var refreshToken = Request.Cookies[RefreshCookie.Name] ?? command?.RefreshToken;
+        await sender.Send(new LogoutCommand(refreshToken), cancellationToken);
 
         ClearRefreshCookie();
 

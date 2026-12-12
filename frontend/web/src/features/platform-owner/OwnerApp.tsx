@@ -143,7 +143,8 @@ export function OwnerApp({
 
   async function handleLogout() {
     try {
-      await authService.logout()
+      const refreshToken = useAuthStore.getState().session?.refreshToken
+      await authService.logout(refreshToken || undefined)
     } catch {
     } finally {
       clearSession()
