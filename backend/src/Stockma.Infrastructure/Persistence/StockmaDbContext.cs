@@ -1,4 +1,4 @@
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Stockma.Application.Common;
@@ -21,6 +21,7 @@ public class StockmaDbContext(
     public DbSet<DeviceOtp> DeviceOtps => Set<DeviceOtp>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
+    public DbSet<PlatformPayment> PlatformPayments => Set<PlatformPayment>();
     public Guid CurrentTenantId => tenantContext.TenantId;
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

@@ -28,13 +28,13 @@ Chain strategy: stacked-to-main
 
 ## Fase 1: Dominio y persistencia (TDD)
 
-- [ ] 1.1 (Red) Agregar tests de dominio para `PlatformPayment`: ids requeridos, `AmountCop >= 0`, normalización/validación de referencia y cuenta enmascarada, `CreatedAt`/`Date` válidos; cubrir enums `PlatformPaymentStatus`/`PlatformPaymentMethod`.
-- [ ] 1.2 (Green) Crear `Domain/Enums/PlatformPaymentStatus.cs` (`Completed, Pending, Failed, Refunded`) y `Domain/Enums/PlatformPaymentMethod.cs` (`Card, Transfer`).
-- [ ] 1.3 (Green) Crear `Domain/Entities/PlatformPayment.cs` con propiedades mínimas del design (Id, TenantId, Date, Concept, Method, Brand?, MaskedAccount?, Reference, AmountCop long, Status, CreatedAt) e invariantes del 1.1.
-- [ ] 1.4 (Green) Crear `Infrastructure/Persistence/Configurations/PlatformPaymentConfiguration.cs` para tabla `platform_payments` (FK tenant, tipos/longitudes, required/nullables) e índices `(date, status, method, tenant_id, reference)`.
-- [ ] 1.5 (Green) Modificar `Infrastructure/Persistence/StockmaDbContext.cs` para exponer `DbSet<PlatformPayment>`.
-- [ ] 1.6 (Green) Crear migración EF `AddPlatformPayments` + actualizar snapshot; confirmar backfill no requerido (tabla nueva) y que no toca tenants.
-- [ ] 1.7 (Refactor) Ajustar nombres/mapeos para consistencia con convenciones existentes de persistencia/dominio; mantener tests verdes.
+- [x] 1.1 (Red) Agregar tests de dominio para `PlatformPayment`: ids requeridos, `AmountCop >= 0`, normalización/validación de referencia y cuenta enmascarada, `CreatedAt`/`Date` válidos; cubrir enums `PlatformPaymentStatus`/`PlatformPaymentMethod`.
+- [x] 1.2 (Green) Crear `Domain/Enums/PlatformPaymentStatus.cs` (`Completed, Pending, Failed, Refunded`) y `Domain/Enums/PlatformPaymentMethod.cs` (`Card, Transfer`).
+- [x] 1.3 (Green) Crear `Domain/Entities/PlatformPayment.cs` con propiedades mínimas del design (Id, TenantId, Date, Concept, Method, Brand?, MaskedAccount?, Reference, AmountCop long, Status, CreatedAt) e invariantes del 1.1.
+- [x] 1.4 (Green) Crear `Infrastructure/Persistence/Configurations/PlatformPaymentConfiguration.cs` para tabla `platform_payments` (FK tenant, tipos/longitudes, required/nullables) e índices `(date, status, method, tenant_id, reference)`.
+- [x] 1.5 (Green) Modificar `Infrastructure/Persistence/StockmaDbContext.cs` para exponer `DbSet<PlatformPayment>`.
+- [x] 1.6 (Green) Crear migración EF `AddPlatformPayments` + actualizar snapshot; confirmar backfill no requerido (tabla nueva) y que no toca tenants.
+- [x] 1.7 (Refactor) Ajustar nombres/mapeos para consistencia con convenciones existentes de persistencia/dominio; mantener tests verdes.
 
 ## Fase 2: Backend read model `/api/platform/income` (TDD)
 
