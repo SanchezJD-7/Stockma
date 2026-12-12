@@ -1,4 +1,4 @@
-﻿import { fireEvent, render, screen } from '@testing-library/react'
+﻿import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { OwnerDashboardPage } from './OwnerDashboardPage'
 
@@ -10,7 +10,18 @@ const dashboard = {
       name: 'Acme',
       plan: 'Pro',
       status: 'Active' as const,
-      createdAt: '2026-12-01T10:00:00Z',
+      businessType: 'Veterinaria',
+      details: {
+        city: 'CABA',
+        contactPhone: '+54 11 5555-0000',
+        adminName: 'Ana',
+        adminEmail: 'ana@acme.test',
+        usersCount: 3,
+        generatedRevenue: 0,
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-02T10:00:00Z',
+        lastActivityAt: '2026-12-03T10:00:00Z',
+      },
     },
   ],
   recentActivity: [],
@@ -18,7 +29,7 @@ const dashboard = {
 
 describe('OwnerDashboardPage', () => {
   it('renderiza KPIs y tenants recientes del dashboard', () => {
-    render(<OwnerDashboardPage dashboard={dashboard} error={null} onNavigate={vi.fn()} />)
+    render(<OwnerDashboardPage dashboard={dashboard} onNavigate={vi.fn()} />)
 
     expect(screen.getByText('Dashboard')).toBeTruthy()
     expect(screen.getByText('TENANTS TOTALES')).toBeTruthy()
@@ -37,22 +48,9 @@ describe('OwnerDashboardPage', () => {
   })
 
   it('no muestra contenido cuando aún no hay datos cargados', () => {
-    render(<OwnerDashboardPage dashboard={null} error={null} onNavigate={vi.fn()} />)
+    render(<OwnerDashboardPage dashboard={null} onNavigate={vi.fn()} />)
 
-    expect(screen.queryByText(/no se pudo cargar el dashboard/i)).toBeNull()
     expect(screen.queryByText('TENANTS TOTALES')).toBeNull()
-  })
-
-  it('muestra error cuando falla la consulta', () => {
-    render(
-      <OwnerDashboardPage
-        dashboard={null}
-        error='No se pudo cargar el dashboard'
-        onNavigate={vi.fn()}
-      />,
-    )
-
-    expect(screen.getByText(/no se pudo cargar el dashboard/i)).toBeTruthy()
   })
 
   it('muestra estado vacío cuando no hay tenants recientes', () => {
@@ -63,7 +61,6 @@ describe('OwnerDashboardPage', () => {
           recentTenants: [],
           recentActivity: [],
         }}
-        error={null}
         onNavigate={vi.fn()}
       />,
     )
@@ -79,7 +76,6 @@ describe('OwnerDashboardPage', () => {
           recentTenants: [],
           recentActivity: [],
         }}
-        error={null}
         onNavigate={vi.fn()}
       />,
     )
@@ -87,9 +83,9 @@ describe('OwnerDashboardPage', () => {
     expect(screen.getByText('Sin actividad registrada hoy')).toBeTruthy()
   })
 
-  it('navega a tenants al hacer click en Ver todos y no navega al clickear filas', () => {
+  it('navega a tenants al hacer click en Ver todos y abre el detalle sin botones al clickear una fila', async () => {
     const onNavigate = vi.fn()
-    render(<OwnerDashboardPage dashboard={dashboard} error={null} onNavigate={onNavigate} />)
+    render(<OwnerDashboardPage dashboard={dashboard} onNavigate={onNavigate} />)
 
     fireEvent.click(screen.getByRole('button', { name: /ver todos/i }))
     expect(onNavigate).toHaveBeenCalledWith('/owner/tenants')
@@ -97,5 +93,12 @@ describe('OwnerDashboardPage', () => {
     onNavigate.mockClear()
     fireEvent.click(screen.getByText('Acme'))
     expect(onNavigate).not.toHaveBeenCalled()
+
+    const dialog = await screen.findByRole('dialog', { name: /detalle de tenant/i })
+    expect(within(dialog).getByText('Acme')).toBeTruthy()
+    expect(within(dialog).getByText('Activo')).toBeTruthy()
+    expect(within(dialog).queryByRole('button', { name: /dar de baja al tenant/i })).toBeNull()
+    expect(within(dialog).queryByRole('button', { name: /extender plazo de pago/i })).toBeNull()
+    expect(within(dialog).getByRole('button', { name: /cerrar/i })).toBeTruthy()
   })
 })

@@ -1,11 +1,14 @@
-import { create } from 'zustand'
+﻿import { create } from 'zustand'
 
 export type NotifySeverity = 'error' | 'warning' | 'info' | 'success'
+
+export const TOAST_DURATION_MS = 6000
 
 export interface Toast {
   id: number
   message: string
   severity: NotifySeverity
+  durationMs: number
 }
 
 interface NotifyState {
@@ -14,15 +17,15 @@ interface NotifyState {
   dismiss: (id: number) => void
 }
 
-const AUTO_DISMISS_MS = 6000
 let nextId = 0
 
 export const useNotify = create<NotifyState>((set) => ({
   toasts: [],
   push: (message, severity) => {
     const id = ++nextId
-    set((state) => ({ toasts: [...state.toasts, { id, message, severity }] }))
-    setTimeout(() => useNotify.getState().dismiss(id), AUTO_DISMISS_MS)
+    set((state) => ({
+      toasts: [...state.toasts, { id, message, severity, durationMs: TOAST_DURATION_MS }],
+    }))
   },
   dismiss: (id) => set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) })),
 }))

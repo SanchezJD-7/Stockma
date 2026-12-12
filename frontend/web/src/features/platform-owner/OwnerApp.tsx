@@ -8,10 +8,12 @@ import { SessionExpiryModal } from '../auth/components/SessionExpiryModal/Sessio
 import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
 import { AccessDeniedPage } from './shell/AccessDeniedPage/AccessDeniedPage'
 import { OwnerDashboardPage } from './dashboard/OwnerDashboardPage/OwnerDashboardPage'
+import { OwnerTenantsPage } from './tenants/OwnerTenantsPage/OwnerTenantsPage'
 import { OwnerProfilePage } from './profile/OwnerProfilePage/OwnerProfilePage'
 import { OwnerShell } from './shell/OwnerShell/OwnerShell'
 import { isOwnerRoute } from './owner-routes'
 import { useGlobalLoadingStore } from '../../shared/state/loading-store'
+import { notify } from '../../shared/notify/notify'
 import {
   PlaceholderText,
   PlaceholderTitle,
@@ -62,7 +64,6 @@ export function OwnerApp({
   const [sessions, setSessions] = useState<OwnerSession[]>([])
   const [accessLog] = useState<OwnerAccessLog[]>([])
   const [dashboard, setDashboard] = useState<PlatformDashboard | null>(null)
-  const [dashboardError, setDashboardError] = useState<string | null>(null)
   const dashboardRef = useRef<PlatformDashboard | null>(null)
   const dashboardRequestRef = useRef<Promise<void> | null>(null)
 
@@ -109,12 +110,11 @@ export function OwnerApp({
     request = (async () => {
       useGlobalLoadingStore.getState().begin()
       try {
-        setDashboardError(null)
         const data = await platformService.getDashboard()
         dashboardRef.current = data
         setDashboard(data)
       } catch {
-        if (!dashboardRef.current) setDashboardError('No se pudo cargar el dashboard')
+        if (!dashboardRef.current) notify.error('No se pudo cargar el dashboard')
       } finally {
         useGlobalLoadingStore.getState().end()
         if (dashboardRequestRef.current === request) dashboardRequestRef.current = null
@@ -168,7 +168,7 @@ export function OwnerApp({
         onChangeSessions={setSessions}
       />
     ) : pathname === '/owner/tenants' ? (
-      <Placeholder title='Tenants' />
+      <OwnerTenantsPage />
     ) : pathname === '/owner/income' ? (
       <Placeholder title='Ingresos' />
     ) : pathname === '/owner/users' ? (
@@ -176,7 +176,7 @@ export function OwnerApp({
     ) : pathname === '/owner/activity' ? (
       <Placeholder title='Actividad' />
     ) : (
-      <OwnerDashboardPage dashboard={dashboard} error={dashboardError} onNavigate={navigate} />
+      <OwnerDashboardPage dashboard={dashboard} onNavigate={navigate} />
     )
 
   return (

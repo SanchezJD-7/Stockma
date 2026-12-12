@@ -60,6 +60,18 @@ api.interceptors.response.use(
     if (error && typeof error === 'object' && 'config' in error) {
       finishGlobalLoading((error as { config?: { silentLoading?: boolean } }).config)
     }
+
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      const url = error.config?.url ?? ''
+      const isAuthRequest = url.includes('/api/auth/login') || url.includes('/api/auth/refresh')
+      if (!isAuthRequest && useAuthStore.getState().session) {
+        useAuthStore.getState().clearSession()
+        if (window.location.pathname.startsWith('/owner')) {
+          window.location.replace('/login')
+        }
+      }
+    }
+
     return Promise.reject(toApiError(error))
   },
 )

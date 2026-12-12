@@ -27,6 +27,11 @@ interface Props<T> {
   pagination?: DataTablePagination
   showHeader?: boolean
   renderRow?: (row: T) => ReactNode
+  onRowClick?: (row: T) => void
+  title?: string
+  icon?: ReactNode
+  action?: ReactNode
+  toolbar?: ReactNode
 }
 
 export function DataTable<T>({
@@ -37,11 +42,25 @@ export function DataTable<T>({
   pagination,
   showHeader = true,
   renderRow,
+  onRowClick,
+  title,
+  icon,
+  action,
+  toolbar,
 }: Props<T>) {
   const isList = typeof renderRow === 'function'
 
   return (
     <div className='data-table'>
+      {title ? (
+        <div className='data-table__head'>
+          <h2 className='data-table__title'>
+            {icon} {title}
+          </h2>
+          {action ? <div className='data-table__action'>{action}</div> : null}
+        </div>
+      ) : null}
+      {toolbar}
       {rows.length === 0 ? (
         <div className='data-table__empty'>{emptyMessage}</div>
       ) : isList ? (
@@ -66,7 +85,13 @@ export function DataTable<T>({
             ) : null}
             <tbody>
               {rows.map((row, index) => (
-                <tr key={rowKey(row, index)}>
+                <tr
+                  key={rowKey(row, index)}
+                  className={
+                    onRowClick ? 'data-table__row data-table__row--clickable' : 'data-table__row'
+                  }
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                >
                   {columns.map((column) => (
                     <td key={column.key}>{column.render(row)}</td>
                   ))}

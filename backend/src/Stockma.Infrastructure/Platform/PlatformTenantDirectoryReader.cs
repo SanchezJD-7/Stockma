@@ -33,19 +33,19 @@ public sealed class PlatformTenantDirectoryReader(StockmaDbContext context) : IP
                         context.Roles.Any(r => r.Id == ur.RoleId && r.NormalizedName == normalizedAdminRole))));
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.BusinessType))
+        if (filter.BusinessTypes.Count > 0)
         {
-            baseQuery = baseQuery.Where(t => t.BusinessType == filter.BusinessType);
+            baseQuery = baseQuery.Where(t => t.BusinessType != null && filter.BusinessTypes.Contains(t.BusinessType));
         }
 
-        if (filter.Status.HasValue)
+        if (filter.Statuses.Count > 0)
         {
-            baseQuery = baseQuery.Where(t => t.Status == filter.Status.Value);
+            baseQuery = baseQuery.Where(t => filter.Statuses.Contains(t.Status));
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.Plan))
+        if (filter.Plans.Count > 0)
         {
-            baseQuery = baseQuery.Where(t => t.Plan == filter.Plan);
+            baseQuery = baseQuery.Where(t => t.Plan != null && filter.Plans.Contains(t.Plan));
         }
 
         if (filter.From.HasValue)

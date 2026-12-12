@@ -15,7 +15,7 @@
 
 .data-table__table th {
   text-align: left;
-  font-size: var(--fs-12);
+  font-size: var(--fs-11);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--owner-muted);
@@ -27,7 +27,7 @@
 }
 
 .data-table__table td {
-  padding: 10px 16px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--owner-border);
   vertical-align: middle;
   color: var(--owner-text);
@@ -40,6 +40,10 @@
 
 .data-table__table tbody tr:hover {
   background: var(--owner-surface-alt);
+}
+
+.data-table__row--clickable {
+  cursor: pointer;
 }
 
 .data-table__empty {
@@ -96,4 +100,37 @@
 
 .data-table__list-row:last-child {
   border-bottom: none;
+}
+
+.data-table__head {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--owner-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: linear-gradient(180deg, var(--owner-surface), var(--owner-surface-alt));
+}
+
+.data-table__title {
+  margin: 0;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--owner-text);
+  letter-spacing: -0.01em;
+}
+
+.data-table__title svg {
+  color: var(--brand-teal);
+  font-size: var(--fs-18);
+}
+
+.data-table__action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }

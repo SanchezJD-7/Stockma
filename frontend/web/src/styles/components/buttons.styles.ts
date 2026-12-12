@@ -212,3 +212,114 @@ export const LinkButton = styled.button`
     cursor: not-allowed;
   }
 `
+
+export const IconButton = styled.button`
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--owner-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  font-family: inherit;
+
+  &:hover:not(:disabled) {
+    background: var(--owner-surface-alt);
+    color: var(--owner-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--owner-focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+`
+
+type ActionTone = 'positive' | 'warning' | 'danger'
+
+const ACTION_TONE_BG: Record<ActionTone, string> = {
+  positive: 'var(--owner-green-bg)',
+  warning: 'var(--owner-yellow-bg)',
+  danger: 'var(--owner-red-bg)',
+}
+
+const ACTION_TONE_FG: Record<ActionTone, string> = {
+  positive: 'var(--owner-green-fg)',
+  warning: 'var(--owner-yellow-fg)',
+  danger: 'var(--owner-red-fg)',
+}
+
+export const ActionButton = styled.button<{ $tone: ActionTone }>`
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    filter 0.15s,
+    transform 0.02s;
+  background: ${({ $tone }) => ACTION_TONE_BG[$tone]};
+  color: ${({ $tone }) => ACTION_TONE_FG[$tone]};
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.98);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--owner-focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+`
+
+export const TextActionButton = styled.button<{ $muted?: boolean }>`
+  border: none;
+  background: transparent;
+  color: ${({ $muted }) => ($muted ? 'var(--owner-muted)' : 'var(--brand-teal)')};
+  font-size: var(--fs-12);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-family: inherit;
+
+  &:hover:not(:disabled) {
+    background: ${({ $muted }) => ($muted ? 'var(--owner-surface-alt)' : 'var(--owner-accent-faint)')};
+    color: ${({ $muted }) => ($muted ? 'var(--owner-text)' : 'var(--brand-teal)')};
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--owner-focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+`

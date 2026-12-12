@@ -104,7 +104,12 @@
   --owner-sidebar-text: #e7eef6;
   --owner-sidebar-muted: rgba(231, 238, 246, 0.65);
   --owner-accent-soft: rgba(51, 112, 130, 0.24);
+  --owner-select-hover: rgba(51, 112, 130, 0.14);
+  --owner-select-selected: rgba(51, 112, 130, 0.14);
+  --owner-select-check-fg: #ffffff;
   --owner-focus-ring: 0 0 0 3px rgba(51, 112, 130, 0.16);
+  --owner-accent-faint: rgba(51, 112, 130, 0.08);
+  --owner-accent-border: rgba(51, 112, 130, 0.35);
   --owner-avatar-from: #214265;
   --owner-avatar-to: #182f4f;
   --owner-avatar-border: rgba(24, 47, 79, 0.18);
@@ -189,6 +194,9 @@
   --owner-sidebar-text: #e7eef6;
   --owner-sidebar-muted: rgba(231, 238, 246, 0.65);
   --owner-accent-soft: rgba(51, 112, 130, 0.24);
+  --owner-select-hover: rgba(51, 112, 130, 0.28);
+  --owner-select-selected: rgba(51, 112, 130, 0.3);
+  --owner-select-check-fg: #0f2238;
   --owner-focus-ring: 0 0 0 3px rgba(51, 112, 130, 0.28);
   --owner-avatar-from: #214265;
   --owner-avatar-to: #182f4f;

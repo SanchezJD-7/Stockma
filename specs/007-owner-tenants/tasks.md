@@ -46,18 +46,18 @@ Chain strategy: size-exception
 
 ## Fase 4: Frontend Owner Tenants
 
-- [ ] 4.1 Extender `frontend/web/src/services/platform-service.ts` con tipos/`getTenants()` (items+details+pagination+charts).
-- [ ] 4.2 Crear `features/platform-owner/components/OwnerTenantsPage/*` (vista + CSS): búsqueda/filtros/chips removibles, estado `draft` vs `applied`, `Aplicar` deshabilitado sin cambios, `Limpiar` en header "Listado de tenants".
-- [ ] 4.3 Implementar tabla (10 filas), paginación, charts (estado/plan/rubro) y modal detalle renderizado desde `item.details` (sin fetch extra).
-- [ ] 4.4 Botones Suspender/Reactivar visibles sin acción (UI only). Usar estilos globales/colores HTML; crear variante global si falta y actualizar botón "Editar" de Mi perfil manteniendo tamaño.
-- [ ] 4.5 Rutear vista real en `features/platform-owner/OwnerApp.tsx` (reemplazar placeholder `/owner/tenants`).
-- [ ] 4.6 Tests frontend: carga inicial, search>=3, chips/quitar, aplicar disabled sin cambios, limpiar, paginación, modal desde details, botones sin acción, estados loading/error/vacío.
+- [x] 4.1 Extender `frontend/web/src/services/platform-service.ts` con tipos/`getTenants()` (items+details+pagination+charts).
+- [x] 4.2 Crear `features/platform-owner/components/OwnerTenantsPage/*` (vista + CSS): búsqueda/filtros/chips removibles, estado `draft` vs `applied`, `Aplicar` deshabilitado sin cambios, `Limpiar` en header "Listado de tenants".
+- [x] 4.3 Implementar tabla (10 filas), paginación, charts (estado/plan/rubro) y modal detalle renderizado desde `item.details` (sin fetch extra).
+- [x] 4.4 Botones Suspender/Reactivar visibles sin acción (UI only). Usar estilos globales/colores HTML; crear variante global si falta y actualizar botón "Editar" de Mi perfil manteniendo tamaño.
+- [x] 4.5 Rutear vista real en `features/platform-owner/OwnerApp.tsx` (reemplazar placeholder `/owner/tenants`).
+- [x] 4.6 Tests frontend: carga inicial, search>=3, chips/quitar, aplicar disabled sin cambios, limpiar, paginación, modal desde details, botones sin acción, estados loading/error/vacío.
 
 ## Fase 5: Verificación
 
-- [ ] 5.1 Correr tests backend relevantes (Platform/Auth/Domain).
-- [ ] 5.2 Correr `tsc` + vitest frontend relevantes (owner tenants/service/guard).
-- [ ] 5.3 Validación manual visual contra `prototype-owner.html` (desktop/mobile).
+- [x] 5.1 Correr tests backend relevantes (Platform/Auth/Domain).
+- [x] 5.2 Correr `tsc` + vitest frontend relevantes (owner tenants/service/guard).
+- [x] 5.3 Validación manual visual contra `prototype-owner.html` (desktop/mobile).
 
 ## Notas
 
@@ -66,3 +66,8 @@ Chain strategy: size-exception
 - Sin acción real de suspender/reactivar ni endpoints de comando.
 - Respeta convención `specs/<change>/`; sin abrir `openspec/`.
 
+## Cierre de alcance
+
+- [x] **Dashboard `RecentTenant` DTO incompleto**: resuelto. El dashboard ahora devuelve `businessType` + `details` completos y la modal reutiliza el mismo shape nested.
+- [ ] **LastActivityAt / "última actividad" (semántica ampliada, futuro)**: 007 solo exige actualización en logout/revocación (best-effort). Ampliar a login/refresh/requests autenticados queda para un spec futuro (cambia contrato/comportamiento).
+- [ ] **Suspender/reactivar real (futuro)**: el proposal lo menciona como objetivo, pero en 007 quedó UI-only (botones sin acción). La transición real requiere spec propio (comando/endpoint, reglas de negocio, auditoría/efectos y UI).

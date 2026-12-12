@@ -33,9 +33,9 @@ public class GetPlatformTenantsQueryTests
             new GetPlatformTenantsQuery(
                 Search: "  Farma  ",
                 Sort: "name_desc",
-                BusinessType: " Retail ",
-                Status: TenantStatus.Active,
-                Plan: " Pro ",
+                BusinessTypes: [" Retail ", "Farmacia"],
+                Statuses: [TenantStatus.Active, TenantStatus.Trial],
+                Plans: [" Pro ", "Basic"],
                 From: from,
                 To: to,
                 Page: 2,
@@ -45,9 +45,9 @@ public class GetPlatformTenantsQueryTests
         reader.LastFilter.Should().NotBeNull();
         reader.LastFilter!.Search.Should().Be("Farma");
         reader.LastFilter.Sort.Should().Be("name_desc");
-        reader.LastFilter.BusinessType.Should().Be("Retail");
-        reader.LastFilter.Status.Should().Be(TenantStatus.Active);
-        reader.LastFilter.Plan.Should().Be("Pro");
+        reader.LastFilter.BusinessTypes.Should().Equal("Retail", "Farmacia");
+        reader.LastFilter.Statuses.Should().Equal(TenantStatus.Active, TenantStatus.Trial);
+        reader.LastFilter.Plans.Should().Equal("Pro", "Basic");
         reader.LastFilter.From.Should().Be(from);
         reader.LastFilter.To.Should().Be(to);
         reader.LastFilter.Page.Should().Be(2);
