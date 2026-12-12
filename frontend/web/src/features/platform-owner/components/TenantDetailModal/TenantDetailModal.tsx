@@ -109,12 +109,13 @@ export function TenantDetailModal({ tenant, onClose, showActions = false }: Prop
     {
       label: 'Usuarios',
       value: details.usersCount ?? EMPTY,
-      className: 'tenant-detail-modal__info-item tenant-detail-modal__info-item--center',
+      className: 'tenant-detail-modal__info-item tenant-detail-modal__info-item--right',
       valueClassName: 'v tenant-detail-modal__metric',
     },
     {
       label: 'Ingresos generados',
-      className: 'tenant-detail-modal__info-item tenant-detail-modal__info-item--right',
+      className:
+        'tenant-detail-modal__info-item tenant-detail-modal__info-item--centered tenant-detail-modal__plan-revenue',
       value: (
         <>
           <div className='tenant-detail-modal__revenue-value'>{formatCop(revenue)}</div>
