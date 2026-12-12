@@ -347,6 +347,7 @@
   border: 1px solid var(--owner-border);
   border-radius: 16px;
   padding: 16px 18px;
+  min-width: 0;
 }
 
 .owner-tenants__chart-title {
@@ -413,5 +414,15 @@
 @media (max-width: 560px) {
   .owner-tenants__toolbar {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 450px) {
+  .owner-tenants__chart-card {
+    padding: 14px;
+  }
+
+  .owner-tenants__chart-wrap {
+    height: 220px;
   }
 }
