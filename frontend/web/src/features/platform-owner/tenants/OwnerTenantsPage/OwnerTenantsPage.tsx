@@ -152,6 +152,16 @@ const EMPTY_RESPONSE: PlatformTenantsResponse = {
   charts: { byStatus: [], byPlan: [], byBusinessType: [] },
 }
 
+const CHART_LABELS: Record<string, string> = {
+  Active: 'Activo',
+  Trial: 'En prueba',
+  Suspended: 'Suspendido',
+}
+
+function chartLabel(label: string) {
+  return CHART_LABELS[label] ?? label
+}
+
 function getTenantPalette() {
   const styles = getComputedStyle(document.documentElement)
   const read = (name: string) => styles.getPropertyValue(name).trim()
@@ -187,7 +197,7 @@ function ChartCanvas({
       chartRef.current = new ChartJS(canvas, {
         type,
         data: {
-          labels: data.map((point) => point.label),
+          labels: data.map((point) => chartLabel(point.label)),
           datasets: [
             {
               label: title,
@@ -213,6 +223,9 @@ function ChartCanvas({
                 pointStyle: 'circle',
                 boxWidth: 8,
                 boxHeight: 8,
+                padding: 14,
+                color: muted,
+                font: { size: 12 },
               },
             },
           },
