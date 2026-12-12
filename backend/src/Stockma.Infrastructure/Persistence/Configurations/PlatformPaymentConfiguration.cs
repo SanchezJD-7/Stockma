@@ -26,5 +26,8 @@ public sealed class PlatformPaymentConfiguration : IEntityTypeConfiguration<Plat
         builder.HasOne<Tenant>().WithMany().HasForeignKey(payment => payment.TenantId).OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(payment => new { payment.Date, payment.Status, payment.Method, payment.TenantId, payment.Reference }).HasDatabaseName("ix_platform_payments_date_status_method_tenant_id_reference");
+        builder.HasIndex(payment => new { payment.Date, payment.Id }).HasDatabaseName("ix_platform_payments_date_id");
+        builder.HasIndex(payment => new { payment.TenantId, payment.Date }).HasDatabaseName("ix_platform_payments_tenant_id_date");
+        builder.HasIndex(payment => new { payment.Status, payment.Date }).HasDatabaseName("ix_platform_payments_status_date");
     }
 }

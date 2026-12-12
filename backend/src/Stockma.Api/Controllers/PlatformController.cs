@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Stockma.Application.Identity;
 using Stockma.Application.Identity.Queries;
 using Stockma.Application.Platform.Dashboard;
+using Stockma.Application.Platform.Income;
 using Stockma.Application.Platform.Tenants;
 using Stockma.Domain.Enums;
 
@@ -51,6 +52,33 @@ public sealed class PlatformController(ISender sender) : ControllerBase
                 BusinessTypes: businessType,
                 Statuses: status,
                 Plans: plan,
+                From: from,
+                To: to,
+                Page: page,
+                PageSize: pageSize),
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("income")]
+    public async Task<ActionResult<PlatformIncomeResult>> GetIncome(
+        [FromQuery] string? search,
+        [FromQuery] PlatformPaymentStatus[]? status,
+        [FromQuery] PlatformPaymentMethod[]? method,
+        [FromQuery] string? period,
+        [FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetPlatformIncomeQuery(
+                Search: search,
+                Statuses: status,
+                Methods: method,
+                Period: period,
                 From: from,
                 To: to,
                 Page: page,

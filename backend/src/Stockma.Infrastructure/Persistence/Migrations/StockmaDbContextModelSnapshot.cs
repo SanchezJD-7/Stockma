@@ -322,7 +322,14 @@ namespace Stockma.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("Date", "Id")
+                        .HasDatabaseName("ix_platform_payments_date_id");
+
+                    b.HasIndex("Status", "Date")
+                        .HasDatabaseName("ix_platform_payments_status_date");
+
+                    b.HasIndex("TenantId", "Date")
+                        .HasDatabaseName("ix_platform_payments_tenant_id_date");
 
                     b.HasIndex("Date", "Status", "Method", "TenantId", "Reference")
                         .HasDatabaseName("ix_platform_payments_date_status_method_tenant_id_reference");

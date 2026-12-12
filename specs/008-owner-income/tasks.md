@@ -38,14 +38,14 @@ Chain strategy: stacked-to-main
 
 ## Fase 2: Backend read model `/api/platform/income` (TDD)
 
-- [ ] 2.1 (Red) Agregar tests de aplicación/API para `GET /api/platform/income`: 401/403 no-owner, 200 contrato (summary/items/charts/pagination), paginación, filtros (`search`, `status`, `method`, `period`, `from/to`), regla `search>=3` (tenant/reference), y coherencia summary/charts/items sobre mismo filtro.
-- [ ] 2.2 (Red) Agregar test de caso sin resultados: 200 con lista vacía y summary/charts/pagination coherentes en cero/vacío.
-- [ ] 2.3 (Green) Crear DTOs/contrato en `Application/Platform/Income/*` (`GetPlatformIncomeQuery/Result`, summary, item, charts, pagination). Item debe exponer solo `maskedAccount` + `brand`/método (nunca cuenta completa).
-- [ ] 2.4 (Green) Implementar `GetPlatformIncomeQuery` + handler MediatR; validar/normalizar filtros. Period keys soportadas: `all|last_week|last_month|last_3_months|last_6_months` (default `all` o equivalente definido por design); resolver periodo server-side con `TimeProvider` (UTC) y dar precedencia a `from/to` explícitos.
-- [ ] 2.5 (Green) Definir `IPlatformIncomeReader` (Application) e implementar `PlatformIncomeReader` (Infrastructure) con SQL/CTE base filtrada: `COUNT(*) OVER()`, paginación `pageSize` (default 10), agregados `SUM/COUNT` para summary/charts (`evolution` por fecha de completados, `byMethod`, `byStatus`) sin N+1 ni conteo en memoria.
-- [ ] 2.6 (Green) Exponer `GET /api/platform/income` en `Api/Controllers/PlatformController.cs` con `[Authorize(Policy=PlatformOwner)]`; mapear query params (`status`/`method` repeated) y devolver DTO.
-- [ ] 2.7 (Green) Registrar reader en `Infrastructure/DependencyInjection/InfrastructureServiceCollectionExtensions.cs`.
-- [ ] 2.8 (Refactor) Consolidar mapeo de filtros/periodo para reutilizarlo en export (misma fuente de verdad) sin cambiar comportamiento; mantener tests verdes.
+- [x] 2.1 (Red) Agregar tests de aplicación/API para `GET /api/platform/income`: 401/403 no-owner, 200 contrato (summary/items/charts/pagination), paginación, filtros (`search`, `status`, `method`, `period`, `from/to`), regla `search>=3` (tenant/reference), y coherencia summary/charts/items sobre mismo filtro.
+- [x] 2.2 (Red) Agregar test de caso sin resultados: 200 con lista vacía y summary/charts/pagination coherentes en cero/vacío.
+- [x] 2.3 (Green) Crear DTOs/contrato en `Application/Platform/Income/*` (`GetPlatformIncomeQuery/Result`, summary, item, charts, pagination). Item debe exponer solo `maskedAccount` + `brand`/método (nunca cuenta completa).
+- [x] 2.4 (Green) Implementar `GetPlatformIncomeQuery` + handler MediatR; validar/normalizar filtros. Period keys soportadas: `all|last_week|last_month|last_3_months|last_6_months` (default `all` o equivalente definido por design); resolver periodo server-side con `TimeProvider` (UTC) y dar precedencia a `from/to` explícitos.
+- [x] 2.5 (Green) Definir `IPlatformIncomeReader` (Application) e implementar `PlatformIncomeReader` (Infrastructure) con SQL/CTE base filtrada: `COUNT(*) OVER()`, paginación `pageSize` (default 10), agregados `SUM/COUNT` para summary/charts (`evolution` por fecha de completados, `byMethod`, `byStatus`) sin N+1 ni conteo en memoria.
+- [x] 2.6 (Green) Exponer `GET /api/platform/income` en `Api/Controllers/PlatformController.cs` con `[Authorize(Policy=PlatformOwner)]`; mapear query params (`status`/`method` repeated) y devolver DTO.
+- [x] 2.7 (Green) Registrar reader en `Infrastructure/DependencyInjection/InfrastructureServiceCollectionExtensions.cs`.
+- [x] 2.8 (Refactor) Consolidar mapeo de filtros/periodo para reutilizarlo en export (misma fuente de verdad) sin cambiar comportamiento; mantener tests verdes.
 
 ## Fase 3: Export CSV (TDD, mismo filtro)
 

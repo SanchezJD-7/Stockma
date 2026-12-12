@@ -2,6 +2,6 @@
 
 public enum PlatformPaymentMethod
 {
-    Card = 1,
-    Transfer = 2,
+    Card = 0,
+    Transfer = 1,
 }
