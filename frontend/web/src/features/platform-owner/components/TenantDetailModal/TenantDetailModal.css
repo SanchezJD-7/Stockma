@@ -6,22 +6,29 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
+  min-height: 100dvh;
+  box-sizing: border-box;
   z-index: 1200;
 }
 
 .tenant-detail-modal {
-  width: min(100%, 500px);
+  width: min(calc(100vw - 48px), 500px);
+  max-width: 500px;
   background: var(--owner-surface);
   border: 1px solid var(--owner-border);
   border-radius: 14px;
   box-shadow: var(--owner-shadow-modal-strong);
   overflow: hidden;
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 48px);
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .tenant-detail-modal__head {
   display: flex;
+  flex-shrink: 0;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
@@ -136,7 +143,18 @@
 
 .tenant-detail-modal__body {
   padding: 0;
-  overflow-x: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tenant-detail-modal__body::-webkit-scrollbar {
+  display: none;
 }
 
 .tenant-detail-modal__section {
@@ -171,6 +189,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 14px;
   align-items: start;
+  min-width: 0;
 }
 
 .tenant-detail-modal__plan-grid {
@@ -180,6 +199,8 @@
 
 .tenant-detail-modal__info-item {
   padding: 6px 0;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .tenant-detail-modal__info-item .k {
@@ -246,6 +267,7 @@
 
 .tenant-detail-modal__footer {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: 10px;
   justify-content: flex-end;
@@ -280,18 +302,17 @@
   width: 100%;
 }
 
-@media (max-width: 400px) {
-  .tenant-detail-modal__actions-row {
-    flex-direction: column;
-  }
-
-  .tenant-detail-modal__actions-row > * {
-    flex: 0 0 auto;
-    width: 100%;
-  }
-}
-
 @media (max-width: 640px) {
+  .tenant-detail-modal__backdrop {
+    padding: 12px;
+  }
+
+  .tenant-detail-modal {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
   .tenant-detail-modal__head,
   .tenant-detail-modal__section,
   .tenant-detail-modal__footer {
@@ -304,18 +325,74 @@
     padding-bottom: 16px;
   }
 
-  .tenant-detail-modal__info-grid,
-  .tenant-detail-modal__plan-grid {
+  .tenant-detail-modal__info-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 12px;
   }
 
   .tenant-detail-modal__plan-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+
+  .tenant-detail-modal__plan-grid > .tenant-detail-modal__info-item:last-child {
+    grid-column: 1 / -1;
   }
 
   .tenant-detail-modal__info-item--centered {
+    width: 100%;
+  }
+}
+
+@media (max-width: 500px) {
+  .tenant-detail-modal {
+    max-height: calc(80svh - 32px);
+  }
+
+  .tenant-detail-modal__head,
+  .tenant-detail-modal__section,
+  .tenant-detail-modal__footer {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .tenant-detail-modal__head {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .tenant-detail-modal__section {
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+
+  .tenant-detail-modal__footer {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .tenant-detail-modal__info-grid,
+  .tenant-detail-modal__plan-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tenant-detail-modal__info-item--right,
+  .tenant-detail-modal__info-item--center,
+  .tenant-detail-modal__info-item--centered,
+  .tenant-detail-modal__plan-revenue {
+    text-align: left;
+    justify-self: start;
+    width: 100%;
+  }
+
+  .tenant-detail-modal__actions-row {
+    flex-direction: column;
+  }
+
+  .tenant-detail-modal__actions-row > * {
+    flex: 0 0 auto;
     width: 100%;
   }
 }
