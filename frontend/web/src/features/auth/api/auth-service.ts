@@ -58,6 +58,7 @@ class AuthService {
     const { data } = await axios.post<LoginResponseBody>(
       `${config.API_URL}/api/auth/login`,
       request,
+      { withCredentials: true },
     )
 
     if (data.requiresDeviceConfirmation) {
@@ -86,6 +87,7 @@ class AuthService {
     const { data } = await axios.post<ConfirmDeviceResult>(
       `${config.API_URL}/api/auth/confirm-device`,
       request,
+      { withCredentials: true },
     )
 
     return data
@@ -97,14 +99,19 @@ class AuthService {
       request,
       {
         silentLoading: true,
+        withCredentials: true,
       },
     )
 
     return data
   }
 
-  async logout(): Promise<void> {
-    await axios.post(`${config.API_URL}/api/auth/logout`, undefined, { silentLoading: true })
+  async logout(refreshToken?: string): Promise<void> {
+    await axios.post(
+      `${config.API_URL}/api/auth/logout`,
+      refreshToken ? { refreshToken } : undefined,
+      { silentLoading: true, withCredentials: true },
+    )
   }
 }
 
