@@ -42,10 +42,9 @@
 
 .owner-tenants__toolbar {
   display: grid;
-  grid-template-columns: minmax(220px, 1.4fr) minmax(180px, 1fr) minmax(200px, 1fr) minmax(
-      200px,
-      1fr
-    ) auto;
+  grid-template-columns:
+    minmax(220px, 1.4fr) minmax(180px, 1fr) minmax(200px, 1fr) minmax(200px, 1fr)
+    auto;
   gap: 12px;
   align-items: end;
 }
