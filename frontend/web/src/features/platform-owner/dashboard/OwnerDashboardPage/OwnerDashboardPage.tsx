@@ -5,6 +5,7 @@ import type { PlatformDashboard, RecentTenant } from '../../api/platform-service
 import { DASHBOARD_STAT_CARDS, TENANT_COLUMNS } from '../../owner.constants'
 import { DataTable } from '../../../../shared/components/DataTable/DataTable'
 import { LinkButton } from '../../../../styles/components/buttons.styles'
+import { formatLongDateTime } from '../../../../shared/utils/date'
 import { TenantDetailModal } from '../../components/TenantDetailModal/TenantDetailModal'
 import './OwnerDashboardPage.css'
 
@@ -104,7 +105,7 @@ export function OwnerDashboardPage({ dashboard, onNavigate }: Props) {
                         {String((item as { action?: string }).action ?? 'Actividad')}
                       </div>
                       <div className='owner-dashboard__activity-time'>
-                        {String((item as { at?: string }).at ?? '')}
+                        {formatLongDateTime((item as { at?: string }).at)}
                       </div>
                     </div>
                   </div>
