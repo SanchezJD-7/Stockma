@@ -48,7 +48,6 @@ public class GetPlatformIncomeQueryTests
         reader.LastFilter.Statuses.Should().Equal(PlatformPaymentStatus.Completed, PlatformPaymentStatus.Pending);
         reader.LastFilter.Methods.Should().Equal(PlatformPaymentMethod.Card);
         reader.LastFilter.Period.Should().Be("last_month");
-        // Explicit from/to take precedence over period-derived range.
         reader.LastFilter.From.Should().Be(from);
         reader.LastFilter.To.Should().Be(to);
         reader.LastFilter.Page.Should().Be(2);
@@ -84,6 +83,9 @@ public class GetPlatformIncomeQueryTests
             LastFilter = filter;
             return Task.FromResult(Result);
         }
+
+        public Task<IReadOnlyList<PlatformIncomeItemDto>> GetIncomeExportRowsAsync(PlatformIncomeFilter filter, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<PlatformIncomeItemDto>>([]);
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider

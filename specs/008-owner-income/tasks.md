@@ -49,11 +49,11 @@ Chain strategy: stacked-to-main
 
 ## Fase 3: Export CSV (TDD, mismo filtro)
 
-- [ ] 3.1 (Red) Agregar tests para `GET /api/platform/income/export?format=csv`: 401/403 no-owner, `Content-Type` CSV, `Content-Disposition` attachment (`income-YYYYMMDD.csv`), respeta filtros/periodo y exporta conjunto filtrado completo (sin paginación UI).
-- [ ] 3.2 (Green) Crear contrato/query de export en `Application/Platform/Income/*` (`ExportPlatformIncomeQuery` + resultado stream/bytes/content metadata) reutilizando filtros/periodo del read model.
-- [ ] 3.3 (Green) Implementar export CSV server-side (stream/text) con columnas alineadas al listado (Fecha, Tenant, Concepto, Método/Cuenta, Referencia, Monto COP, Estado) y formato local/consistente definido por design.
-- [ ] 3.4 (Green) Exponer `GET /api/platform/income/export` en `PlatformController` para `format=csv` devolviendo `File(...)` con descarga.
-- [ ] 3.5 (Refactor) Extraer composición común de filtros/parámetros de consulta para que vista y export no diverjan.
+- [x] 3.1 (Red) Agregar tests para `GET /api/platform/income/export?format=csv`: 401/403 no-owner, `Content-Type` CSV, `Content-Disposition` attachment (`income-YYYYMMDD.csv`), respeta filtros/periodo y exporta conjunto filtrado completo (sin paginación UI).
+- [x] 3.2 (Green) Crear contrato/query de export en `Application/Platform/Income/*` (`ExportPlatformIncomeQuery` + resultado stream/bytes/content metadata) reutilizando filtros/periodo del read model.
+- [x] 3.3 (Green) Implementar export CSV server-side (stream/text) con columnas alineadas al listado (Fecha, Tenant, Concepto, Método/Cuenta, Referencia, Monto COP, Estado) y formato local/consistente definido por design.
+- [x] 3.4 (Green) Exponer `GET /api/platform/income/export` en `PlatformController` para `format=csv` devolviendo `File(...)` con descarga.
+- [x] 3.5 (Refactor) Extraer composición común de filtros/parámetros de consulta para que vista y export no diverjan.
 
 ## Fase 4: QuestPDF end-to-end dedicado (TDD + aprendizaje técnico)
 

@@ -59,7 +59,7 @@ describe('Toaster', () => {
     act(() => {
       vi.advanceTimersByTime(6000)
     })
-    // cierre suave antes de desmontar
+
     act(() => {
       vi.advanceTimersByTime(220)
     })

@@ -102,7 +102,6 @@ public class PlatformIncomeEndpointsTests(StockmaApiFactory factory) : IClassFix
         var alphaTenantId = await SeedTenantAsync("Farmacia Alpha", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-20), "Basic", "Farmacia");
         var betaTenantId = await SeedTenantAsync("Tienda Beta", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-20), "Pro", "Retail");
 
-        // method: 0=Card,1=Transfer (expected enum order) | status: 0=Completed,1=Pending,2=Failed,3=Refunded
         await SeedPaymentAsync(alphaTenantId, new DateTimeOffset(2026, 11, 10, 10, 0, 0, TimeSpan.Zero), "Suscripcion mensual", 0, "Visa", "**** 4242", "REF-ALPHA-001", 120000, 0);
         await SeedPaymentAsync(betaTenantId, new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero), "Suscripcion mensual", 1, "Bancolombia", "**** 0099", "REF-BETA-001", 80000, 1);
         await SeedPaymentAsync(alphaTenantId, new DateTimeOffset(2026, 11, 15, 10, 0, 0, TimeSpan.Zero), "Upgrade plan", 0, "Mastercard", "**** 1111", "REF-ALPHA-002", 50000, 2);
@@ -134,7 +133,6 @@ public class PlatformIncomeEndpointsTests(StockmaApiFactory factory) : IClassFix
         completed.GetProperty("tenantId").GetGuid().Should().Be(alphaTenantId);
         completed.TryGetProperty("date", out var date).Should().BeTrue();
         date.ValueKind.Should().Be(JsonValueKind.String);
-        // must not expose a full/raw account field
         completed.TryGetProperty("accountNumber", out _).Should().BeFalse();
         completed.TryGetProperty("fullAccount", out _).Should().BeFalse();
 
@@ -199,10 +197,9 @@ public class PlatformIncomeEndpointsTests(StockmaApiFactory factory) : IClassFix
         var alpha = await SeedTenantAsync("Farmacia Filtro", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
         var beta = await SeedTenantAsync("Kiosco Otro", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
 
-        await SeedPaymentAsync(alpha, new DateTimeOffset(2026, 09, 01, 10, 0, 0, TimeSpan.Zero), "Plan", 0, "Visa", "**** 1111", "REF-FARM-001", 100000, 0); // completed card alpha
-        await SeedPaymentAsync(alpha, new DateTimeOffset(2026, 09, 02, 10, 0, 0, TimeSpan.Zero), "Plan", 1, "Bancolombia", "**** 2222", "REF-FARM-002", 70000, 1); // pending transfer alpha
-        await SeedPaymentAsync(beta, new DateTimeOffset(2026, 09, 01, 10, 0, 0, TimeSpan.Zero), "Plan", 0, "Visa", "**** 3333", "REF-KIOS-001", 50000, 0); // completed card beta
-        await SeedPaymentAsync(alpha, new DateTimeOffset(2026, 08, 01, 10, 0, 0, TimeSpan.Zero), "Viejo", 0, "Visa", "**** 4444", "REF-FARM-OLD", 99999, 0); // outside range
+        await SeedPaymentAsync(alpha, new DateTimeOffset(2026, 09, 01, 10, 0, 0, TimeSpan.Zero), "Plan", 0, "Visa", "**** 1111", "REF-FARM-001", 100000, 0);
+        await SeedPaymentAsync(alpha, new DateTimeOffset(2026, 09, 02, 10, 0, 0, TimeSpan.Zero), "Plan", 1, "Bancolombia", "**** 2222", "REF-FARM-002", 70000, 1);
+        await SeedPaymentAsync(alpha, new DateTimeOffset(2026, 08, 01, 10, 0, 0, TimeSpan.Zero), "Viejo", 0, "Visa", "**** 4444", "REF-FARM-OLD", 99999, 0);
 
         var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
 
@@ -344,5 +341,98 @@ public class PlatformIncomeEndpointsTests(StockmaApiFactory factory) : IClassFix
         payload.GetProperty("pagination").GetProperty("page").GetInt32().Should().Be(1);
         payload.GetProperty("pagination").GetProperty("totalItems").GetInt32().Should().Be(0);
         payload.GetProperty("pagination").GetProperty("totalPages").GetInt32().Should().Be(0);
+    }
+
+    [Fact]
+    public async Task ExportIncome_sin_auth_retorna_401()
+    {
+        var tenantId = await SeedTenantAsync("Tenant Export Auth", TenantStatus.Active, DateTimeOffset.UtcNow);
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add(TenantHeader, tenantId.ToString());
+
+        var response = await client.GetAsync("/api/platform/income/export?format=csv");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task ExportIncome_con_rol_tenant_no_owner_retorna_403()
+    {
+        var tenantId = await SeedTenantAsync("Tenant Export No Owner", TenantStatus.Active, DateTimeOffset.UtcNow);
+        var client = factory.CreateAuthenticatedClient(tenantId, TenantRoles.TenantAdmin);
+
+        var response = await client.GetAsync("/api/platform/income/export?format=csv");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task ExportIncome_csv_retorna_archivo_con_content_type_y_nombre_con_fecha()
+    {
+        var ownerTenantId = await SeedTenantAsync("Owner Export Csv", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+        var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-export-csv@stockma.local");
+        var tenantId = await SeedTenantAsync("Tenant Export Csv", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+
+        await SeedPaymentAsync(tenantId, new DateTimeOffset(2027, 01, 10, 10, 0, 0, TimeSpan.Zero), "Suscripcion mensual", 0, "Visa", "**** 4242", "REF-CSV-001", 120000, 0);
+
+        var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
+
+        var response = await client.GetAsync("/api/platform/income/export?format=csv&from=2027-01-01T00:00:00Z&to=2027-01-31T23:59:59Z");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("text/csv");
+
+        var contentDisposition = response.Content.Headers.ContentDisposition;
+        contentDisposition.Should().NotBeNull();
+        contentDisposition!.DispositionType.Should().Be("attachment");
+        (contentDisposition.FileNameStar ?? contentDisposition.FileName)
+            .Should().MatchRegex(@"^income-\d{8}\.csv$");
+    }
+
+    [Fact]
+    public async Task ExportIncome_csv_respeta_filtros_y_exporta_conjunto_filtrado_completo_sin_paginacion()
+    {
+        var ownerTenantId = await SeedTenantAsync("Owner Export Full", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+        var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-export-full@stockma.local");
+        var alpha = await SeedTenantAsync("Clinica Export", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+        var beta = await SeedTenantAsync("Kiosco Export", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+
+        for (var i = 0; i < 12; i++)
+        {
+            await SeedPaymentAsync(alpha, new DateTimeOffset(2027, 02, 10, 10, 0, 0, TimeSpan.Zero).AddDays(i), "Plan mensual", 0, "Visa", "**** 4242", $"REF-EXP-MATCH-{i:00}", 100000 + i, 0);
+        }
+
+        await SeedPaymentAsync(beta, new DateTimeOffset(2027, 02, 15, 10, 0, 0, TimeSpan.Zero), "Plan", 0, "Visa", "**** 9999", "REF-OTHER-001", 50000, 0);
+        await SeedPaymentAsync(alpha, new DateTimeOffset(2027, 02, 15, 10, 0, 0, TimeSpan.Zero), "Plan", 0, "Visa", "**** 4242", "REF-EXP-FAILED-01", 50000, 2);
+        await SeedPaymentAsync(alpha, new DateTimeOffset(2027, 02, 15, 10, 0, 0, TimeSpan.Zero), "Plan", 1, "Bancolombia", "**** 0099", "REF-EXP-TRANSFER-01", 50000, 0);
+        await SeedPaymentAsync(alpha, new DateTimeOffset(2027, 01, 01, 10, 0, 0, TimeSpan.Zero), "Viejo", 0, "Visa", "**** 4242", "REF-EXP-OLD-01", 99999, 0);
+
+        var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
+
+        var response = await client.GetAsync("/api/platform/income/export?format=csv&search=Clin&status=Completed&method=Card&from=2027-02-01T00:00:00Z&to=2027-02-28T23:59:59Z");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("text/csv");
+
+        var csv = await response.Content.ReadAsStringAsync();
+        var lines = csv.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+        lines.Should().HaveCount(13);
+        lines[0].Should().Contain("Fecha");
+        lines[0].Should().Contain("Tenant");
+        lines[0].Should().Contain("Concepto");
+        lines[0].Should().Contain("Referencia");
+        lines[0].Should().Contain("Monto COP");
+        lines[0].Should().Contain("Estado");
+
+        csv.Should().Contain("REF-EXP-MATCH-00");
+        csv.Should().Contain("REF-EXP-MATCH-11");
+        csv.Should().Contain("Clinica Export");
+        csv.Should().Contain("Visa **** 4242");
+
+        csv.Should().NotContain("REF-OTHER-001");
+        csv.Should().NotContain("REF-EXP-FAILED-01");
+        csv.Should().NotContain("REF-EXP-TRANSFER-01");
+        csv.Should().NotContain("REF-EXP-OLD-01");
     }
 }

@@ -88,6 +88,31 @@ public sealed class PlatformController(ISender sender) : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("income/export")]
+    public async Task<IActionResult> ExportIncome(
+        [FromQuery] string? search,
+        [FromQuery] PlatformPaymentStatus[]? status,
+        [FromQuery] PlatformPaymentMethod[]? method,
+        [FromQuery] string? period,
+        [FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to,
+        [FromQuery] string format = "csv",
+        CancellationToken cancellationToken = default)
+    {
+        var file = await sender.Send(
+            new ExportPlatformIncomeQuery(
+                Search: search,
+                Statuses: status,
+                Methods: method,
+                Period: period,
+                From: from,
+                To: to,
+                Format: format),
+            cancellationToken);
+
+        return File(file.Content, file.ContentType, file.FileName);
+    }
+
     private Guid GetUserIdFromClaims()
     {
         var sub = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
