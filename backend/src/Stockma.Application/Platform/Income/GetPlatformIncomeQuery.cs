@@ -35,9 +35,7 @@ public sealed class GetPlatformIncomeQueryHandler(IPlatformIncomeReader reader, 
 public static class PlatformIncomeFilterFactory
 {
     private const int DefaultPageSize = 10;
-
     private static readonly HashSet<string> SupportedPeriods = ["all", "last_week", "last_month", "last_3_months", "last_6_months"];
-
     public static PlatformIncomeFilter Create(
         string? search,
         IReadOnlyList<PlatformPaymentStatus>? statuses,

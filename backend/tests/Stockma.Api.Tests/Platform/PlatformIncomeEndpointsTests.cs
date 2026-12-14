@@ -435,4 +435,102 @@ public class PlatformIncomeEndpointsTests(StockmaApiFactory factory) : IClassFix
         csv.Should().NotContain("REF-EXP-TRANSFER-01");
         csv.Should().NotContain("REF-EXP-OLD-01");
     }
+
+    [Fact]
+    public async Task ExportIncome_pdf_sin_auth_retorna_401()
+    {
+        var tenantId = await SeedTenantAsync("Tenant Export Pdf Auth", TenantStatus.Active, DateTimeOffset.UtcNow);
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add(TenantHeader, tenantId.ToString());
+
+        var response = await client.GetAsync("/api/platform/income/export?format=pdf");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task ExportIncome_pdf_con_rol_tenant_no_owner_retorna_403()
+    {
+        var tenantId = await SeedTenantAsync("Tenant Export Pdf No Owner", TenantStatus.Active, DateTimeOffset.UtcNow);
+        var client = factory.CreateAuthenticatedClient(tenantId, TenantRoles.TenantAdmin);
+
+        var response = await client.GetAsync("/api/platform/income/export?format=pdf");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task ExportIncome_pdf_retorna_archivo_con_content_type_nombre_y_bytes_no_vacios()
+    {
+        var ownerTenantId = await SeedTenantAsync("Owner Export Pdf", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+        var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-export-pdf@stockma.local");
+        var tenantId = await SeedTenantAsync("Tenant Export Pdf", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+
+        await SeedPaymentAsync(tenantId, new DateTimeOffset(2027, 03, 10, 10, 0, 0, TimeSpan.Zero), "Suscripcion mensual", 0, "Visa", "**** 4242", "REF-PDF-001", 120000, 0);
+
+        var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
+
+        var response = await client.GetAsync("/api/platform/income/export?format=pdf&from=2027-03-01T00:00:00Z&to=2027-03-31T23:59:59Z");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("application/pdf");
+
+        var contentDisposition = response.Content.Headers.ContentDisposition;
+        contentDisposition.Should().NotBeNull();
+        contentDisposition!.DispositionType.Should().Be("attachment");
+        (contentDisposition.FileNameStar ?? contentDisposition.FileName)
+            .Should().MatchRegex(@"^income-\d{8}\.pdf$");
+
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        bytes.Should().NotBeEmpty();
+        System.Text.Encoding.ASCII.GetString(bytes.Take(4).ToArray()).Should().Be("%PDF");
+    }
+
+    [Fact]
+    public async Task ExportIncome_pdf_respeta_filtros_y_exporta_conjunto_filtrado_completo_sin_paginacion()
+    {
+        var ownerTenantId = await SeedTenantAsync("Owner Export Pdf Full", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+        var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-export-pdf-full@stockma.local");
+        var alpha = await SeedTenantAsync("Clinica Pdf", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+        var beta = await SeedTenantAsync("Kiosco Pdf", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+
+        for (var i = 0; i < 12; i++)
+        {
+            await SeedPaymentAsync(alpha, new DateTimeOffset(2027, 04, 10, 10, 0, 0, TimeSpan.Zero).AddDays(i), "Plan mensual", 0, "Visa", "**** 4242", $"REF-PDF-MATCH-{i:00}", 100000 + i, 0);
+        }
+
+        await SeedPaymentAsync(beta, new DateTimeOffset(2027, 04, 15, 10, 0, 0, TimeSpan.Zero), "Plan", 0, "Visa", "**** 9999", "REF-PDF-OTHER-001", 50000, 0);
+        await SeedPaymentAsync(alpha, new DateTimeOffset(2027, 04, 15, 10, 0, 0, TimeSpan.Zero), "Plan", 0, "Visa", "**** 4242", "REF-PDF-FAILED-01", 50000, 2);
+        await SeedPaymentAsync(alpha, new DateTimeOffset(2027, 04, 15, 10, 0, 0, TimeSpan.Zero), "Plan", 1, "Bancolombia", "**** 0099", "REF-PDF-TRANSFER-01", 50000, 0);
+        await SeedPaymentAsync(alpha, new DateTimeOffset(2027, 01, 01, 10, 0, 0, TimeSpan.Zero), "Viejo", 0, "Visa", "**** 4242", "REF-PDF-OLD-01", 99999, 0);
+
+        var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
+
+        var response = await client.GetAsync("/api/platform/income/export?format=pdf&search=Clin&status=Completed&method=Card&from=2027-04-01T00:00:00Z&to=2027-04-30T23:59:59Z");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("application/pdf");
+
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        bytes.Should().NotBeEmpty();
+        System.Text.Encoding.ASCII.GetString(bytes.Take(4).ToArray()).Should().Be("%PDF");
+        bytes.Length.Should().BeGreaterThan(500);
+    }
+
+    [Fact]
+    public async Task ExportIncome_formato_invalido_retorna_400()
+    {
+        var ownerTenantId = await SeedTenantAsync("Owner Export Bad Format", TenantStatus.Active, DateTimeOffset.UtcNow.AddDays(-10));
+        var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-export-bad-format@stockma.local");
+
+        var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
+
+        var response = await client.GetAsync("/api/platform/income/export?format=xlsx");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain("xlsx");
+        body.Should().Contain("csv");
+        body.Should().Contain("pdf");
+    }
 }

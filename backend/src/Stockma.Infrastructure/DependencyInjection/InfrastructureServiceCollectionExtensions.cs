@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using QuestPDF.Infrastructure;
 using Stockma.Application.Common;
 using Stockma.Application.Batches;
 using Stockma.Application.Products;
@@ -53,6 +54,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformDashboardReader, PlatformDashboardReader>();
         services.AddScoped<IPlatformTenantDirectoryReader, PlatformTenantDirectoryReader>();
         services.AddScoped<IPlatformIncomeReader, PlatformIncomeReader>();
+        QuestPDF.Settings.License = LicenseType.Community;
+        services.AddSingleton<IPlatformIncomePdfExporter, QuestPdfPlatformIncomePdfExporter>();
         services.AddSingleton<IEmailQueue, EmailQueue>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ISkuGenerator, SkuGenerator>();

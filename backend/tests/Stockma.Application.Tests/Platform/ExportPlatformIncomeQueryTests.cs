@@ -1,6 +1,7 @@
 ﻿using FluentAssertions;
 using Stockma.Application.Platform.Income;
 using Stockma.Domain.Enums;
+using Stockma.Domain.Exceptions;
 
 namespace Stockma.Application.Tests;
 
@@ -11,7 +12,8 @@ public class ExportPlatformIncomeQueryTests
     {
         var now = new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero);
         var reader = new FakePlatformIncomeReader();
-        var handler = new ExportPlatformIncomeQueryHandler(reader, new FixedTimeProvider(now));
+        var pdf = new FakePlatformIncomePdfExporter();
+        var handler = new ExportPlatformIncomeQueryHandler(reader, pdf, new FixedTimeProvider(now));
 
         var result = await handler.Handle(
             new ExportPlatformIncomeQuery(
@@ -46,6 +48,7 @@ public class ExportPlatformIncomeQueryTests
         lines[1].Should().Contain("120000");
         lines[1].Should().Contain("Visa **** 4242");
         lines[1].Should().Contain("Completed");
+        pdf.Called.Should().BeFalse();
     }
 
     [Fact]
@@ -53,7 +56,8 @@ public class ExportPlatformIncomeQueryTests
     {
         var now = new DateTimeOffset(2026, 01, 05, 0, 0, 0, TimeSpan.Zero);
         var reader = new FakePlatformIncomeReader { ExportRows = [] };
-        var handler = new ExportPlatformIncomeQueryHandler(reader, new FixedTimeProvider(now));
+        var pdf = new FakePlatformIncomePdfExporter();
+        var handler = new ExportPlatformIncomeQueryHandler(reader, pdf, new FixedTimeProvider(now));
 
         var result = await handler.Handle(new ExportPlatformIncomeQuery(Format: "csv"), CancellationToken.None);
 
@@ -62,6 +66,91 @@ public class ExportPlatformIncomeQueryTests
         var lines = csv.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         lines.Should().ContainSingle();
         lines[0].Should().Contain("Fecha");
+        pdf.Called.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Handle_pdf_usa_mismos_filtros_sin_paginacion_y_devuelve_metadata_de_archivo()
+    {
+        var now = new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero);
+        var reader = new FakePlatformIncomeReader();
+        var pdf = new FakePlatformIncomePdfExporter { BytesToReturn = [0x25, 0x50, 0x44, 0x46, 0x2D] };
+        var handler = new ExportPlatformIncomeQueryHandler(reader, pdf, new FixedTimeProvider(now));
+
+        var result = await handler.Handle(
+            new ExportPlatformIncomeQuery(
+                Search: "  REF-ALPHA  ",
+                Statuses: [PlatformPaymentStatus.Completed],
+                Methods: [PlatformPaymentMethod.Card],
+                Period: "last_month",
+                From: new DateTimeOffset(2026, 09, 01, 0, 0, 0, TimeSpan.Zero),
+                To: new DateTimeOffset(2026, 09, 30, 23, 59, 59, TimeSpan.Zero),
+                Format: "pdf"),
+            CancellationToken.None);
+
+        reader.LastExportFilter.Should().NotBeNull();
+        reader.LastExportFilter!.Search.Should().Be("REF-ALPHA");
+        reader.LastExportFilter.Statuses.Should().Equal(PlatformPaymentStatus.Completed);
+        reader.LastExportFilter.Methods.Should().Equal(PlatformPaymentMethod.Card);
+        reader.LastExportFilter.Period.Should().Be("last_month");
+        reader.LastExportFilter.From.Should().Be(new DateTimeOffset(2026, 09, 01, 0, 0, 0, TimeSpan.Zero));
+        reader.LastExportFilter.To.Should().Be(new DateTimeOffset(2026, 09, 30, 23, 59, 59, TimeSpan.Zero));
+        reader.LastExportFilter.Page.Should().Be(1);
+        reader.LastExportFilter.PageSize.Should().Be(int.MaxValue);
+
+        result.ContentType.Should().Be("application/pdf");
+        result.FileName.Should().Be("income-20261212.pdf");
+        result.Content.Should().NotBeEmpty();
+        result.Content.Should().Equal(pdf.BytesToReturn);
+
+        pdf.Called.Should().BeTrue();
+        pdf.LastData.Should().NotBeNull();
+        pdf.LastData!.GeneratedAtUtc.Should().Be(now);
+        pdf.LastData.Filter.Search.Should().Be("REF-ALPHA");
+        pdf.LastData.Filter.Period.Should().Be("last_month");
+        pdf.LastData.Rows.Should().HaveCount(1);
+        pdf.LastData.Rows[0].Reference.Should().Be("REF-ALPHA-001");
+        pdf.LastData.Summary.MovementCount.Should().Be(1);
+        pdf.LastData.Summary.CompletedCount.Should().Be(1);
+        pdf.LastData.Summary.TotalReceivedCop.Should().Be(120000);
+        pdf.LastData.Summary.PendingCount.Should().Be(0);
+        pdf.LastData.Summary.PendingAmountCop.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Handle_pdf_sin_resultados_genera_pdf_con_resumen_en_cero()
+    {
+        var now = new DateTimeOffset(2026, 01, 05, 0, 0, 0, TimeSpan.Zero);
+        var reader = new FakePlatformIncomeReader { ExportRows = [] };
+        var pdf = new FakePlatformIncomePdfExporter { BytesToReturn = [1, 2, 3] };
+        var handler = new ExportPlatformIncomeQueryHandler(reader, pdf, new FixedTimeProvider(now));
+
+        var result = await handler.Handle(new ExportPlatformIncomeQuery(Format: "pdf"), CancellationToken.None);
+
+        result.ContentType.Should().Be("application/pdf");
+        result.FileName.Should().Be("income-20260105.pdf");
+        result.Content.Should().NotBeEmpty();
+        pdf.LastData.Should().NotBeNull();
+        pdf.LastData!.Rows.Should().BeEmpty();
+        pdf.LastData.Summary.MovementCount.Should().Be(0);
+        pdf.LastData.Summary.TotalReceivedCop.Should().Be(0);
+        pdf.LastData.Summary.PendingAmountCop.Should().Be(0);
+        pdf.LastData.Summary.PendingCount.Should().Be(0);
+        pdf.LastData.Summary.CompletedCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Handle_formato_invalido_lanza_validation_failed()
+    {
+        var reader = new FakePlatformIncomeReader();
+        var pdf = new FakePlatformIncomePdfExporter();
+        var handler = new ExportPlatformIncomeQueryHandler(reader, pdf, new FixedTimeProvider(DateTimeOffset.UtcNow));
+
+        var act = () => handler.Handle(new ExportPlatformIncomeQuery(Format: "xlsx"), CancellationToken.None);
+
+        await act.Should().ThrowAsync<ValidationFailedException>()
+            .WithMessage("*xlsx*");
+        pdf.Called.Should().BeFalse();
     }
 
     private sealed class FakePlatformIncomeReader : IPlatformIncomeReader
@@ -101,6 +190,20 @@ public class ExportPlatformIncomeQueryTests
         {
             LastExportFilter = filter;
             return Task.FromResult(ExportRows);
+        }
+    }
+
+    private sealed class FakePlatformIncomePdfExporter : IPlatformIncomePdfExporter
+    {
+        public bool Called { get; private set; }
+        public PlatformIncomePdfReportData? LastData { get; private set; }
+        public byte[] BytesToReturn { get; set; } = [0x25, 0x50, 0x44, 0x46];
+
+        public byte[] Generate(PlatformIncomePdfReportData data)
+        {
+            Called = true;
+            LastData = data;
+            return BytesToReturn;
         }
     }
 

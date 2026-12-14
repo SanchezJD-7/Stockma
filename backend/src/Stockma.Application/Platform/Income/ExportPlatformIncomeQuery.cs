@@ -2,6 +2,7 @@
 using System.Text;
 using MediatR;
 using Stockma.Domain.Enums;
+using Stockma.Domain.Exceptions;
 
 namespace Stockma.Application.Platform.Income;
 
@@ -18,12 +19,20 @@ public sealed record PlatformIncomeExportFile(string ContentType, string FileNam
 
 public sealed class ExportPlatformIncomeQueryHandler(
     IPlatformIncomeReader reader,
+    IPlatformIncomePdfExporter pdfExporter,
     TimeProvider timeProvider) : IRequestHandler<ExportPlatformIncomeQuery, PlatformIncomeExportFile>
 {
     private static readonly string[] CsvHeaders = ["Fecha", "Tenant", "Concepto", "Método/Cuenta", "Referencia", "Monto COP", "Estado"];
 
     public async Task<PlatformIncomeExportFile> Handle(ExportPlatformIncomeQuery request, CancellationToken cancellationToken)
     {
+        var normalizedFormat = (request.Format ?? "csv").Trim().ToLowerInvariant();
+        if (normalizedFormat is not ("csv" or "pdf"))
+        {
+            throw new ValidationFailedException(
+                $"Formato de exportación '{request.Format}' no soportado. Formatos permitidos: csv, pdf.");
+        }
+
         var filter = PlatformIncomeFilterFactory.Create(
             search: request.Search,
             statuses: request.Statuses,
@@ -37,10 +46,47 @@ public sealed class ExportPlatformIncomeQueryHandler(
             paginate: false);
 
         var rows = await reader.GetIncomeExportRowsAsync(filter, cancellationToken);
-        var content = BuildCsv(rows);
-        var date = timeProvider.GetUtcNow().ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        var generatedAtUtc = timeProvider.GetUtcNow();
+        var dateToken = generatedAtUtc.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
 
-        return new PlatformIncomeExportFile(ContentType: "text/csv; charset=utf-8", FileName: $"income-{date}.csv", Content: content);
+        if (normalizedFormat == "pdf")
+        {
+            var summary = BuildSummary(rows);
+            var pdfBytes = pdfExporter.Generate(new PlatformIncomePdfReportData(generatedAtUtc, filter, summary, rows));
+            return new PlatformIncomeExportFile("application/pdf", $"income-{dateToken}.pdf", pdfBytes);
+        }
+
+        var csvBytes = BuildCsv(rows);
+        return new PlatformIncomeExportFile("text/csv; charset=utf-8", $"income-{dateToken}.csv", csvBytes);
+    }
+
+    private static PlatformIncomeSummaryDto BuildSummary(IReadOnlyList<PlatformIncomeItemDto> rows)
+    {
+        long totalReceivedCop = 0;
+        var completedCount = 0;
+        long pendingAmountCop = 0;
+        var pendingCount = 0;
+
+        foreach (var row in rows)
+        {
+            if (row.Status == PlatformPaymentStatus.Completed)
+            {
+                totalReceivedCop += row.AmountCop;
+                completedCount++;
+            }
+            else if (row.Status == PlatformPaymentStatus.Pending)
+            {
+                pendingAmountCop += row.AmountCop;
+                pendingCount++;
+            }
+        }
+
+        return new PlatformIncomeSummaryDto(
+            TotalReceivedCop: totalReceivedCop,
+            CompletedCount: completedCount,
+            PendingAmountCop: pendingAmountCop,
+            PendingCount: pendingCount,
+            MovementCount: rows.Count);
     }
 
     private static byte[] BuildCsv(IReadOnlyList<PlatformIncomeItemDto> rows)

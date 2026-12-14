@@ -1,4 +1,4 @@
-# Tasks: 008-owner-income
+﻿# Tasks: 008-owner-income
 
 ## Review Workload Forecast
 
@@ -7,7 +7,7 @@
 | Líneas cambiadas estimadas | ~900-1300 |
 | Riesgo presupuesto 400 líneas | Alto |
 | PRs encadenados recomendados | Sí |
-| Split sugerido | PR1 backend (dominio + lectura/agregados + export CSV/PDF) → PR2 frontend (página ingresos + modal export + wiring) |
+| Split sugerido | PR1 backend (dominio + lectura/agregados + export CSV/PDF) â†’ PR2 frontend (página ingresos + modal export + wiring) |
 | Estrategia de entrega | ask-on-risk |
 | Estrategia de cadena | pending (recomendada: stacked-to-main) |
 
@@ -59,13 +59,13 @@ Chain strategy: stacked-to-main
 
 > Objetivo de la fase: implementar PDF real de punta a punta para que el equipo entienda el flujo completo (no solo "llamar una lib"). Sin mock data.
 
-- [ ] 4.1 (Red) Agregar tests de export PDF: 401/403 no-owner, `format=pdf` devuelve `application/pdf`, `Content-Disposition` attachment (`income-YYYYMMDD.pdf`), bytes/stream no vacío, respeta mismos filtros/periodo y set completo.
-- [ ] 4.2 (Green - setup paquete/config) Agregar dependencia QuestPDF al proyecto backend apropiado (Infrastructure o capa de export elegida) y registrar configuración de licencia en arranque/composición (`QuestPDF.Settings.License = LicenseType.Community`) **solo si la elegibilidad Community aplica**; si no aplica, detener e implementar alternativa compatible antes de seguir (documentar decisión en PR/nota).
-- [ ] 4.3 (Green - modelo de documento) Crear un documento QuestPDF explícito (ej. `PlatformIncomeReportDocument`) que reciba datos ya filtrados + metadatos (fecha generación, periodo/filtros aplicados, summary) y defina estructura: encabezado, resumen, tabla de movimientos y pie/paginación.
-- [ ] 4.4 (Green - render a bytes/stream) Implementar renderizado server-side a `byte[]` o stream usando la API de QuestPDF (`GeneratePdf`/equivalente), sin guardar archivos temporales; asegurar que la generación usa el set filtrado completo.
-- [ ] 4.5 (Green - endpoint descarga) Conectar `format=pdf` en `GET /api/platform/income/export` para retornar `File(content, "application/pdf", fileName)` con `Content-Disposition: attachment`; validar que frontend solo consumirá blob.
-- [ ] 4.6 (Refactor/educativo en código) Dejar el flujo legible y trazable: (1) validar formato/filtros, (2) cargar datos filtrados, (3) mapear a modelo de documento, (4) renderizar PDF, (5) devolver `File` response. Nombres/comentarios mínimos solo donde aclaren el pipeline.
-- [ ] 4.7 (Green) Agregar test/ajuste de selección de formato inválido (`400` o contrato definido) y cobertura de `format=csv|pdf` como únicos formatos soportados en 008.
+- [x] 4.1 (Red) Agregar tests de export PDF: 401/403 no-owner, `format=pdf` devuelve `application/pdf`, `Content-Disposition` attachment (`income-YYYYMMDD.pdf`), bytes/stream no vacío, respeta mismos filtros/periodo y set completo.
+- [x] 4.2 (Green - setup paquete/config) Agregar dependencia QuestPDF al proyecto backend apropiado (Infrastructure o capa de export elegida) y registrar configuración de licencia en arranque/composición (`QuestPDF.Settings.License = LicenseType.Community`) **solo si la elegibilidad Community aplica**; si no aplica, detener e implementar alternativa compatible antes de seguir (documentar decisión en PR/nota).
+- [x] 4.3 (Green - modelo de documento) Crear un documento QuestPDF explícito (ej. `PlatformIncomeReportDocument`) que reciba datos ya filtrados + metadatos (fecha generación, periodo/filtros aplicados, summary) y defina estructura: encabezado, resumen, tabla de movimientos y pie/paginación.
+- [x] 4.4 (Green - render a bytes/stream) Implementar renderizado server-side a `byte[]` o stream usando la API de QuestPDF (`GeneratePdf`/equivalente), sin guardar archivos temporales; asegurar que la generación usa el set filtrado completo.
+- [x] 4.5 (Green - endpoint descarga) Conectar `format=pdf` en `GET /api/platform/income/export` para retornar `File(content, "application/pdf", fileName)` con `Content-Disposition: attachment`; validar que frontend solo consumirá blob.
+- [x] 4.6 (Refactor/educativo en código) Dejar el flujo legible y trazable: (1) validar formato/filtros, (2) cargar datos filtrados, (3) mapear a modelo de documento, (4) renderizar PDF, (5) devolver `File` response. Nombres/comentarios mínimos solo donde aclaren el pipeline.
+- [x] 4.7 (Green) Agregar test/ajuste de selección de formato inválido (`400` o contrato definido) y cobertura de `format=csv|pdf` como únicos formatos soportados en 008.
 
 ## Fase 5: Frontend Owner Income (TDD)
 
