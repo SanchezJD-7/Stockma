@@ -339,8 +339,12 @@ vi.mock('chart.js', () => {
     CategoryScale: {},
     Chart,
     DoughnutController: {},
+    Filler: {},
     Legend: {},
+    LineController: {},
+    LineElement: {},
     LinearScale: {},
+    PointElement: {},
     Tooltip: {},
   }
 })
@@ -628,7 +632,7 @@ describe('OwnerTenantsPage', () => {
       'La fecha hasta no puede ser posterior a la fecha actual.',
     )
 
-    expect(getApplyButton().disabled).toBe(false)
+    expect(getApplyButton().disabled).toBe(true)
     expect(screen.getByText('La Trattoria')).toBeTruthy()
     clearToasts()
 

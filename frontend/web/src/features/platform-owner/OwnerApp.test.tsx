@@ -65,11 +65,11 @@ describe('OwnerApp shell', () => {
     render(<OwnerApp pathname='/owner/profile' profile={profile} />)
 
     expect((await screen.findAllByText('Owner Stockma')).length).toBeGreaterThan(0)
-    await screen.findByRole('button', { name: /dashboard/i })
-    await screen.findByRole('button', { name: /tenants/i })
-    await screen.findByRole('button', { name: /ingresos/i })
-    await screen.findByRole('button', { name: /usuarios y roles/i })
-    await screen.findByRole('button', { name: /actividad/i })
+    expect((await screen.findAllByRole('button', { name: /dashboard/i })).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /tenants/i }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /ingresos/i }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /^usuarios$/i }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /actividad/i }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('button', { name: /mi perfil/i }).length).toBeGreaterThan(0)
   })
 
@@ -87,7 +87,7 @@ describe('OwnerApp shell', () => {
     mockApi(json(200, dashboard))
 
     render(<OwnerApp pathname='/owner' profile={profile} />)
-    await screen.findByRole('button', { name: /dashboard/i })
+    await screen.findAllByRole('button', { name: /dashboard/i })
 
     const toggle = screen.getByRole('button', { name: /cambiar tema/i })
     fireEvent.click(toggle)
@@ -102,7 +102,7 @@ describe('OwnerApp shell', () => {
     mockApi(json(200, dashboard), json(200, {}))
 
     render(<OwnerApp pathname='/owner' profile={profile} />)
-    await screen.findByRole('button', { name: /dashboard/i })
+    await screen.findAllByRole('button', { name: /dashboard/i })
 
     fireEvent.click(screen.getByRole('button', { name: /salir|cerrar sesi/i }))
 
@@ -124,10 +124,10 @@ describe('OwnerApp shell', () => {
     render(<OwnerApp pathname='/owner' profile={profile} />)
     expect(await screen.findByText('Acme')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /^tenants$/i }))
+    fireEvent.click(screen.getAllByRole('button', { name: /^tenants$/i })[0])
     expect(await screen.findByText('Listado de tenants')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /dashboard/i }))
+    fireEvent.click(screen.getAllByRole('button', { name: /dashboard/i })[0])
     expect(await screen.findByText('Acme')).toBeTruthy()
 
     const dashboardCalls = requests.filter((config) =>

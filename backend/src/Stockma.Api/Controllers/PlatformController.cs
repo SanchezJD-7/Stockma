@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Stockma.Application.Identity;
 using Stockma.Application.Identity.Queries;
 using Stockma.Application.Platform.Dashboard;
+using Stockma.Application.Platform.Income;
 using Stockma.Application.Platform.Tenants;
 using Stockma.Domain.Enums;
 
@@ -58,6 +59,62 @@ public sealed class PlatformController(ISender sender) : ControllerBase
             cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpGet("income")]
+    public async Task<ActionResult<PlatformIncomeResult>> GetIncome(
+        [FromQuery] string? search,
+        [FromQuery] PlatformPaymentStatus[]? status,
+        [FromQuery] PlatformPaymentMethod[]? method,
+        [FromQuery] string? period,
+        [FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetPlatformIncomeQuery(
+                Search: search,
+                Statuses: status,
+                Methods: method,
+                Period: period,
+                From: from,
+                To: to,
+                Page: page,
+                PageSize: pageSize),
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("income/export")]
+    public async Task<IActionResult> ExportIncome(
+        [FromQuery] string? search,
+        [FromQuery] PlatformPaymentStatus[]? status,
+        [FromQuery] PlatformPaymentMethod[]? method,
+        [FromQuery] string? period,
+        [FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to,
+        [FromQuery] string format = "csv",
+        [FromQuery] string? fileName = null,
+        [FromQuery] string? tz = null,
+        CancellationToken cancellationToken = default)
+    {
+        var file = await sender.Send(
+            new ExportPlatformIncomeQuery(
+                Search: search,
+                Statuses: status,
+                Methods: method,
+                Period: period,
+                From: from,
+                To: to,
+                Format: format,
+                FileName: fileName,
+                TimeZone: tz),
+            cancellationToken);
+
+        return File(file.Content, file.ContentType, file.FileName);
     }
 
     private Guid GetUserIdFromClaims()

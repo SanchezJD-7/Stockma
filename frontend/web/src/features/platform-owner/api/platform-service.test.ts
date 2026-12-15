@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+﻿import { afterEach, describe, expect, it } from 'vitest'
 import PlatformService from './platform-service'
 import { ApiError } from '../../../shared/http/http'
 import { json, mockApi, restoreHttp } from '../../../shared/http/http.testkit'
@@ -110,5 +110,142 @@ describe('PlatformService.getTenants', () => {
 
     expect(requests[0].signal).toBe(controller.signal)
     expect(requests[1].signal).toBeUndefined()
+  })
+})
+
+describe('PlatformService.getIncome', () => {
+  it('arma query params de income (periodo, filtros, paginación) y devuelve contrato', async () => {
+    const requests = mockApi(
+      json(200, {
+        summary: {
+          totalReceivedCop: 120000,
+          completedCount: 2,
+          pendingAmountCop: 30000,
+          pendingCount: 1,
+          movementCount: 3,
+        },
+        items: [
+          {
+            id: 'p1',
+            tenantId: 't1',
+            tenantName: 'La Trattoria',
+            date: '2026-12-10T10:00:00Z',
+            concept: 'Suscripción mensual',
+            method: 'Card',
+            brand: 'Visa',
+            maskedAccount: '•••• 4242',
+            reference: 'PAY-001',
+            amountCop: 60000,
+            status: 'Completed',
+          },
+        ],
+        charts: {
+          evolution: [{ date: '2026-12-10T00:00:00Z', amountCop: 60000 }],
+          byMethod: [{ label: 'Card', amountCop: 60000 }],
+          byStatus: [{ label: 'Completed', count: 1 }],
+        },
+        pagination: { page: 2, pageSize: 10, totalItems: 13, totalPages: 2 },
+      }),
+    )
+
+    const result = await platformService.getIncome({
+      search: 'tratt',
+      status: ['Completed', 'Pending'],
+      method: ['Card'],
+      period: 'last_3_months',
+      from: '2026-09-01',
+      to: '2026-12-01',
+      page: 2,
+      pageSize: 10,
+    })
+
+    expect(requests).toHaveLength(1)
+    expect(requests[0].method).toBe('get')
+    expect(requests[0].url).toContain('/api/platform/income?')
+    expect(requests[0].url).toContain('search=tratt')
+    expect(requests[0].url).toContain('status=Completed')
+    expect(requests[0].url).toContain('status=Pending')
+    expect(requests[0].url).toContain('method=Card')
+    expect(requests[0].url).toContain('period=last_3_months')
+    expect(requests[0].url).toContain('from=2026-09-01')
+    expect(requests[0].url).toContain('to=2026-12-01')
+    expect(requests[0].url).toContain('page=2')
+    expect(requests[0].url).toContain('pageSize=10')
+    expect(result.summary.totalReceivedCop).toBe(120000)
+    expect(result.items[0].maskedAccount).toBe('•••• 4242')
+  })
+
+  it('soporta todas las period keys del contrato', async () => {
+    const periods = ['all', 'last_week', 'last_month', 'last_3_months', 'last_6_months'] as const
+
+    for (const period of periods) {
+      const requests = mockApi(
+        json(200, {
+          summary: {
+            totalReceivedCop: 0,
+            completedCount: 0,
+            pendingAmountCop: 0,
+            pendingCount: 0,
+            movementCount: 0,
+          },
+          items: [],
+          charts: { evolution: [], byMethod: [], byStatus: [] },
+          pagination: { page: 1, pageSize: 10, totalItems: 0, totalPages: 1 },
+        }),
+      )
+
+      await platformService.getIncome({ period })
+      expect(requests[0].url).toContain(`period=${period}`)
+      restoreHttp()
+    }
+  })
+})
+
+describe('PlatformService.downloadIncomeExport', () => {
+  it('pide export con formato y mismos filtros como blob', async () => {
+    const requests = mockApi({
+      status: 200,
+      data: new Blob(['csv-data'], { type: 'text/csv' }),
+    })
+
+    const result = await platformService.downloadIncomeExport(
+      {
+        search: 'tratt',
+        status: ['Completed'],
+        method: ['Transfer'],
+        period: 'last_month',
+        from: '2026-11-01',
+        to: '2026-12-01',
+      },
+      'csv',
+    )
+
+    expect(requests).toHaveLength(1)
+    expect(requests[0].method).toBe('get')
+    expect(requests[0].url).toContain('/api/platform/income/export?')
+    expect(requests[0].url).toContain('format=csv')
+    expect(requests[0].url).toContain('search=tratt')
+    expect(requests[0].url).toContain('status=Completed')
+    expect(requests[0].url).toContain('method=Transfer')
+    expect(requests[0].url).toContain('period=last_month')
+    expect(requests[0].url).toContain('from=2026-11-01')
+    expect(requests[0].url).toContain('to=2026-12-01')
+    expect(requests[0].responseType).toBe('blob')
+    expect(result.fileName).toBe('income.csv')
+    expect(result.blob).toBeInstanceOf(Blob)
+  })
+
+  it('pide export pdf y usa nombre fallback si no hay content-disposition', async () => {
+    const requests = mockApi({
+      status: 200,
+      data: new Blob(['pdf-data'], { type: 'application/pdf' }),
+    })
+
+    const result = await platformService.downloadIncomeExport({ period: 'all' }, 'pdf')
+
+    expect(requests[0].url).toContain('format=pdf')
+    expect(requests[0].url).toContain('period=all')
+    expect(requests[0].responseType).toBe('blob')
+    expect(result.fileName).toBe('income.pdf')
   })
 })

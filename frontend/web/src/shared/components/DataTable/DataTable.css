@@ -134,3 +134,10 @@
   align-items: center;
   gap: 8px;
 }
+
+@media (max-width: 500px) {
+  .data-table__action {
+    width: 100%;
+    justify-content: center;
+  }
+}

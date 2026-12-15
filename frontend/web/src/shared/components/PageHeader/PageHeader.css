@@ -1,0 +1,21 @@
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-header__title {
+  margin: 0;
+  font-size: var(--fs-28);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--owner-text);
+}
+
+.page-header__subtitle {
+  margin: 6px 0 0;
+  color: var(--owner-muted);
+  font-size: var(--fs-13);
+  max-width: 720px;
+}

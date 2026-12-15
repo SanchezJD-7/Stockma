@@ -35,7 +35,7 @@ export interface PlatformDashboard {
   recentActivity: unknown[]
 }
 
-export interface PlatformTenantDetails {
+interface PlatformTenantDetails {
   city: string | null
   contactPhone: string | null
   adminName: string | null
@@ -56,19 +56,19 @@ export interface PlatformTenantListItem {
   details: PlatformTenantDetails
 }
 
-export interface PlatformTenantsPagination {
+interface PlatformTenantsPagination {
   page: number
   pageSize: number
   totalItems: number
   totalPages: number
 }
 
-export interface PlatformTenantChartPoint {
+interface PlatformTenantChartPoint {
   label: string
   count: number
 }
 
-export interface PlatformTenantsCharts {
+interface PlatformTenantsCharts {
   byStatus: PlatformTenantChartPoint[]
   byPlan: PlatformTenantChartPoint[]
   byBusinessType: PlatformTenantChartPoint[]
@@ -90,6 +90,100 @@ export interface PlatformTenantsFilters {
   to?: string
   page?: number
   pageSize?: number
+}
+
+export type PlatformPaymentStatus = 'Completed' | 'Pending' | 'Failed' | 'Refunded'
+export type PlatformPaymentMethod = 'Card' | 'Transfer'
+export type PlatformIncomePeriod =
+  'all' | 'last_week' | 'last_month' | 'last_3_months' | 'last_6_months'
+
+interface PlatformIncomeSummary {
+  totalReceivedCop: number
+  completedCount: number
+  pendingAmountCop: number
+  pendingCount: number
+  movementCount: number
+}
+
+export interface PlatformIncomeItem {
+  id: string
+  tenantId: string
+  tenantName: string
+  date: string
+  concept: string
+  method: PlatformPaymentMethod
+  brand: string | null
+  maskedAccount: string | null
+  reference: string
+  amountCop: number
+  status: PlatformPaymentStatus
+}
+
+interface PlatformIncomeEvolutionPoint {
+  date: string
+  amountCop: number
+}
+
+interface PlatformIncomeMethodPoint {
+  label: string
+  amountCop: number
+}
+
+interface PlatformIncomeStatusPoint {
+  label: string
+  count: number
+}
+
+interface PlatformIncomeCharts {
+  evolution: PlatformIncomeEvolutionPoint[]
+  byMethod: PlatformIncomeMethodPoint[]
+  byStatus: PlatformIncomeStatusPoint[]
+}
+
+interface PlatformIncomePagination {
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
+}
+
+export interface PlatformIncomeResponse {
+  summary: PlatformIncomeSummary
+  items: PlatformIncomeItem[]
+  charts: PlatformIncomeCharts
+  pagination: PlatformIncomePagination
+}
+
+export interface PlatformIncomeFilters {
+  search?: string
+  status?: PlatformPaymentStatus[]
+  method?: PlatformPaymentMethod[]
+  period?: PlatformIncomePeriod
+  from?: string
+  to?: string
+  page?: number
+  pageSize?: number
+}
+
+function buildIncomeParams(filters: PlatformIncomeFilters = {}): URLSearchParams {
+  const params = new URLSearchParams()
+  const scalar: Array<[string, string | number | undefined]> = [
+    ['search', filters.search],
+    ['period', filters.period],
+    ['from', filters.from],
+    ['to', filters.to],
+    ['page', filters.page],
+    ['pageSize', filters.pageSize],
+  ]
+
+  for (const [key, value] of scalar) {
+    if (value !== undefined && value !== '') params.set(key, String(value))
+  }
+
+  for (const value of filters.status ?? []) params.append('status', value)
+  for (const value of filters.method ?? []) params.append('method', value)
+
+  return params
 }
 
 let inflightProfile: Promise<PlatformProfile> | null = null
@@ -141,6 +235,42 @@ class PlatformService {
       { signal },
     )
     return data
+  }
+
+  async getIncome(
+    filters: PlatformIncomeFilters = {},
+    signal?: AbortSignal,
+  ): Promise<PlatformIncomeResponse> {
+    const query = buildIncomeParams(filters).toString()
+    const { data } = await axios.get<PlatformIncomeResponse>(
+      `${config.API_URL}/api/platform/income${query ? `?${query}` : ''}`,
+      { signal },
+    )
+    return data
+  }
+
+  async downloadIncomeExport(
+    filters: PlatformIncomeFilters = {},
+    format: 'csv' | 'pdf',
+    fileName?: string,
+  ): Promise<{ blob: Blob; fileName: string }> {
+    const params = buildIncomeParams(filters)
+    params.set('format', format)
+    if (fileName?.trim()) params.set('fileName', fileName.trim())
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    if (timeZone) params.set('tz', timeZone)
+    const response = await axios.get<Blob>(
+      `${config.API_URL}/api/platform/income/export?${params.toString()}`,
+      { responseType: 'blob' },
+    )
+    const disposition = String(
+      (response.headers?.['content-disposition'] ??
+        response.headers?.['Content-Disposition'] ??
+        '') as string,
+    )
+    const match = disposition.match(/filename="?([^";]+)"?/i)
+    const fallback = `income.${format}`
+    return { blob: response.data, fileName: match?.[1] ?? fallback }
   }
 }
 

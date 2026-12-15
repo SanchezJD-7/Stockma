@@ -2,6 +2,7 @@
 import Tooltip from '@mui/material/Tooltip'
 import type { RecentTenant, TenantStatus, TenantSummary } from './api/platform-service'
 import type { DataTableColumn } from '../../shared/components/DataTable/DataTable'
+import { formatLongDate } from '../../shared/utils/date'
 
 export type DashboardStatKey = keyof TenantSummary
 
@@ -31,18 +32,7 @@ export const TENANT_STATUS_CLASS: Record<TenantStatus, string> = {
 }
 
 export function formatTenantDate(value: string): string {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  const formatted = new Intl.DateTimeFormat('es-AR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date)
-  return formatted.replace(
-    / de ([a-záéíóúñ])/u,
-    (_match: string, letter: string) => ` de ${letter.toUpperCase()}`,
-  )
+  return formatLongDate(value)
 }
 
 function TenantNameCell({ name }: { name: string }) {

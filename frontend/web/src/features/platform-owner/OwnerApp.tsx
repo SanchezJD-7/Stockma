@@ -9,6 +9,7 @@ import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
 import { AccessDeniedPage } from './shell/AccessDeniedPage/AccessDeniedPage'
 import { OwnerDashboardPage } from './dashboard/OwnerDashboardPage/OwnerDashboardPage'
 import { OwnerTenantsPage } from './tenants/OwnerTenantsPage/OwnerTenantsPage'
+import { OwnerIncomePage } from './income/OwnerIncomePage/OwnerIncomePage'
 import { OwnerProfilePage } from './profile/OwnerProfilePage/OwnerProfilePage'
 import { OwnerShell } from './shell/OwnerShell/OwnerShell'
 import { isOwnerRoute } from './owner-routes'
@@ -171,7 +172,7 @@ export function OwnerApp({
     ) : pathname === '/owner/tenants' ? (
       <OwnerTenantsPage />
     ) : pathname === '/owner/income' ? (
-      <Placeholder title='Ingresos' />
+      <OwnerIncomePage />
     ) : pathname === '/owner/users' ? (
       <Placeholder title='Usuarios y roles' />
     ) : pathname === '/owner/activity' ? (

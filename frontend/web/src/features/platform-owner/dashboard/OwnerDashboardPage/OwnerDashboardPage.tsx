@@ -5,7 +5,10 @@ import type { PlatformDashboard, RecentTenant } from '../../api/platform-service
 import { DASHBOARD_STAT_CARDS, TENANT_COLUMNS } from '../../owner.constants'
 import { DataTable } from '../../../../shared/components/DataTable/DataTable'
 import { LinkButton } from '../../../../styles/components/buttons.styles'
+import { formatLongDateTime } from '../../../../shared/utils/date'
 import { TenantDetailModal } from '../../components/TenantDetailModal/TenantDetailModal'
+import { OwnerStatCards } from '../../components/OwnerStatCards/OwnerStatCards'
+import { PageHeader } from '../../../../shared/components/PageHeader/PageHeader'
 import './OwnerDashboardPage.css'
 
 const PAGE_SIZE = 5
@@ -35,24 +38,21 @@ export function OwnerDashboardPage({ dashboard, onNavigate }: Props) {
 
   return (
     <section className='owner-dashboard'>
-      <div className='owner-dashboard__head'>
-        <h1 className='owner-dashboard__title'>Dashboard</h1>
-        <p className='owner-dashboard__subtitle'>
-          Estado operacional de los tenants, su suscripción y actividad reciente de la plataforma.
-        </p>
-      </div>
+      <PageHeader
+        title='Dashboard'
+        subtitle='Estado operacional de los tenants, su suscripción y actividad reciente de la plataforma.'
+      />
 
       {summary ? (
         <>
-          <div className='owner-dashboard__stats'>
-            {DASHBOARD_STAT_CARDS.map((card) => (
-              <div className='owner-dashboard__stat-card' key={card.key}>
-                <div className='owner-dashboard__stat-label'>{card.label}</div>
-                <div className='owner-dashboard__stat-value'>{summary[card.key]}</div>
-                <p className='owner-dashboard__stat-meta'>{card.meta}</p>
-              </div>
-            ))}
-          </div>
+          <OwnerStatCards
+            items={DASHBOARD_STAT_CARDS.map((card) => ({
+              key: card.key,
+              label: card.label,
+              value: summary[card.key],
+              meta: card.meta,
+            }))}
+          />
 
           <div className='owner-dashboard__grid'>
             <div className='owner-dashboard__panel'>
@@ -104,7 +104,7 @@ export function OwnerDashboardPage({ dashboard, onNavigate }: Props) {
                         {String((item as { action?: string }).action ?? 'Actividad')}
                       </div>
                       <div className='owner-dashboard__activity-time'>
-                        {String((item as { at?: string }).at ?? '')}
+                        {formatLongDateTime((item as { at?: string }).at)}
                       </div>
                     </div>
                   </div>

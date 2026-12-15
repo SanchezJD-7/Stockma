@@ -1,0 +1,118 @@
+.app-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: var(--owner-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+
+.app-modal {
+  width: min(560px, calc(100vw - 48px));
+  max-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
+  box-shadow: var(--owner-shadow-modal-strong);
+  overflow: hidden;
+}
+
+.app-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--owner-border);
+  background: linear-gradient(
+    135deg,
+    var(--owner-surface-alt),
+    var(--owner-badge-bg) 55%,
+    transparent
+  );
+  border-radius: 14px 14px 0 0;
+}
+
+.app-modal__title {
+  margin: 0;
+  font-size: var(--fs-20);
+  color: var(--owner-heading);
+}
+
+.app-modal__subtitle {
+  margin: 6px 0 0;
+  font-size: var(--fs-13);
+  color: var(--owner-muted);
+}
+
+.app-modal__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--owner-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.app-modal__close:hover {
+  background: var(--owner-surface-alt);
+  color: var(--owner-text);
+}
+
+.app-modal__body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 0 1 auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-modal__body::-webkit-scrollbar {
+  display: none;
+}
+
+.app-modal__body > :last-child {
+  margin-bottom: 0;
+}
+
+.app-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--owner-border);
+  background: var(--owner-surface);
+  border-radius: 0 0 14px 14px;
+}
+
+@media (max-width: 640px) {
+  .app-modal__backdrop {
+    padding: 12px;
+  }
+
+  .app-modal {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+}
+
+@media (max-width: 500px) {
+  .app-modal {
+    max-height: calc(80svh - 32px);
+  }
+}

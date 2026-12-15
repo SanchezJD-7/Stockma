@@ -1,0 +1,543 @@
+﻿.owner-income {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.owner-income__table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.owner-income__table-actions .material-icons-outlined {
+  font-size: var(--fs-16);
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+@media (max-width: 560px) {
+  .owner-income__table-actions {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 350px) {
+  .owner-income__table-actions {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.owner-income__panel {
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 16px;
+  overflow: visible;
+}
+
+.owner-income__panel .data-table__head {
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+
+.owner-income__filters {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--owner-border);
+}
+
+.owner-income__toolbar {
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 1.4fr) minmax(170px, 0.9fr) minmax(180px, 1fr) minmax(180px, 1fr)
+    auto auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.owner-income__input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  background: var(--owner-surface);
+  color: var(--owner-text);
+  border: 1px solid var(--owner-border);
+  padding: 0 12px;
+  border-radius: var(--radius-card);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  font-family: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.owner-income__input::placeholder {
+  color: var(--owner-muted);
+}
+
+.owner-income__input:hover {
+  border-color: var(--owner-border-strong);
+}
+
+.owner-income__input:focus {
+  outline: none;
+  border-color: var(--brand-teal);
+  box-shadow: var(--owner-focus-ring);
+}
+
+.owner-income__field-hint {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--owner-muted);
+}
+
+.owner-income__select {
+  position: relative;
+  min-width: 0;
+}
+
+.owner-income__select-trigger {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--owner-surface);
+  color: var(--owner-text);
+  border: 1px solid var(--owner-border);
+  padding: 0 12px;
+  border-radius: var(--radius-card);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+  font-family: inherit;
+}
+
+.owner-income__select-trigger:hover {
+  border-color: var(--owner-border-strong);
+}
+
+.owner-income__select-trigger:focus-visible,
+.owner-income__select.is-open .owner-income__select-trigger {
+  outline: none;
+  border-color: var(--brand-teal);
+  box-shadow: var(--owner-focus-ring);
+}
+
+.owner-income__select-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.owner-income__select-arrow {
+  font-size: var(--fs-18);
+  color: var(--owner-muted);
+  flex-shrink: 0;
+  transition:
+    transform 0.18s ease,
+    color 0.15s ease;
+}
+
+.owner-income__select.is-open .owner-income__select-arrow {
+  transform: rotate(180deg);
+  color: var(--brand-teal);
+}
+
+.owner-income__select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--color-shadow-lg);
+  padding: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.owner-income__select.is-open .owner-income__select-menu {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.owner-income__select:not(.is-open) .owner-income__select-menu {
+  display: none;
+}
+
+.owner-income__select-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--owner-text);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.owner-income__select-option + .owner-income__select-option {
+  margin-top: 4px;
+}
+
+.owner-income__select-option:hover {
+  background: var(--owner-select-hover);
+}
+
+.owner-income__select-option.is-selected {
+  background: var(--owner-select-selected);
+  color: var(--owner-badge-fg);
+  font-weight: 600;
+}
+
+.owner-income__select-option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-income__select-group {
+  padding: 10px 10px 6px;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--owner-muted);
+}
+
+.owner-income__select-group:not(:first-child) {
+  margin-top: 6px;
+  border-top: 1px solid var(--owner-border);
+  padding-top: 12px;
+}
+
+.owner-income__select-check {
+  font-size: var(--fs-16);
+  color: var(--owner-muted);
+  flex: 0 0 16px;
+  line-height: 1;
+  border-radius: 4px;
+}
+
+.owner-income__select-option.is-selected .owner-income__select-check {
+  color: var(--owner-select-check-fg);
+  background: var(--owner-badge-fg);
+}
+
+.owner-income__group-menu {
+  max-height: 420px;
+}
+
+.owner-income__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.owner-income__cell-primary {
+  font-weight: 500;
+  color: var(--owner-text);
+}
+
+.owner-income__cell-date {
+  display: inline-block;
+  font-size: var(--fs-12);
+  color: var(--owner-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.owner-income__concept {
+  font-size: var(--fs-12);
+  color: var(--owner-text);
+  line-height: 1.35;
+}
+
+.owner-income__method {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--owner-text);
+  font-size: var(--fs-12);
+}
+
+.owner-income__pay-brand-icon {
+  width: 28px;
+  height: 18px;
+  flex: 0 0 28px;
+  border-radius: 3px;
+  display: block;
+}
+
+.owner-income__pay-generic-icon {
+  font-size: var(--fs-17);
+  color: var(--owner-muted);
+  flex: 0 0 17px;
+  line-height: 1;
+}
+
+.owner-income__method-account {
+  color: var(--owner-text);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.owner-income__reference {
+  font-size: var(--fs-12);
+  color: var(--owner-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.owner-income__amount {
+  font-weight: 600;
+  font-size: var(--fs-12);
+  color: var(--owner-text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.owner-income__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.owner-income__pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.owner-income__pill--completed {
+  color: var(--owner-green-fg);
+  background: var(--owner-green-bg);
+}
+
+.owner-income__pill--pending {
+  color: var(--owner-yellow-fg);
+  background: var(--owner-yellow-bg);
+}
+
+.owner-income__pill--failed {
+  color: var(--owner-red-fg);
+  background: var(--owner-red-bg);
+}
+
+.owner-income__pill--refunded {
+  color: var(--owner-gray-fg);
+  background: var(--owner-gray-bg);
+}
+
+.owner-income__charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.owner-income__modal-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.owner-income__modal-label {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--owner-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.owner-income__format-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.owner-income__format-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--owner-border);
+  border-radius: 10px;
+  cursor: pointer;
+  background: var(--owner-surface);
+}
+
+.owner-income__format-option:hover {
+  border-color: var(--owner-border-strong);
+  background: var(--owner-surface-alt);
+}
+
+.owner-income__format-option.is-selected {
+  border-color: var(--brand-teal);
+  background: var(--owner-accent-faint);
+}
+
+.owner-income__format-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.owner-income__format-radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid var(--owner-border-strong);
+  margin-top: 2px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.owner-income__format-option.is-selected .owner-income__format-radio {
+  border-color: var(--brand-teal);
+}
+
+.owner-income__format-option.is-selected .owner-income__format-radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 999px;
+  background: var(--brand-teal);
+}
+
+.owner-income__format-name {
+  display: block;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--owner-text);
+}
+
+.owner-income__format-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-12);
+  color: var(--owner-muted);
+}
+
+.owner-income__modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--owner-border);
+  background: var(--owner-surface);
+}
+
+@media (max-width: 1360px) {
+  .owner-income__toolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .owner-income__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .owner-income__charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .owner-income__charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .owner-income__toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .owner-income__cards {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-income__toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-income__modal-backdrop {
+    padding: 12px;
+  }
+
+  .owner-income__modal {
+    width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 450px) {
+}
+
+.owner-income__modal--export {
+  width: min(760px, calc(100vw - 48px));
+}
+
+.owner-income__modal-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.owner-income__modal-label--section {
+  margin-top: 18px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 640px) {
+  .owner-income__modal-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-income__format-options {
+    grid-template-columns: 1fr;
+  }
+}
