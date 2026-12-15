@@ -270,7 +270,7 @@
   z-index: 60;
   background: var(--owner-surface);
   border-top: 1px solid var(--owner-border);
-  box-shadow: 0 -6px 20px rgba(10, 18, 28, 0.06);
+  box-shadow: var(--color-shadow-bar);
   padding: 6px 8px 0;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   align-items: stretch;
