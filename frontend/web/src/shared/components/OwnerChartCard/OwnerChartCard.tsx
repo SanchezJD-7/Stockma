@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import {
   ArcElement,
   BarController,
@@ -45,7 +45,7 @@ function getChartPalette() {
 
 type BaseProps = {
   title: string
-  icon: string
+  icon: ReactNode
   labels: string[]
   values: number[]
 }
@@ -233,7 +233,7 @@ export function OwnerChartCard(props: OwnerChartCardProps) {
   return (
     <div className='owner-chart-card'>
       <h3 className='owner-chart-card__title'>
-        <span className='material-icons-outlined owner-chart-card__icon' aria-hidden='true'>
+        <span className='owner-chart-card__icon' aria-hidden='true'>
           {icon}
         </span>
         {title}

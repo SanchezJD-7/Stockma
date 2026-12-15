@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
+import FileDownloadIcon from '@mui/icons-material/FileDownload'
+import ShowChartOutlinedIcon from '@mui/icons-material/ShowChartOutlined'
+import DonutLargeOutlinedIcon from '@mui/icons-material/DonutLargeOutlined'
+import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined'
 import { DataTable } from '../../../../shared/components/DataTable/DataTable'
 import { DatePicker } from '../../../../shared/components/DatePicker/DatePicker'
 import { formatCompactNumber } from '../../../../shared/utils/number'
@@ -198,13 +202,15 @@ export function OwnerIncomePage() {
           icon={<PaymentsOutlinedIcon aria-hidden='true' />}
           action={
             <div className='owner-income__table-actions'>
-              <LinkButton type='button' onClick={clearFilters}>
-                Limpiar filtros{' '}
+              <LinkButton type='button' className='owner-income__clear-btn' onClick={clearFilters}>
+                Limpiar filtros
               </LinkButton>
-              <ExportButton type='button' onClick={() => setExportOpen(true)}>
-                <span className='material-icons-outlined' aria-hidden='true'>
-                  download{' '}
-                </span>{' '}
+              <ExportButton
+                type='button'
+                className='owner-income__export-btn'
+                onClick={() => setExportOpen(true)}
+              >
+                <FileDownloadIcon aria-hidden='true' fontSize='small' />
                 Exportar reporte
               </ExportButton>
             </div>
@@ -273,7 +279,7 @@ export function OwnerIncomePage() {
         <OwnerChartCard
           type='line'
           title='Evolución de ingresos'
-          icon='show_chart'
+          icon={<ShowChartOutlinedIcon fontSize='inherit' />}
           labels={data.charts.evolution.map((point) => {
             const d = new Date(point.date)
             if (Number.isNaN(d.getTime())) return formatLongDate(point.date)
@@ -286,7 +292,7 @@ export function OwnerIncomePage() {
         <OwnerChartCard
           type='doughnut'
           title='Ingresos por método de pago'
-          icon='donut_large'
+          icon={<DonutLargeOutlinedIcon fontSize='inherit' />}
           labels={data.charts.byMethod.map(
             (point) => INCOME_CHART_METHOD_LABEL[point.label] ?? point.label,
           )}
@@ -296,7 +302,7 @@ export function OwnerIncomePage() {
         <OwnerChartCard
           type='doughnut'
           title='Estado de los pagos'
-          icon='rule'
+          icon={<RuleOutlinedIcon fontSize='inherit' />}
           labels={data.charts.byStatus.map(
             (point) => INCOME_CHART_STATUS_LABEL[point.label] ?? point.label,
           )}

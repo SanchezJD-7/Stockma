@@ -129,7 +129,7 @@
   box-shadow: var(--owner-focus-ring);
 }
 
-.datepicker__nav .material-icons-outlined {
+.datepicker__nav .MuiSvgIcon-root {
   font-size: var(--fs-18);
 }
 

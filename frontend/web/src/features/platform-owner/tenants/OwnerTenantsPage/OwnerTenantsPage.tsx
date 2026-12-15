@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
+import DonutLargeOutlinedIcon from '@mui/icons-material/DonutLargeOutlined'
+import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined'
+import StackedBarChartOutlinedIcon from '@mui/icons-material/StackedBarChartOutlined'
+
 import PlatformService from '../../api/platform-service'
 import type {
   PlatformTenantListItem,
@@ -255,21 +259,21 @@ export function OwnerTenantsPage() {
         <OwnerChartCard
           type='doughnut'
           title='Tenants por estado'
-          icon='donut_large'
+          icon={<DonutLargeOutlinedIcon fontSize='inherit' />}
           labels={data.charts.byStatus.map((item) => item.label)}
           values={data.charts.byStatus.map((item) => item.count)}
         />
         <OwnerChartCard
           type='bar'
           title='Tenants por plan'
-          icon='bar_chart'
+          icon={<BarChartOutlinedIcon fontSize='inherit' />}
           labels={data.charts.byPlan.map((item) => item.label)}
           values={data.charts.byPlan.map((item) => item.count)}
         />
         <OwnerChartCard
           type='bar'
           title='Tenants por rubro'
-          icon='stacked_bar_chart'
+          icon={<StackedBarChartOutlinedIcon fontSize='inherit' />}
           labels={data.charts.byBusinessType.map((item) => item.label)}
           values={data.charts.byBusinessType.map((item) => item.count)}
         />
