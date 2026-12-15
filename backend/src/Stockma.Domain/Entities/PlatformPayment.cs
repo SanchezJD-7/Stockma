@@ -1,8 +1,9 @@
-﻿using Stockma.Domain.Enums;
+﻿using Stockma.Domain.Common;
+using Stockma.Domain.Enums;
 
 namespace Stockma.Domain.Entities;
 
-public class PlatformPayment
+public class PlatformPayment : ITenantEntity
 {
     private PlatformPayment()
     {

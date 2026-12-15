@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { OwnerIncomePage } from './OwnerIncomePage'
 
 const { getIncomeMock, downloadIncomeExportMock } = vi.hoisted(() => ({
