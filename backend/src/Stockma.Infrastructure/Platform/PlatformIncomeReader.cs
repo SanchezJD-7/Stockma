@@ -92,7 +92,7 @@ public sealed class PlatformIncomeReader(StockmaDbContext context) : IPlatformIn
 
     private IQueryable<Stockma.Domain.Entities.PlatformPayment> BuildFilteredPayments(PlatformIncomeFilter filter)
     {
-        var payments = context.PlatformPayments.AsNoTracking();
+        var payments = context.PlatformPayments.IgnoreQueryFilters().AsNoTracking();
 
         if (filter.Statuses.Count > 0)
         {
