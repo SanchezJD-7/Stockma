@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using Stockma.Application.Platform.Income;
 using Stockma.Domain.Enums;
 using Stockma.Domain.Exceptions;
@@ -39,7 +39,7 @@ public class ExportPlatformIncomeQueryTests
         result.ContentType.Should().Be("text/csv; charset=utf-8");
         result.FileName.Should().Be("income-20261212.csv");
 
-        var csv = System.Text.Encoding.UTF8.GetString(result.Content);
+        var csv = System.Text.Encoding.UTF8.GetString(result.Content).TrimStart('\uFEFF');
         var lines = csv.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         lines.Should().HaveCount(2);
         lines[0].Should().Be("Fecha,Tenant,Concepto,Método/Cuenta,Referencia,Monto COP,Estado");
@@ -62,7 +62,7 @@ public class ExportPlatformIncomeQueryTests
         var result = await handler.Handle(new ExportPlatformIncomeQuery(Format: "csv"), CancellationToken.None);
 
         result.FileName.Should().Be("income-20260105.csv");
-        var csv = System.Text.Encoding.UTF8.GetString(result.Content);
+        var csv = System.Text.Encoding.UTF8.GetString(result.Content).TrimStart('\uFEFF');
         var lines = csv.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         lines.Should().ContainSingle();
         lines[0].Should().Contain("Fecha");

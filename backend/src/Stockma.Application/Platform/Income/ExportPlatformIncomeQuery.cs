@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using MediatR;
 using Stockma.Domain.Enums;
@@ -111,7 +111,7 @@ public sealed class ExportPlatformIncomeQueryHandler(
             ]);
         }
 
-        return Encoding.UTF8.GetBytes(sb.ToString());
+        return [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(sb.ToString())];
     }
 
     private static string FormatMethodAccount(string? brand, string? maskedAccount)
