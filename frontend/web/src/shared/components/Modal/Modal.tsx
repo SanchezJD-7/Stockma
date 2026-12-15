@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined'
 import './Modal.css'
 
 type Props = {
@@ -38,9 +39,7 @@ export function Modal({
             {subtitle ? <p className='app-modal__subtitle'>{subtitle}</p> : null}
           </div>
           <button type='button' className='app-modal__close' aria-label='Cerrar' onClick={onClose}>
-            <span className='material-icons-outlined' aria-hidden='true'>
-              close
-            </span>
+            <CloseOutlinedIcon aria-hidden='true' fontSize='small' />
           </button>
         </div>
         <div className='app-modal__body'>{children}</div>

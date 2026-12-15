@@ -1,4 +1,6 @@
 import type { DataTableColumn } from '../../../shared/components/DataTable/DataTable'
+import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined'
+import CreditCardOutlinedIcon from '@mui/icons-material/CreditCardOutlined'
 import { formatLongDate } from '../../../shared/utils/date'
 import type {
   PlatformIncomeFilters,
@@ -208,12 +210,8 @@ function PaymentMethodIcon({
       </svg>
     )
   }
-  const icon = method === 'Transfer' ? 'account_balance' : 'credit_card'
-  return (
-    <span className='material-icons-outlined owner-income__pay-generic-icon' aria-hidden='true'>
-      {icon}
-    </span>
-  )
+  const Icon = method === 'Transfer' ? AccountBalanceOutlinedIcon : CreditCardOutlinedIcon
+  return <Icon className='owner-income__pay-generic-icon' aria-hidden='true' fontSize='small' />
 }
 
 export function getIncomeColumns(): DataTableColumn<PlatformIncomeItem>[] {

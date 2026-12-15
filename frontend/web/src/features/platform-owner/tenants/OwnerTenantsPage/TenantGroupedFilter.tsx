@@ -1,4 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined'
+import CheckBoxOutlinedIcon from '@mui/icons-material/CheckBoxOutlined'
+import CheckBoxOutlineBlankOutlinedIcon from '@mui/icons-material/CheckBoxOutlineBlankOutlined'
+
 import type { TenantStatus } from '../../api/platform-service'
 
 export type TenantSortValue = 'recent' | 'oldest' | 'az'
@@ -84,9 +88,11 @@ export function TenantGroupedFilter({ draft, onChange }: Props) {
         onClick={() => setOpen((value) => !value)}
       >
         <span className='owner-tenants__select-value'>{triggerLabel}</span>
-        <span className='material-icons-outlined owner-tenants__select-caret' aria-hidden='true'>
-          expand_more
-        </span>
+        <ExpandMoreOutlinedIcon
+          className='owner-tenants__select-caret'
+          aria-hidden='true'
+          fontSize='small'
+        />
       </button>
       <div
         className='owner-tenants__select-menu owner-tenants__group-menu'
@@ -159,12 +165,19 @@ export function TenantGroupedFilter({ draft, onChange }: Props) {
                 aria-selected={option.selected}
                 onClick={option.toggle}
               >
-                <span
-                  className='material-icons-outlined owner-tenants__select-check'
-                  aria-hidden='true'
-                >
-                  {option.selected ? 'check_box' : 'check_box_outline_blank'}
-                </span>
+                {option.selected ? (
+                  <CheckBoxOutlinedIcon
+                    className='owner-tenants__select-check'
+                    aria-hidden='true'
+                    fontSize='small'
+                  />
+                ) : (
+                  <CheckBoxOutlineBlankOutlinedIcon
+                    className='owner-tenants__select-check'
+                    aria-hidden='true'
+                    fontSize='small'
+                  />
+                )}
                 <span className='owner-tenants__select-option-label'>{option.label}</span>
               </button>
             ))}

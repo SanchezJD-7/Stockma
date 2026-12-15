@@ -1,4 +1,4 @@
-﻿.owner-income {
+.owner-income {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -7,27 +7,63 @@
 .owner-income__table-actions {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
 }
 
-.owner-income__table-actions .material-icons-outlined {
-  font-size: var(--fs-16);
-  vertical-align: middle;
-  margin-right: 4px;
+.owner-income__table-actions .owner-income__export-btn {
+  gap: 4px;
+  position: relative;
 }
 
-@media (max-width: 560px) {
-  .owner-income__table-actions {
-    width: 100%;
-    justify-content: center;
+.owner-income__table-actions .owner-income__export-btn::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 1px;
+  height: 20px;
+  background: var(--owner-border);
+  transform: translateY(-50%);
+}
+
+@media (max-width: 500px) {
+  .owner-income__table-actions .owner-income__export-btn::before {
+    display: none;
   }
-}
 
-@media (max-width: 350px) {
-  .owner-income__table-actions {
-    flex-direction: column;
+  .owner-income__panel .data-table__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+  }
+
+  .owner-income__panel .data-table__head > .data-table__title {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .owner-income__panel .data-table__head > .data-table__action,
+  .owner-income__panel .data-table__head .owner-income__table-actions {
+    display: contents;
+  }
+
+  .owner-income__clear-btn {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .owner-income__export-btn {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: fit-content;
+    max-width: 100%;
+    justify-self: center;
+    justify-content: center;
   }
 }
 

@@ -8,6 +8,9 @@ import {
   todayIso,
 } from '../../utils/date'
 import { TextActionButton } from '../../../styles/components/buttons.styles'
+import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined'
+import ChevronLeftOutlinedIcon from '@mui/icons-material/ChevronLeftOutlined'
+import ChevronRightOutlinedIcon from '@mui/icons-material/ChevronRightOutlined'
 import './DatePicker.css'
 
 type Props = {
@@ -119,9 +122,11 @@ export function DatePicker({ label, value, onChange, placeholder = 'Seleccionar 
         <span className={`datepicker__value${value ? '' : ' is-placeholder'}`} id={valueId}>
           {value ? formatLongDate(value) : placeholder}
         </span>
-        <span className='material-icons-outlined datepicker__icon' aria-hidden='true'>
-          calendar_today
-        </span>
+        <CalendarTodayOutlinedIcon
+          className='datepicker__icon'
+          aria-hidden='true'
+          fontSize='small'
+        />
       </button>
       {open ? (
         <div className='datepicker__menu' role='dialog' aria-label={`Seleccionar ${label}`}>
@@ -132,9 +137,7 @@ export function DatePicker({ label, value, onChange, placeholder = 'Seleccionar 
               aria-label='Mes anterior'
               onClick={() => moveMonth(-1)}
             >
-              <span className='material-icons-outlined' aria-hidden='true'>
-                chevron_left
-              </span>
+              <ChevronLeftOutlinedIcon aria-hidden='true' fontSize='small' />
             </button>
             <div className='datepicker__month'>{monthLabel}</div>
             <button
@@ -143,9 +146,7 @@ export function DatePicker({ label, value, onChange, placeholder = 'Seleccionar 
               aria-label='Mes siguiente'
               onClick={() => moveMonth(1)}
             >
-              <span className='material-icons-outlined' aria-hidden='true'>
-                chevron_right
-              </span>
+              <ChevronRightOutlinedIcon aria-hidden='true' fontSize='small' />
             </button>
           </div>
 

@@ -20,6 +20,8 @@
 .owner-chart-card__icon {
   color: var(--brand-teal);
   font-size: var(--fs-18);
+  display: inline-flex;
+  align-items: center;
 }
 
 .owner-chart-card__wrap {

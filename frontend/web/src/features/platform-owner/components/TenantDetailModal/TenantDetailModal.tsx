@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { TenantStatus } from '../../api/platform-service'
 import { formatLongDate, formatLongDateTime } from '../../../../shared/utils/date'
+import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined'
 import { ActionButton, IconButton } from '../../../../styles/components/buttons.styles'
 import './TenantDetailModal.css'
 
@@ -152,9 +153,7 @@ export function TenantDetailModal({ tenant, onClose, showActions = false }: Prop
           </div>
           <div className='tenant-detail-modal__head-actions'>
             <IconButton type='button' onClick={onClose} aria-label='Cerrar'>
-              <span className='material-icons-outlined' aria-hidden='true'>
-                close
-              </span>
+              <CloseOutlinedIcon aria-hidden='true' fontSize='small' />
             </IconButton>
           </div>
         </div>

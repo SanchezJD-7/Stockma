@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined'
+import CheckBoxOutlinedIcon from '@mui/icons-material/CheckBoxOutlined'
+import CheckBoxOutlineBlankOutlinedIcon from '@mui/icons-material/CheckBoxOutlineBlankOutlined'
+
 import type {
   PlatformPaymentMethod,
   PlatformPaymentStatus,
@@ -53,9 +57,11 @@ export function IncomeGroupedFilter({ draft, onChange, idPrefix = 'income-filter
         onClick={() => setOpen((value) => !value)}
       >
         <span className='owner-income__select-label'>Filtros</span>
-        <span className='owner-income__select-arrow material-icons-outlined' aria-hidden='true'>
-          expand_more
-        </span>
+        <ExpandMoreOutlinedIcon
+          className='owner-income__select-arrow'
+          aria-hidden='true'
+          fontSize='small'
+        />
       </button>
       <div
         className='owner-income__select-menu owner-income__group-menu'
@@ -76,12 +82,19 @@ export function IncomeGroupedFilter({ draft, onChange, idPrefix = 'income-filter
                 onChange({ ...draft, statuses: toggleIncomeListValue(draft.statuses, status) })
               }
             >
-              <span
-                className='material-icons-outlined owner-income__select-check'
-                aria-hidden='true'
-              >
-                {selected ? 'check_box' : 'check_box_outline_blank'}
-              </span>
+              {selected ? (
+                <CheckBoxOutlinedIcon
+                  className='owner-income__select-check'
+                  aria-hidden='true'
+                  fontSize='small'
+                />
+              ) : (
+                <CheckBoxOutlineBlankOutlinedIcon
+                  className='owner-income__select-check'
+                  aria-hidden='true'
+                  fontSize='small'
+                />
+              )}
               <span className='owner-income__select-option-label'>
                 {INCOME_STATUS_LABEL[status]}
               </span>
@@ -103,12 +116,19 @@ export function IncomeGroupedFilter({ draft, onChange, idPrefix = 'income-filter
                 onChange({ ...draft, methods: toggleIncomeListValue(draft.methods, method) })
               }
             >
-              <span
-                className='material-icons-outlined owner-income__select-check'
-                aria-hidden='true'
-              >
-                {selected ? 'check_box' : 'check_box_outline_blank'}
-              </span>
+              {selected ? (
+                <CheckBoxOutlinedIcon
+                  className='owner-income__select-check'
+                  aria-hidden='true'
+                  fontSize='small'
+                />
+              ) : (
+                <CheckBoxOutlineBlankOutlinedIcon
+                  className='owner-income__select-check'
+                  aria-hidden='true'
+                  fontSize='small'
+                />
+              )}
               <span className='owner-income__select-option-label'>
                 {INCOME_METHOD_LABEL[method]}
               </span>

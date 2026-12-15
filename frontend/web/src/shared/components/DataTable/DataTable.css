@@ -1,4 +1,4 @@
-﻿.data-table__wrap {
+.data-table__wrap {
   overflow-x: auto;
   overflow-y: hidden;
   width: 100%;
@@ -135,7 +135,7 @@
   gap: 8px;
 }
 
-@media (max-width: 500px) {
+@media (max-width: 300px) {
   .data-table__action {
     width: 100%;
     justify-content: center;
