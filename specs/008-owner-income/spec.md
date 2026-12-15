@@ -58,18 +58,44 @@ La vista MUST mostrar resumen: total recibido (solo Completado), pagos completad
 
 ### Requirement: Exportación CSV y PDF
 
-El sistema MUST exportar `CSV` y `PDF` por endpoint protegido (`GET /api/platform/income/export` o equivalente) con `format=csv|pdf` y los mismos filtros/periodo. La exportación MUST generarse server-side sobre el conjunto filtrado completo (sin truncar por paginación de UI) y MUST respetar autorización `PlatformOwner`. El frontend MUST solo disparar descarga.
+El sistema MUST exportar `CSV` y `PDF` por endpoint protegido (`GET /api/platform/income/export` o equivalente) con `format=csv|pdf` y filtros/periodo. La exportación MUST generarse server-side sobre el conjunto filtrado completo (sin truncar por paginación de UI) y MUST respetar autorización `PlatformOwner`. El frontend MUST solo disparar descarga.
+
+La modal de exportación MUST mostrar los filtros del reporte y permitir personalizarlos antes de descargar (por defecto precargados desde los filtros aplicados en la vista). La descarga MUST usar los filtros seleccionados en la modal. El nombre por defecto sugerido por la UI MUST ser legible (prefijo `Report_...`) y el backend MUST sanitizar el nombre recibido (fallback `income-YYYYMMDD`).
+
+El PDF MUST mantener identidad visual sobria alineada a Stockma (logo, paleta Navy/Teal, tipografía Work Sans). MUST incluir: encabezado de marca (logo + `Stockma` + `Reporte de ingresos`) con metadatos (Generado/Periodo/Filtros), tarjetas KPI (Total recibido, Pagos completados, Pendiente, Movimientos), tabla de movimientos y pie de página. En páginas siguientes MUST usar encabezado compacto de continuación (sin repetir el bloque grande de KPIs/título principal) y MUST repetir el encabezado de tabla. El pie de página MUST mostrar `Stockma · Ingresos  generados`, conteo dinámico de movimientos y `Página X de Y`.
+
+La fecha/hora de generación del PDF MUST representarse en zona horaria local del usuario/cliente (el frontend envía `tz` IANA; backend convierte desde UTC con fallback local seguro). El formato MUST ser en español, ej.: `14 de Diciembre 2026 / 10:37 PM`.
 
 #### Scenario: Export CSV respeta filtros
-- GIVEN filtros aplicados con resultados
+- GIVEN filtros seleccionados en la modal
 - WHEN owner exporta `format=csv`
 - THEN descarga CSV del mismo conjunto filtrado completo
 - AND no limita a la página actual
 
 #### Scenario: Export PDF respeta filtros
-- GIVEN filtros aplicados con resultados
+- GIVEN filtros seleccionados en la modal
 - WHEN owner exporta `format=pdf`
 - THEN descarga PDF legible del mismo conjunto filtrado y periodo
+- AND incluye encabezado de marca, KPIs, tabla de movimientos y pie con paginación
+
+#### Scenario: PDF con paginación y continuidad
+- GIVEN un conjunto filtrado que ocupa más de una página
+- WHEN owner exporta `format=pdf`
+- THEN la primera página muestra KPIs y encabezado completo
+- AND las páginas siguientes usan encabezado compacto (sin KPIs/título grande) con encabezado de tabla repetido
+- AND cada página muestra `Página X de Y`
+
+#### Scenario: Fecha de generación en zona local
+- GIVEN un owner exporta PDF desde un cliente con zona horaria local
+- WHEN el backend genera el PDF
+- THEN la fecha `Generado` se muestra en la zona horaria local del cliente (no UTC crudo)
+- AND usa formato en español con mes capitalizado y hora 12h AM/PM
+
+#### Scenario: Filtros personalizables en modal
+- GIVEN filtros aplicados en la vista
+- WHEN owner abre la modal de exportación
+- THEN ve los filtros precargados y puede modificarlos antes de descargar
+- AND la descarga usa los filtros seleccionados en la modal
 
 #### Scenario: Export no autorizado
 - GIVEN usuario no owner

@@ -97,6 +97,8 @@ public sealed class PlatformController(ISender sender) : ControllerBase
         [FromQuery] DateTimeOffset? from,
         [FromQuery] DateTimeOffset? to,
         [FromQuery] string format = "csv",
+        [FromQuery] string? fileName = null,
+        [FromQuery] string? tz = null,
         CancellationToken cancellationToken = default)
     {
         var file = await sender.Send(
@@ -107,7 +109,9 @@ public sealed class PlatformController(ISender sender) : ControllerBase
                 Period: period,
                 From: from,
                 To: to,
-                Format: format),
+                Format: format,
+                FileName: fileName,
+                TimeZone: tz),
             cancellationToken);
 
         return File(file.Content, file.ContentType, file.FileName);

@@ -13,7 +13,9 @@ public sealed record ExportPlatformIncomeQuery(
     string? Period = null,
     DateTimeOffset? From = null,
     DateTimeOffset? To = null,
-    string Format = "csv") : IRequest<PlatformIncomeExportFile>;
+    string Format = "csv",
+    string? FileName = null,
+    string? TimeZone = null) : IRequest<PlatformIncomeExportFile>;
 
 public sealed record PlatformIncomeExportFile(string ContentType, string FileName, byte[] Content);
 
@@ -48,16 +50,17 @@ public sealed class ExportPlatformIncomeQueryHandler(
         var rows = await reader.GetIncomeExportRowsAsync(filter, cancellationToken);
         var generatedAtUtc = timeProvider.GetUtcNow();
         var dateToken = generatedAtUtc.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        var baseName = SanitizeFileName(request.FileName, $"income-{dateToken}");
 
         if (normalizedFormat == "pdf")
         {
             var summary = BuildSummary(rows);
-            var pdfBytes = pdfExporter.Generate(new PlatformIncomePdfReportData(generatedAtUtc, filter, summary, rows));
-            return new PlatformIncomeExportFile("application/pdf", $"income-{dateToken}.pdf", pdfBytes);
+            var pdfBytes = pdfExporter.Generate(new PlatformIncomePdfReportData(generatedAtUtc, filter, summary, rows, request.TimeZone));
+            return new PlatformIncomeExportFile("application/pdf", $"{baseName}.pdf", pdfBytes);
         }
 
         var csvBytes = BuildCsv(rows);
-        return new PlatformIncomeExportFile("text/csv; charset=utf-8", $"income-{dateToken}.csv", csvBytes);
+        return new PlatformIncomeExportFile("text/csv; charset=utf-8", $"{baseName}.csv", csvBytes);
     }
 
     private static PlatformIncomeSummaryDto BuildSummary(IReadOnlyList<PlatformIncomeItemDto> rows)
@@ -138,5 +141,37 @@ public sealed class ExportPlatformIncomeQueryHandler(
         }
 
         return safe;
+    }
+
+    private static string SanitizeFileName(string? value, string fallback)
+    {
+        var name = (value ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return fallback;
+        }
+
+        name = Path.GetFileNameWithoutExtension(name);
+        var invalid = Path.GetInvalidFileNameChars();
+        var sb = new StringBuilder(name.Length);
+        foreach (var ch in name)
+        {
+            if (char.IsWhiteSpace(ch) || ch == '_' || Array.IndexOf(invalid, ch) >= 0)
+            {
+                sb.Append('-');
+            }
+            else
+            {
+                sb.Append(ch);
+            }
+        }
+
+        var sanitized = sb.ToString().Trim('-');
+        while (sanitized.Contains("--", StringComparison.Ordinal))
+        {
+            sanitized = sanitized.Replace("--", "-", StringComparison.Ordinal);
+        }
+
+        return string.IsNullOrWhiteSpace(sanitized) ? fallback : sanitized;
     }
 }

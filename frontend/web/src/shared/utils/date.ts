@@ -74,3 +74,12 @@ export function toIsoDate(date: Date) {
 export function todayIso() {
   return toIsoDate(new Date())
 }
+
+export function validateDateRange(from: string, to: string): string | null {
+  const today = todayIso()
+  if (from && from > today) return 'La fecha desde no puede ser posterior a la fecha actual.'
+  if (to && to > today) return 'La fecha hasta no puede ser posterior a la fecha actual.'
+  if (from && to && from >= to)
+    return 'La fecha desde debe ser anterior a la fecha hasta (mínimo un día de diferencia).'
+  return null
+}

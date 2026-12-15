@@ -1,4 +1,4 @@
-﻿# Tasks: 008-owner-income
+# Tasks: 008-owner-income
 
 ## Review Workload Forecast
 
@@ -69,21 +69,21 @@ Chain strategy: stacked-to-main
 
 ## Fase 5: Frontend Owner Income (TDD)
 
-- [ ] 5.1 (Red) Agregar tests frontend de service/contrato (`platform-service`): `getIncome` arma query params (incluye period keys `all|last_week|last_month|last_3_months|last_6_months`, filtros y paginación) y `downloadIncomeExport` pide blob con formato + mismos filtros.
-- [ ] 5.2 (Red) Agregar tests de `OwnerIncomePage`: render summary/tabla/charts, masked account (nunca completa), filtros draft vs applied, chips visibles, aplicar/limpiar, paginación, loading/error/vacío.
-- [ ] 5.3 (Green) Extender `frontend/web/src/features/platform-owner/api/platform-service.ts` con tipos y funciones `getIncome(...)` + `downloadIncomeExport(...)`.
-- [ ] 5.4 (Green) Crear `frontend/web/src/features/platform-owner/income/OwnerIncomePage/OwnerIncomePage.tsx` + `.css`: cards resumen, toolbar filtros (búsqueda, estado, método, periodo, desde/hasta), chips removibles, aplicar/limpiar, tabla paginada (10), charts (línea evolución + donas método/estado).
-- [ ] 5.5 (Green) Implementar estado `draft` vs `applied` + `page` (patrón tenants): aplicar recalcula y resetea página cuando corresponde; limpiar restaura estado base y recarga; filtros/periodo afectan summary/tabla/charts.
-- [ ] 5.6 (Green) Implementar modal de exportación (formato CSV/PDF, Descargar/Cancelar) que dispara descarga blob usando filtros aplicados actuales; UI no filtra ni pagina localmente para export.
-- [ ] 5.7 (Green) Rutear vista real en `frontend/web/src/features/platform-owner/OwnerApp.tsx` para `/owner/income`; mantener rutas owner no implementadas como placeholder protegido y no-owner con flujo existente.
-- [ ] 5.8 (Refactor) Extraer helpers pequeños de presentación (labels de estado/método/periodo, formato COP/fechas locale es-CO) sin duplicar lógica de fetch/filtros.
+- [x] 5.1 (Red) Agregar tests frontend de service/contrato (`platform-service`): `getIncome` arma query params (incluye period keys `all|last_week|last_month|last_3_months|last_6_months`, filtros y paginación) y `downloadIncomeExport` pide blob con formato + mismos filtros.
+- [x] 5.2 (Red) Agregar tests de `OwnerIncomePage`: render summary/tabla/charts, masked account (nunca completa), filtros draft vs applied, chips visibles, aplicar/limpiar, paginación, loading/error/vacío.
+- [x] 5.3 (Green) Extender `frontend/web/src/features/platform-owner/api/platform-service.ts` con tipos y funciones `getIncome(...)` + `downloadIncomeExport(...)`.
+- [x] 5.4 (Green) Crear `frontend/web/src/features/platform-owner/income/OwnerIncomePage/OwnerIncomePage.tsx` + `.css`: cards resumen, toolbar filtros (búsqueda, estado, método, periodo, desde/hasta), chips removibles, aplicar/limpiar, tabla paginada (10), charts (línea evolución + donas método/estado).
+- [x] 5.5 (Green) Implementar estado `draft` vs `applied` + `page` (patrón tenants): aplicar recalcula y resetea página cuando corresponde; limpiar restaura estado base y recarga; filtros/periodo afectan summary/tabla/charts.
+- [x] 5.6 (Green) Implementar modal de exportación (formato CSV/PDF, filtros personalizables precargados, nombre de archivo, Descargar/Cancelar) que dispara descarga blob usando filtros seleccionados en la modal; UI no filtra ni pagina localmente para export.
+- [x] 5.7 (Green) Rutear vista real en `frontend/web/src/features/platform-owner/OwnerApp.tsx` para `/owner/income`; mantener rutas owner no implementadas como placeholder protegido y no-owner con flujo existente.
+- [x] 5.8 (Refactor) Extraer helpers pequeños de presentación (labels de estado/método/periodo, formato COP/fechas locale es-CO) sin duplicar lógica de fetch/filtros.
 
 ## Fase 6: Verificación y evidencia
 
-- [ ] 6.1 Correr tests backend relevantes (Domain/Application/Api/Infrastructure integration) y dejar evidencia de filtros, AuthZ, agregados SQL y export CSV/PDF.
-- [ ] 6.2 Correr `tsc` + vitest frontend relevantes (owner income/service/guard/routing).
-- [ ] 6.3 Validación manual visual contra `prototype-owner.html` (desktop/mobile): resumen, filtros/chips, tabla, charts, modal export, estados vacío/error/loading.
-- [ ] 6.4 Verificar manualmente descarga real CSV y PDF con filtros/periodo aplicados (nombre archivo, contenido filtrado, no truncado por paginación).
+- [x] 6.1 Correr tests backend relevantes (Domain/Application/Api/Infrastructure integration) y dejar evidencia de filtros, AuthZ, agregados SQL y export CSV/PDF.
+- [x] 6.2 Correr `tsc` + vitest frontend relevantes (owner income/service/guard/routing).
+- [x] 6.3 Validación manual visual contra `prototype-owner.html` (desktop/mobile): resumen, filtros/chips, tabla, charts, modal export, estados vacío/error/loading.
+- [x] 6.4 Verificar manualmente descarga real CSV y PDF con filtros/periodo aplicados (nombre archivo, contenido filtrado, no truncado por paginación).
 
 ## Notas
 
@@ -95,6 +95,14 @@ Chain strategy: stacked-to-main
 - "Ingresos generados" del módulo Tenants permanece en `0` (fuera de scope).
 - QuestPDF: confirmar elegibilidad de licencia Community antes de implementar; si no aplica, elegir alternativa compatible (impacta fase 4).
 - Respeta convención `specs/<change>/`; no abrir `openspec/`.
+
+## Ajustes post-implementación (registrados)
+
+- [x] PDF rediseñado a identidad Stockma (logo embebido, paleta Navy/Teal, Work Sans), KPIs sobrios centrados, tabla con `th` izquierda / `td` derecha, badges tipo pill, footer `Stockma · Ingresos  generados | N movimientos`.
+- [x] PDF: encabezado completo solo en primera página; páginas siguientes con encabezado compacto + `thead` repetido + `Página X de Y`.
+- [x] PDF: `Generado` en zona horaria local del cliente (`tz` IANA enviado por frontend, fallback seguro en backend), formato español 12h AM/PM.
+- [x] Export: nombre por defecto UI `Report_...` (backend sanitiza; fallback `income-YYYYMMDD`).
+- [x] Modal export: corrección de layout (sin hueco/scroll fantasma) y centrado/márgenes alineados al patrón de modal de tenants.
 
 ## Cierre de alcance
 

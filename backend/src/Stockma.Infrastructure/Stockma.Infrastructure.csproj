@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\Stockma.Application\Stockma.Application.csproj" />
@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\Fonts\WorkSans.ttf" />
+    <EmbeddedResource Include="Assets\Images\Stockma_logo.png" />
   </ItemGroup>
 
   <ItemGroup>

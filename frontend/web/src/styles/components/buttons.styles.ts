@@ -94,20 +94,6 @@ export const ChipButton = styled.button`
   }
 `
 
-export const MobileMenuOverlayButton = styled.button`
-  position: fixed;
-  top: var(--owner-topbar-h);
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border: none;
-  margin: 0;
-  padding: 0;
-  background: var(--owner-backdrop);
-  z-index: 44;
-  cursor: default;
-`
-
 export const PaginationIconButton = styled.button`
   border: none;
   background: transparent;
@@ -196,6 +182,9 @@ export const LinkButton = styled.button`
   color: var(--brand-teal);
   cursor: pointer;
   transition: color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 
   &:hover:not(:disabled) {
     color: var(--owner-heading);
@@ -243,18 +232,20 @@ export const IconButton = styled.button`
   }
 `
 
-type ActionTone = 'positive' | 'warning' | 'danger'
+type ActionTone = 'positive' | 'warning' | 'danger' | 'neutral'
 
 const ACTION_TONE_BG: Record<ActionTone, string> = {
   positive: 'var(--owner-green-bg)',
   warning: 'var(--owner-yellow-bg)',
   danger: 'var(--owner-red-bg)',
+  neutral: 'var(--owner-surface-alt)',
 }
 
 const ACTION_TONE_FG: Record<ActionTone, string> = {
   positive: 'var(--owner-green-fg)',
   warning: 'var(--owner-yellow-fg)',
   danger: 'var(--owner-red-fg)',
+  neutral: 'var(--owner-text)',
 }
 
 export const ActionButton = styled.button<{ $tone: ActionTone }>`
@@ -322,4 +313,9 @@ export const TextActionButton = styled.button<{ $muted?: boolean }>`
     opacity: 0.45;
     cursor: not-allowed;
   }
+`
+
+export const ExportButton = styled(PrimaryButton)`
+  font-size: var(--fs-12);
+  padding: 0 10px;
 `

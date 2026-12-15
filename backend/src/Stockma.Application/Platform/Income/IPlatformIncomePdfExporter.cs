@@ -9,4 +9,5 @@ public sealed record PlatformIncomePdfReportData(
     DateTimeOffset GeneratedAtUtc,
     PlatformIncomeFilter Filter,
     PlatformIncomeSummaryDto Summary,
-    IReadOnlyList<PlatformIncomeItemDto> Rows);
+    IReadOnlyList<PlatformIncomeItemDto> Rows,
+    string? TimeZoneId = null);
