@@ -134,6 +134,7 @@ builder.Services.AddCors(options =>
             .WithOrigins(allowedCorsOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
+            .WithExposedHeaders("Content-Disposition")
             .AllowCredentials()));
 
 if (CorsConfigurationCheck.AppliesTo(builder.Environment))

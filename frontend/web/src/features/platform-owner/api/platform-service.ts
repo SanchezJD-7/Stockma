@@ -269,7 +269,11 @@ class PlatformService {
         '') as string,
     )
     const match = disposition.match(/filename="?([^";]+)"?/i)
-    const fallback = `income.${format}`
+    const requested = fileName?.trim()
+    const fallbackBase = requested ? requested : `income.${format}`
+    const fallback = fallbackBase.toLowerCase().endsWith(`.${format}`)
+      ? fallbackBase
+      : `${fallbackBase}.${format}`
     return { blob: response.data, fileName: match?.[1] ?? fallback }
   }
 }
