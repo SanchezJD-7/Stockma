@@ -18,7 +18,7 @@ Módulo owner read-only para consultar usuarios por tenant. Extiende el patrón 
 | Historial | Tabla `user_status_history` (Id, UserId, TenantId, FromStatus, ToStatus, Reason, ActorName, OccurredAt) | Historial real, consultable, auditable; vacío si no hay eventos |
 | Listado | SQL paginado por `tenantId` + búsqueda (`ILIKE` en nombre/email) | Consistente con 007/008; sin cargar todo en memoria |
 | Búsqueda | Efectiva con `search.Trim().Length >= 3` sobre nombre o email | Consistencia con specs previas |
-| Paginación | `page` default 1, `pageSize` default 12, máximo razonable (ej. 50) | Alineado al prototipo (12) |
+| Paginación | `page` default 1, `pageSize` fijo/máximo 12 | Alineado al prototipo (12 por página) |
 | Selector tenant | Reusar `GET /api/platform/tenants` (lista existente) en frontend | Evita endpoint duplicado |
 | Historial endpoint | `GET /api/platform/users/{userId}/status-history` | Simple, lazy-load al abrir modal |
 | Orden | Nombre ASC, luego email ASC | Estable y predecible para directorio |
@@ -90,7 +90,7 @@ Click "Ver cambios de estado" -> `GET /api/platform/users/{userId}/status-histor
 Reglas:
 - `tenantId` requerido.
 - `search` efectivo con `>=3` chars (trim) sobre `name` o `email`.
-- `pageSize` default 12, máximo 50.
+- `pageSize` fijo/máximo 12.
 - Solo `PlatformOwner`.
 - No exponer secretos/sensibles.
 - `status` UI labels: Active=Activo, Trial=En prueba, Suspended=Suspendido.

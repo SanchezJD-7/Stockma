@@ -39,15 +39,15 @@ Chain strategy: stacked-to-main
 
 ## Fase 2: Backend listado de usuarios (TDD)
 
-- [ ] 2.1 (Red) Agregar tests API/Application para `GET /api/platform/users`: 401/403 no-owner, 400 tenantId inválido/faltante, 200 contrato paginado.
-- [ ] 2.2 (Red) Agregar tests de búsqueda (`search` >=3 por nombre/email, 1-2 chars no filtra) y paginación (page/pageSize/totalPages).
-- [ ] 2.3 (Red) Agregar test de tenant sin usuarios / sin coincidencias: 200 lista vacía con paginación coherente.
-- [ ] 2.4 (Green) Crear DTOs/contratos en `Application/Platform/Users/*` (query/result/item/pagination).
-- [ ] 2.5 (Green) Implementar `GetPlatformUsersQuery` + handler con validación/normalización (`tenantId`, `search`, `page`, `pageSize<=50`).
-- [ ] 2.6 (Green) Definir `IPlatformUserReader` e implementar `PlatformUserReader` (SQL) con join usuario+rol, filtro por tenant, búsqueda por nombre/email, orden estable y `COUNT(*) OVER()`/conteo equivalente.
-- [ ] 2.7 (Green) Exponer `GET /api/platform/users` en `PlatformController` con `[Authorize(Policy=PlatformOwner)]`.
-- [ ] 2.8 (Green) Registrar reader en DI.
-- [ ] 2.9 (Refactor) Consolidar mapeo de rol/estado para UI sin duplicación.
+- [x] 2.1 (Red) Agregar tests API/Application para `GET /api/platform/users`: 401/403 no-owner, 400 tenantId inválido/faltante, 200 contrato paginado.
+- [x] 2.2 (Red) Agregar tests de búsqueda (`search` >=3 por nombre/email, 1-2 chars no filtra) y paginación (page/pageSize/totalPages).
+- [x] 2.3 (Red) Agregar test de tenant sin usuarios / sin coincidencias: 200 lista vacía con paginación coherente.
+- [x] 2.4 (Green) Crear DTOs/contratos en `Application/Platform/Users/*` (query/result/item/pagination).
+- [x] 2.5 (Green) Implementar `GetPlatformUsersQuery` + handler con validación/normalización (`tenantId`, `search`, `page`, `pageSize<=50`).
+- [x] 2.6 (Green) Definir `IPlatformUserReader` e implementar `PlatformUserReader` (SQL) con join usuario+rol, filtro por tenant, búsqueda por nombre/email, orden estable y `COUNT(*) OVER()`/conteo equivalente.
+- [x] 2.7 (Green) Exponer `GET /api/platform/users` en `PlatformController` con `[Authorize(Policy=PlatformOwner)]`.
+- [x] 2.8 (Green) Registrar reader en DI.
+- [x] 2.9 (Refactor) Consolidar mapeo de rol/estado para UI sin duplicación.
 
 ## Fase 3: Backend historial de estado (TDD)
 

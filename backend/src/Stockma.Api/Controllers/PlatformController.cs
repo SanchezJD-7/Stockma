@@ -7,6 +7,7 @@ using Stockma.Application.Identity.Queries;
 using Stockma.Application.Platform.Dashboard;
 using Stockma.Application.Platform.Income;
 using Stockma.Application.Platform.Tenants;
+using Stockma.Application.Platform.Users;
 using Stockma.Domain.Enums;
 
 namespace Stockma.Api.Controllers;
@@ -83,6 +84,21 @@ public sealed class PlatformController(ISender sender) : ControllerBase
                 To: to,
                 Page: page,
                 PageSize: pageSize),
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("users")]
+    public async Task<ActionResult<PlatformUsersResult>> GetUsers(
+        [FromQuery] Guid tenantId,
+        [FromQuery] string? search,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 12,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetPlatformUsersQuery(tenantId, search, page, pageSize),
             cancellationToken);
 
         return Ok(result);
