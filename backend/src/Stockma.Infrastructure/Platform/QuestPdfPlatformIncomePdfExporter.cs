@@ -12,10 +12,13 @@ public sealed class QuestPdfPlatformIncomePdfExporter : IPlatformIncomePdfExport
     {
         QuestPDF.Settings.License = LicenseType.Community;
 
-        using var fontStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Stockma.Infrastructure.Assets.Fonts.WorkSans.ttf");
-        if (fontStream is not null)
+        foreach (var font in new[] { "Inter-Regular.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf" })
         {
-            FontManager.RegisterFontFromStream(fontStream);
+            using var fontStream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"Stockma.Infrastructure.Assets.Fonts.{font}");
+            if (fontStream is not null)
+            {
+                FontManager.RegisterFontFromStream(fontStream);
+            }
         }
     }
 
