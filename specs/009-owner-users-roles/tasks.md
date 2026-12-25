@@ -51,12 +51,12 @@ Chain strategy: stacked-to-main
 
 ## Fase 3: Backend historial de estado (TDD)
 
-- [ ] 3.1 (Red) Agregar tests API/Application para `GET /api/platform/users/{userId}/status-history`: 401/403 no-owner, 404 usuario inexistente, 200 lista vacía cuando no hay historial.
-- [ ] 3.2 (Red) Agregar test de orden descendente y shape (`fromStatus`, `toStatus`, `occurredAt`, `reason`, `actorName`).
-- [ ] 3.3 (Green) Crear query/DTOs de historial en `Application/Platform/Users/*`.
-- [ ] 3.4 (Green) Implementar lectura SQL de historial en `PlatformUserReader`.
-- [ ] 3.5 (Green) Exponer endpoint en `PlatformController`.
-- [ ] 3.6 (Refactor) Asegurar que no se exponen campos sensibles y que la consulta valida pertenencia del usuario.
+- [x] 3.1 (Red) Agregar tests API/Application para `GET /api/platform/users/{userId}/status-history`: 401/403 no-owner, 404 usuario inexistente, 200 lista vacía cuando no hay historial.
+- [x] 3.2 (Red) Agregar test de orden descendente y shape (`fromStatus`, `toStatus`, `occurredAt`, `reason`, `actorName`).
+- [x] 3.3 (Green) Crear query/DTOs de historial en `Application/Platform/Users/*`.
+- [x] 3.4 (Green) Implementar lectura SQL de historial en `PlatformUserReader`.
+- [x] 3.5 (Green) Exponer endpoint en `PlatformController`.
+- [x] 3.6 (Refactor) Asegurar que no se exponen campos sensibles y que la consulta valida pertenencia del usuario.
 
 ## Fase 4: Frontend Users page (TDD)
 

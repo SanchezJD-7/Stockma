@@ -60,12 +60,12 @@ public sealed class PlatformUserReader(StockmaDbContext context) : IPlatformUser
             new PlatformUsersPaginationDto(page, pageSize, totalItems, totalPages));
     }
 
-    public async Task<PlatformUserStatusHistoryResult> GetUserStatusHistoryAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<PlatformUserStatusHistoryResult?> GetUserStatusHistoryAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var exists = await context.Users.AsNoTracking().IgnoreQueryFilters().AnyAsync(u => u.Id == userId, cancellationToken);
         if (!exists)
         {
-            return new PlatformUserStatusHistoryResult(userId, []);
+            return null;
         }
 
         var items = await context.UserStatusHistory

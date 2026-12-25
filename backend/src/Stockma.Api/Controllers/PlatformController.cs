@@ -104,6 +104,20 @@ public sealed class PlatformController(ISender sender) : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("users/{userId:guid}/status-history")]
+    public async Task<ActionResult<PlatformUserStatusHistoryResult>> GetUserStatusHistory(
+        [FromRoute] Guid userId,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetPlatformUserStatusHistoryQuery(userId), cancellationToken);
+        if (result is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(result);
+    }
+
     [HttpGet("income/export")]
     public async Task<IActionResult> ExportIncome(
         [FromQuery] string? search,
