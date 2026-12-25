@@ -1,4 +1,4 @@
-﻿# Tasks: 009-owner-users-roles
+# Tasks: 009-owner-users-roles
 
 ## Review Workload Forecast
 
@@ -28,14 +28,14 @@ Chain strategy: stacked-to-main
 
 ## Fase 1: Modelo y persistencia (TDD)
 
-- [ ] 1.1 (Red) Agregar tests de dominio para `UserStatusHistory` (ids requeridos, transición válida/normalizada, razón/actor/fecha requeridos).
-- [ ] 1.2 (Green) Crear `Domain/Enums/UserStatus.cs` (`Active`, `Trial`, `Suspended`).
-- [ ] 1.3 (Green) Crear entidad `Domain/Entities/UserStatusHistory.cs` con invariantes.
-- [ ] 1.4 (Green) Modificar `Infrastructure/Identity/ApplicationUser.cs` para agregar campos mínimos: `DisplayName`, `Status`, `CreatedAt`, `LastAccessAt?`, `SuspendedAt?` (con defaults seguros).
-- [ ] 1.5 (Green) Agregar configuración EF para `ApplicationUser` (si falta) y `UserStatusHistory` (tabla, FK/relación, longitudes, índices por `TenantId`, `UserId`, `OccurredAt`).
-- [ ] 1.6 (Green) Modificar `StockmaDbContext.cs` si se requiere `DbSet<UserStatusHistory>`.
-- [ ] 1.7 (Green) Crear migración EF `AddOwnerUserDirectory` + actualizar snapshot; definir backfill seguro para usuarios existentes.
-- [ ] 1.8 (Refactor) Ajustar nombres/mapeos para consistencia con convenciones existentes.
+- [x] 1.1 (Red) Agregar tests de dominio para `UserStatusHistory` (ids requeridos, transición válida/normalizada, razón/actor/fecha requeridos).
+- [x] 1.2 (Green) Crear `Domain/Enums/UserStatus.cs` (`Active`, `Trial`, `Suspended`).
+- [x] 1.3 (Green) Crear entidad `Domain/Entities/UserStatusHistory.cs` con invariantes.
+- [x] 1.4 (Green) Modificar `Infrastructure/Identity/ApplicationUser.cs` para agregar campos mínimos: `DisplayName`, `Status`, `CreatedAt`, `LastAccessAt?`, `SuspendedAt?` (con defaults seguros).
+- [x] 1.5 (Green) Agregar configuración EF para `ApplicationUser` (si falta) y `UserStatusHistory` (tabla, FK/relación, longitudes, índices por `TenantId`, `UserId`, `OccurredAt`).
+- [x] 1.6 (Green) Modificar `StockmaDbContext.cs` si se requiere `DbSet<UserStatusHistory>`.
+- [x] 1.7 (Green) Crear migración EF `AddOwnerUserDirectory` + actualizar snapshot; definir backfill seguro para usuarios existentes.
+- [x] 1.8 (Refactor) Ajustar nombres/mapeos para consistencia con convenciones existentes.
 
 ## Fase 2: Backend listado de usuarios (TDD)
 
