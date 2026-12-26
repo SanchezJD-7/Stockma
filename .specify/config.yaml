@@ -52,6 +52,8 @@ rules:
   apply:
     guidelines:
       - Seguir patrones existentes de Clean Architecture
+      - En frontend desacoplar lógica de UI: componentes presentacionales reciben props y renderizan; fetch, transformaciones, validaciones y reglas de flujo van en hooks/services/utils. useState local de UI es válido; no mezclar reglas de negocio con JSX en el mismo componente.
+      - Todo el código en español para comentarios de dominio
       - Todo el código en español para comentarios de dominio
     tdd: false
   verify:
