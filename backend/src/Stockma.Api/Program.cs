@@ -3,9 +3,8 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Stockma.Api;
 using Stockma.Api.Cli;
@@ -180,16 +179,114 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapGet(
-        "/health",
-        async (Stockma.Infrastructure.Persistence.StockmaDbContext db, CancellationToken cancellationToken) =>
+if (app.Environment.IsDevelopment())
+{
+    await EnsureLocalPostgresAsync(app);
+
+    using var scope = app.Services.CreateScope();
+    var dbOptions = scope.ServiceProvider.GetRequiredService<DbContextOptions<Stockma.Infrastructure.Persistence.StockmaDbContext>>();
+    var tenantContext = scope.ServiceProvider.GetRequiredService<Stockma.Application.Common.ITenantContext>();
+    using var db = new Stockma.Infrastructure.Persistence.StockmaDbContext(
+        new DbContextOptionsBuilder<Stockma.Infrastructure.Persistence.StockmaDbContext>(dbOptions)
+            .UseLoggerFactory(Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance)
+            .Options,
+        tenantContext);
+
+    const int maxAttempts = 10;
+    for (var attempt = 1; attempt <= maxAttempts; attempt++)
+    {
+        try
         {
-            var canConnect = await db.Database.CanConnectAsync(cancellationToken);
-            return canConnect
-                ? Results.Ok(new { status = "healthy", utc = DateTimeOffset.UtcNow })
-                : Results.Json(new { status = "unhealthy", utc = DateTimeOffset.UtcNow }, statusCode: StatusCodes.Status503ServiceUnavailable);
-        })
-    .AllowAnonymous();
+            if (await db.Database.CanConnectAsync())
+            {
+                try
+                {
+                    await db.Database.MigrateAsync();
+                    app.Logger.LogInformation("Base de datos verificada y migraciones aplicadas.");
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    app.Logger.LogWarning("No se pudo migrar la BD de desarrollo automáticamente ({Message}). Continuamos sin bloquear el arranque.", ex.Message);
+                }
+
+                break;
+            }
+
+            if (attempt == maxAttempts)
+            {
+                app.Logger.LogWarning("No se pudo conectar a PostgreSQL en desarrollo. Verifica Docker/PostgreSQL.");
+                break;
+            }
+
+            app.Logger.LogWarning("PostgreSQL no disponible (intento {Attempt}/{MaxAttempts}). Reintentando...", attempt, maxAttempts);
+        }
+        catch (Exception ex) when (attempt < maxAttempts && ex is not OperationCanceledException)
+        {
+            app.Logger.LogWarning("No se pudo conectar a la BD de desarrollo (intento {Attempt}/{MaxAttempts}): {Message}. Reintentando...", attempt, maxAttempts, ex.Message);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            app.Logger.LogWarning("No se pudo verificar la BD de desarrollo ({Message}). Continuamos sin bloquear el arranque.", ex.Message);
+            break;
+        }
+
+        await Task.Delay(TimeSpan.FromSeconds(2));
+    }
+}
+
+static async Task EnsureLocalPostgresAsync(WebApplication app)
+{
+    var composePath = FindComposeFile(app.Environment.ContentRootPath);
+    if (composePath is null)
+    {
+        app.Logger.LogWarning("No se encontro ops/docker-compose.yml; se omite arranque automatico de PostgreSQL.");
+        return;
+    }
+
+    var startInfo = new System.Diagnostics.ProcessStartInfo
+    {
+        FileName = "docker",
+        Arguments = $"compose -f \"{composePath}\" up -d postgres",
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+        UseShellExecute = false,
+        CreateNoWindow = true,
+    };
+
+    using var process = System.Diagnostics.Process.Start(startInfo);
+    if (process is null)
+    {
+        app.Logger.LogWarning("No se pudo iniciar Docker para levantar PostgreSQL.");
+        return;
+    }
+
+    await process.WaitForExitAsync();
+    if (process.ExitCode != 0)
+    {
+        var error = await process.StandardError.ReadToEndAsync();
+        app.Logger.LogWarning("No se pudo levantar PostgreSQL con Docker Compose. {Error}", error);
+        return;
+    }
+
+    app.Logger.LogInformation("PostgreSQL (docker compose) verificado/levantado.");
+}
+
+static string? FindComposeFile(string startPath)
+{
+    var current = new DirectoryInfo(startPath);
+    while (current is not null)
+    {
+        var candidate = Path.Combine(current.FullName, "ops", "docker-compose.yml");
+        if (File.Exists(candidate))
+        {
+            return candidate;
+        }
+
+        current = current.Parent;
+    }
+
+    return null;
+}
 
 app.Run();
 

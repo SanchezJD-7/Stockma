@@ -50,11 +50,12 @@ export const SecondaryButton = styled.button`
   }
 `
 
-export const GhostButton = styled.button`
+export const GhostButton = styled.button<{ $fs?: string }>`
   ${base}
   border: none;
   background-color: transparent;
   color: var(--color-primary);
+  ${({ $fs }) => ($fs ? `font-size: var(${$fs});` : '')}
 
   &:hover:not(:disabled) {
     background-color: var(--color-primary-bg);

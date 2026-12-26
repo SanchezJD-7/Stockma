@@ -249,3 +249,69 @@ describe('PlatformService.downloadIncomeExport', () => {
     expect(result.fileName).toBe('income.pdf')
   })
 })
+
+describe('PlatformService.getTenantUsers', () => {
+  it('arma query params y devuelve contrato paginado de usuarios', async () => {
+    const requests = mockApi(
+      json(200, {
+        items: [
+          {
+            id: 'u1',
+            tenantId: 't1',
+            name: 'Ana Torres',
+            email: 'ana@tenant.local',
+            role: 'Member',
+            status: 'Active',
+            lastAccessAt: null,
+            createdAt: '2026-01-01T00:00:00Z',
+            suspendedAt: null,
+          },
+        ],
+        pagination: { page: 1, pageSize: 12, totalItems: 1, totalPages: 1 },
+      }),
+    )
+
+    const result = await platformService.getTenantUsers({
+      tenantId: 't1',
+      search: 'ana',
+      page: 1,
+      pageSize: 12,
+    })
+
+    expect(requests).toHaveLength(1)
+    expect(requests[0].method).toBe('get')
+    expect(requests[0].url).toContain('/api/platform/users?')
+    expect(requests[0].url).toContain('tenantId=t1')
+    expect(requests[0].url).toContain('search=ana')
+    expect(requests[0].url).toContain('page=1')
+    expect(requests[0].url).toContain('pageSize=12')
+    expect(result.items[0].name).toBe('Ana Torres')
+  })
+})
+
+describe('PlatformService.getUserStatusHistory', () => {
+  it('pide historial por userId', async () => {
+    const requests = mockApi(
+      json(200, {
+        userId: 'u1',
+        items: [
+          {
+            fromStatus: 'Active',
+            toStatus: 'Suspended',
+            occurredAt: '2026-01-02T00:00:00Z',
+            reason: 'Falta de pago',
+            actorName: 'Owner Admin',
+          },
+        ],
+      }),
+    )
+
+    const result = await platformService.getUserStatusHistory('t1', 'u1')
+
+    expect(requests).toHaveLength(1)
+    expect(requests[0].method).toBe('get')
+    expect(requests[0].url).toContain('/api/platform/users/u1/status-history?tenantId=t1')
+    expect(result.items).toHaveLength(1)
+    expect(result.items[0].toStatus).toBe('Suspended')
+  })
+})

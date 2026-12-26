@@ -1,0 +1,10 @@
+{
+  "name": "stockma",
+  "private": true,
+  "scripts": {
+    "pipe:backend": "powershell -ExecutionPolicy Bypass -File ./scripts/pipe-backend.ps1",
+    "pipe:frontend": "powershell -ExecutionPolicy Bypass -File ./scripts/pipe-frontend.ps1",
+    "pipe:copy-neutral": "powershell -ExecutionPolicy Bypass -File ./scripts/pipe-copy-neutral.ps1",
+    "pipe:all": "powershell -ExecutionPolicy Bypass -File ./scripts/pipe-all.ps1"
+  }
+}

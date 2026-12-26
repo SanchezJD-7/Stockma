@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Stockma.Api.Middleware;
 using Stockma.Application.Common;
 using Stockma.Application.Identity;
@@ -42,6 +43,13 @@ public sealed class StockmaApiFactory : WebApplicationFactory<Program>, IAsyncLi
     {
         builder.UseEnvironment(Environments.Development);
         builder.UseSetting("RateLimiting:Auth:PermitPerWindow", "1000");
+
+        builder.ConfigureLogging(logging =>
+        {
+            logging.SetMinimumLevel(LogLevel.Warning);
+            logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+            logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+        });
 
         builder.ConfigureAppConfiguration((_, configuration) =>
         {

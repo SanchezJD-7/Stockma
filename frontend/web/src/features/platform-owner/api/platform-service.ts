@@ -186,6 +186,51 @@ function buildIncomeParams(filters: PlatformIncomeFilters = {}): URLSearchParams
   return params
 }
 
+export type UserStatus = 'Active' | 'Trial' | 'Suspended'
+
+export interface PlatformUserListItem {
+  id: string
+  tenantId: string
+  name: string
+  email: string
+  role: string
+  status: UserStatus
+  lastAccessAt: string | null
+  createdAt: string
+  suspendedAt: string | null
+}
+
+interface PlatformUsersPagination {
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
+}
+
+export interface PlatformUsersResponse {
+  items: PlatformUserListItem[]
+  pagination: PlatformUsersPagination
+}
+
+export interface PlatformUsersFilters {
+  tenantId: string
+  search?: string
+  page?: number
+  pageSize?: number
+}
+
+export interface PlatformUserStatusHistoryItem {
+  fromStatus: UserStatus | null
+  toStatus: UserStatus
+  occurredAt: string
+  reason: string
+  actorName: string
+}
+
+export interface PlatformUserStatusHistoryResponse {
+  userId: string
+  items: PlatformUserStatusHistoryItem[]
+}
 let inflightProfile: Promise<PlatformProfile> | null = null
 
 class PlatformService {
@@ -244,6 +289,35 @@ class PlatformService {
     const query = buildIncomeParams(filters).toString()
     const { data } = await axios.get<PlatformIncomeResponse>(
       `${config.API_URL}/api/platform/income${query ? `?${query}` : ''}`,
+      { signal },
+    )
+    return data
+  }
+
+  async getTenantUsers(
+    filters: PlatformUsersFilters,
+    signal?: AbortSignal,
+  ): Promise<PlatformUsersResponse> {
+    const params = new URLSearchParams()
+    params.set('tenantId', filters.tenantId)
+    if (filters.search?.trim()) params.set('search', filters.search.trim())
+    if (filters.page) params.set('page', String(filters.page))
+    if (filters.pageSize) params.set('pageSize', String(filters.pageSize))
+
+    const { data } = await axios.get<PlatformUsersResponse>(
+      `${config.API_URL}/api/platform/users?${params.toString()}`,
+      { signal },
+    )
+    return data
+  }
+
+  async getUserStatusHistory(
+    tenantId: string,
+    userId: string,
+    signal?: AbortSignal,
+  ): Promise<PlatformUserStatusHistoryResponse> {
+    const { data } = await axios.get<PlatformUserStatusHistoryResponse>(
+      `${config.API_URL}/api/platform/users/${userId}/status-history?tenantId=${tenantId}`,
       { signal },
     )
     return data

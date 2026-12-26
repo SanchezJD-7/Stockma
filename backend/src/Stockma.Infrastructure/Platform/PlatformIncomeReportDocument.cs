@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using QuestPDF.Fluent;
@@ -11,7 +11,7 @@ namespace Stockma.Infrastructure.Platform;
 
 public sealed class PlatformIncomeReportDocument(PlatformIncomePdfReportData data) : IDocument
 {
-    private const string FontFamilyName = "Work Sans";
+    private const string FontFamilyName = "Inter";
 
     private static readonly string Navy = "#182F4F";
     private static readonly string Teal = "#337082";

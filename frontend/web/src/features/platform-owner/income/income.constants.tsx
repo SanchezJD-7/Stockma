@@ -9,6 +9,7 @@ import type {
   PlatformPaymentMethod,
   PlatformPaymentStatus,
 } from '../api/platform-service'
+import { StatusPill, type StatusPillTone } from '../components/StatusPill/StatusPill'
 
 const INCOME_PAGE_SIZE = 10
 
@@ -115,11 +116,11 @@ export function toIncomeApiFilters(
   }
 }
 
-function incomeStatusPillClass(status: PlatformPaymentStatus) {
-  if (status === 'Completed') return 'owner-income__pill owner-income__pill--completed'
-  if (status === 'Pending') return 'owner-income__pill owner-income__pill--pending'
-  if (status === 'Failed') return 'owner-income__pill owner-income__pill--failed'
-  return 'owner-income__pill owner-income__pill--refunded'
+function incomeStatusTone(status: PlatformPaymentStatus): StatusPillTone {
+  if (status === 'Completed') return 'completed'
+  if (status === 'Pending') return 'pending'
+  if (status === 'Failed') return 'failed'
+  return 'refunded'
 }
 
 export function periodRange(period: PlatformIncomePeriod): { from: string; to: string } {
@@ -260,7 +261,7 @@ export function getIncomeColumns(): DataTableColumn<PlatformIncomeItem>[] {
       key: 'status',
       label: 'Estado',
       render: (row) => (
-        <span className={incomeStatusPillClass(row.status)}>{INCOME_STATUS_LABEL[row.status]}</span>
+        <StatusPill tone={incomeStatusTone(row.status)} label={INCOME_STATUS_LABEL[row.status]} />
       ),
     },
   ]

@@ -5,7 +5,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Assets\Fonts\WorkSans.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Inter-Regular.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Inter-SemiBold.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Inter-Bold.ttf" />
     <EmbeddedResource Include="Assets\Images\Stockma_logo.png" />
   </ItemGroup>
 

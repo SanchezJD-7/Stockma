@@ -362,46 +362,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.owner-income__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: var(--fs-11);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.owner-income__pill::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.85;
-}
-
-.owner-income__pill--completed {
-  color: var(--owner-green-fg);
-  background: var(--owner-green-bg);
-}
-
-.owner-income__pill--pending {
-  color: var(--owner-yellow-fg);
-  background: var(--owner-yellow-bg);
-}
-
-.owner-income__pill--failed {
-  color: var(--owner-red-fg);
-  background: var(--owner-red-bg);
-}
-
-.owner-income__pill--refunded {
-  color: var(--owner-gray-fg);
-  background: var(--owner-gray-bg);
-}
-
 .owner-income__charts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

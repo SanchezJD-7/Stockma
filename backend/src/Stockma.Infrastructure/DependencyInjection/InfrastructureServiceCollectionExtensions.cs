@@ -20,6 +20,7 @@ using Stockma.Application.Waitlist;
 using Stockma.Application.Platform.Dashboard;
 using Stockma.Application.Platform.Income;
 using Stockma.Application.Platform.Tenants;
+using Stockma.Application.Platform.Users;
 using Stockma.Infrastructure.Email;
 using Stockma.Infrastructure.Identity;
 using Stockma.Infrastructure.Waitlist;
@@ -54,6 +55,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformDashboardReader, PlatformDashboardReader>();
         services.AddScoped<IPlatformTenantDirectoryReader, PlatformTenantDirectoryReader>();
         services.AddScoped<IPlatformIncomeReader, PlatformIncomeReader>();
+        services.AddScoped<IPlatformUserReader, PlatformUserReader>();
         QuestPDF.Settings.License = LicenseType.Community;
         services.AddSingleton<IPlatformIncomePdfExporter, QuestPdfPlatformIncomePdfExporter>();
         services.AddSingleton<IEmailQueue, EmailQueue>();

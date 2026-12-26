@@ -28,6 +28,11 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
         builder.Property(u => u.LockoutEnd).HasColumnName("lockout_end");
         builder.Property(u => u.LockoutEnabled).HasColumnName("lockout_enabled");
         builder.Property(u => u.AccessFailedCount).HasColumnName("access_failed_count");
+        builder.Property(u => u.DisplayName).HasColumnName("display_name").HasMaxLength(120).HasDefaultValue("").IsRequired();
+        builder.Property(u => u.Status).HasColumnName("status").HasConversion<int>().HasDefaultValue(Stockma.Domain.Enums.UserStatus.Active).IsRequired();
+        builder.Property(u => u.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("NOW()").IsRequired();
+        builder.Property(u => u.LastAccessAt).HasColumnName("last_access_at");
+        builder.Property(u => u.SuspendedAt).HasColumnName("suspended_at");
         builder.HasIndex(u => u.NormalizedEmail).IsUnique().HasDatabaseName("ux_users_normalized_email");
         builder.HasIndex(u => u.NormalizedUserName).IsUnique().HasDatabaseName("ux_users_normalized_user_name");
 
