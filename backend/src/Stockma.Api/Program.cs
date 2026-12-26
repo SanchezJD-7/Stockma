@@ -188,19 +188,33 @@ if (app.Environment.IsDevelopment())
 
     for (var attempt = 1; attempt <= maxAttempts; attempt++)
     {
-        if (await db.Database.CanConnectAsync())
+        try
         {
-            await db.Database.MigrateAsync();
-            app.Logger.LogInformation("Base de datos verificada y migraciones aplicadas.");
+            if (await db.Database.CanConnectAsync())
+            {
+                await db.Database.MigrateAsync();
+                app.Logger.LogInformation("Base de datos verificada y migraciones aplicadas.");
+                break;
+            }
+
+            if (attempt == maxAttempts)
+            {
+                app.Logger.LogWarning("No se pudo conectar a PostgreSQL en desarrollo. Verifica Docker/PostgreSQL.");
+                break;
+            }
+
+            app.Logger.LogWarning("PostgreSQL no disponible (intento {Attempt}/{MaxAttempts}). Reintentando...", attempt, maxAttempts);
+        }
+        catch (Exception ex) when (attempt < maxAttempts && ex is not OperationCanceledException)
+        {
+            app.Logger.LogWarning(ex, "No se pudo conectar/migrar la BD de desarrollo (intento {Attempt}/{MaxAttempts}). Reintentando...", attempt, maxAttempts);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            app.Logger.LogWarning(ex, "No se pudo migrar la BD de desarrollo automáticamente. Continuamos sin bloquear el arranque.");
             break;
         }
 
-        if (attempt == maxAttempts)
-        {
-            throw new InvalidOperationException("No se pudo conectar a PostgreSQL en desarrollo. Verifica Docker/PostgreSQL.");
-        }
-
-        app.Logger.LogWarning("PostgreSQL no disponible (intento {Attempt}/{MaxAttempts}). Reintentando...", attempt, maxAttempts);
         await Task.Delay(TimeSpan.FromSeconds(2));
     }
 }

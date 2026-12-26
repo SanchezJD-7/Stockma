@@ -87,8 +87,8 @@ public class PlatformUsersEndpointsTests(StockmaApiFactory factory) : IClassFixt
         var ownerTenantId = await SeedTenantAsync("Owner Users Tenant");
         var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-users@stockma.local");
         var targetTenantId = await SeedTenantAsync("Target Users Tenant");
-        await SeedTenantUserAsync(targetTenantId, "ana@tenant.local", "Ana Torres", TenantRoles.Member, UserStatus.Active);
-        await SeedTenantUserAsync(targetTenantId, "bruno@tenant.local", "Bruno Diaz", TenantRoles.TenantAdmin, UserStatus.Suspended);
+        await SeedTenantUserAsync(targetTenantId, "ana-u1@tenant.local", "Ana Torres", TenantRoles.Member, UserStatus.Active);
+        await SeedTenantUserAsync(targetTenantId, "bruno-u1@tenant.local", "Bruno Diaz", TenantRoles.TenantAdmin, UserStatus.Suspended);
 
         var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
 
@@ -104,7 +104,7 @@ public class PlatformUsersEndpointsTests(StockmaApiFactory factory) : IClassFixt
         var items = payload.GetProperty("items");
         items.GetArrayLength().Should().Be(2);
 
-        var ana = items.EnumerateArray().Single(x => x.GetProperty("email").GetString() == "ana@tenant.local");
+        var ana = items.EnumerateArray().Single(x => x.GetProperty("email").GetString() == "ana-u1@tenant.local");
         ana.GetProperty("name").GetString().Should().Be("Ana Torres");
         ana.GetProperty("role").GetString().Should().Be(TenantRoles.Member);
         ana.GetProperty("status").GetString().Should().Be("Active");
@@ -132,8 +132,8 @@ public class PlatformUsersEndpointsTests(StockmaApiFactory factory) : IClassFixt
         var ownerTenantId = await SeedTenantAsync("Owner Search Users");
         var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-search-users@stockma.local");
         var targetTenantId = await SeedTenantAsync("Target Search Users");
-        await SeedTenantUserAsync(targetTenantId, "ana@tenant.local", "Ana Torres", TenantRoles.Member);
-        await SeedTenantUserAsync(targetTenantId, "bruno@tenant.local", "Bruno Diaz", TenantRoles.Member);
+        await SeedTenantUserAsync(targetTenantId, "ana-u3@tenant.local", "Ana Torres", TenantRoles.Member);
+        await SeedTenantUserAsync(targetTenantId, "bruno-u3@tenant.local", "Bruno Diaz", TenantRoles.Member);
 
         var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
 
@@ -156,8 +156,8 @@ public class PlatformUsersEndpointsTests(StockmaApiFactory factory) : IClassFixt
         var ownerTenantId = await SeedTenantAsync("Owner Filter Users");
         var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-filter-users@stockma.local");
         var targetTenantId = await SeedTenantAsync("Target Filter Users");
-        await SeedTenantUserAsync(targetTenantId, "ana@tenant.local", "Ana Torres", TenantRoles.Member);
-        await SeedTenantUserAsync(targetTenantId, "bruno@tenant.local", "Bruno Diaz", TenantRoles.Member);
+        await SeedTenantUserAsync(targetTenantId, "ana-u3@tenant.local", "Ana Torres", TenantRoles.Member);
+        await SeedTenantUserAsync(targetTenantId, "bruno-u3@tenant.local", "Bruno Diaz", TenantRoles.Member);
 
         var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
 
@@ -166,7 +166,7 @@ public class PlatformUsersEndpointsTests(StockmaApiFactory factory) : IClassFixt
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var payload = await response.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);
         payload.GetProperty("pagination").GetProperty("totalItems").GetInt32().Should().Be(1);
-        payload.GetProperty("items")[0].GetProperty("email").GetString().Should().Be("bruno@tenant.local");
+        payload.GetProperty("items")[0].GetProperty("email").GetString().Should().Be("bruno-u3@tenant.local");
     }
 
     [Fact]

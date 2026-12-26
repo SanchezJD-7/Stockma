@@ -74,7 +74,7 @@ public class PlatformUserStatusHistoryEndpointsTests(StockmaApiFactory factory) 
         var client = factory.CreateClient();
         client.DefaultRequestHeaders.Add(TenantHeader, tenantId.ToString());
 
-        var response = await client.GetAsync($"/api/platform/users/{Guid.NewGuid()}/status-history");
+        var response = await client.GetAsync($"/api/platform/users/{Guid.NewGuid()}/status-history?tenantId={tenantId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
@@ -85,7 +85,7 @@ public class PlatformUserStatusHistoryEndpointsTests(StockmaApiFactory factory) 
         var tenantId = await SeedTenantAsync("Tenant Hist No Owner");
         var client = factory.CreateAuthenticatedClient(tenantId, TenantRoles.TenantAdmin);
 
-        var response = await client.GetAsync($"/api/platform/users/{Guid.NewGuid()}/status-history");
+        var response = await client.GetAsync($"/api/platform/users/{Guid.NewGuid()}/status-history?tenantId={tenantId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
@@ -96,14 +96,14 @@ public class PlatformUserStatusHistoryEndpointsTests(StockmaApiFactory factory) 
         var ownerTenantId = await SeedTenantAsync("Owner Hist Tenant");
         var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-hist@stockma.local");
         var targetTenantId = await SeedTenantAsync("Target Hist Tenant");
-        var userId = await SeedTenantUserAsync(targetTenantId, "ana@tenant.local", "Ana Torres");
+        var userId = await SeedTenantUserAsync(targetTenantId, "ana-h1@tenant.local", "Ana Torres");
 
         await SeedHistoryAsync(targetTenantId, userId, null, UserStatus.Active, DateTimeOffset.UtcNow.AddDays(-3), "Alta inicial", "Sistema");
         await SeedHistoryAsync(targetTenantId, userId, UserStatus.Active, UserStatus.Suspended, DateTimeOffset.UtcNow.AddDays(-1), "Falta de pago", "Owner Admin");
 
         var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
 
-        var response = await client.GetAsync($"/api/platform/users/{userId}/status-history");
+        var response = await client.GetAsync($"/api/platform/users/{userId}/status-history?tenantId={targetTenantId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var payload = await response.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);
@@ -123,11 +123,11 @@ public class PlatformUserStatusHistoryEndpointsTests(StockmaApiFactory factory) 
         var ownerTenantId = await SeedTenantAsync("Owner Hist Empty");
         var ownerUserId = await SeedOwnerUserAsync(ownerTenantId, "owner-hist-empty@stockma.local");
         var targetTenantId = await SeedTenantAsync("Target Hist Empty");
-        var userId = await SeedTenantUserAsync(targetTenantId, "bruno@tenant.local", "Bruno Diaz");
+        var userId = await SeedTenantUserAsync(targetTenantId, "bruno-h2@tenant.local", "Bruno Diaz");
 
         var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
 
-        var response = await client.GetAsync($"/api/platform/users/{userId}/status-history");
+        var response = await client.GetAsync($"/api/platform/users/{userId}/status-history?tenantId={targetTenantId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var payload = await response.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);
@@ -142,7 +142,7 @@ public class PlatformUserStatusHistoryEndpointsTests(StockmaApiFactory factory) 
 
         var client = factory.CreateAuthenticatedClient(ownerTenantId, ownerTenantId, PlatformRoles.PlatformOwner, ownerUserId);
 
-        var response = await client.GetAsync($"/api/platform/users/{Guid.NewGuid()}/status-history");
+        var response = await client.GetAsync($"/api/platform/users/{Guid.NewGuid()}/status-history?tenantId={ownerTenantId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }

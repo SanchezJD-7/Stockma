@@ -13,8 +13,12 @@
 }
 
 .owner-user-card.is-admin {
-  background: linear-gradient(180deg, rgba(51, 112, 130, 0.08), rgba(51, 112, 130, 0.03));
-  border-color: rgba(51, 112, 130, 0.28);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand-teal) 8%, transparent),
+    color-mix(in srgb, var(--brand-teal) 3%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--brand-teal) 28%, transparent);
 }
 
 .owner-user-card__name {
@@ -33,7 +37,7 @@
 }
 
 .owner-user-card.is-admin .owner-user-card__divider {
-  background: rgba(51, 112, 130, 0.18);
+  background: color-mix(in srgb, var(--brand-teal) 18%, transparent);
 }
 
 .owner-user-card__email {

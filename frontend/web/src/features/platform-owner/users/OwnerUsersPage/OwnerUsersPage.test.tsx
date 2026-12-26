@@ -84,7 +84,7 @@ describe('OwnerUsersPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Ver cambios de estado/i }))
 
     await waitFor(() => {
-      expect(getUserStatusHistoryMock).toHaveBeenCalledWith('u1', expect.anything())
+      expect(getUserStatusHistoryMock).toHaveBeenCalledWith('t1', 'u1', expect.any(AbortSignal))
     })
 
     await screen.findByText('Este usuario no tiene cambios de estado registrados.')

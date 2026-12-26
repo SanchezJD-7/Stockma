@@ -312,11 +312,12 @@ class PlatformService {
   }
 
   async getUserStatusHistory(
+    tenantId: string,
     userId: string,
     signal?: AbortSignal,
   ): Promise<PlatformUserStatusHistoryResponse> {
     const { data } = await axios.get<PlatformUserStatusHistoryResponse>(
-      `${config.API_URL}/api/platform/users/${userId}/status-history`,
+      `${config.API_URL}/api/platform/users/${userId}/status-history?tenantId=${tenantId}`,
       { signal },
     )
     return data

@@ -66,7 +66,7 @@ export function OwnerUsersPage() {
               <span className='owner-users__tenant-trigger-value'>
                 {selectedTenant?.name ?? 'Seleccionar tenant'}
               </span>
-              <ExpandMoreOutlinedIcon aria-hidden='true' font-size='small' />
+              <ExpandMoreOutlinedIcon aria-hidden='true' fontSize='small' />
             </button>
 
             {tenantOpen ? (

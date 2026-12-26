@@ -46,7 +46,7 @@ export function UserCard({ user, onHistory }: Props) {
           </div>
         ) : null}
       </div>
-      <GhostButton type='button' $fs='var(--fs-12)' onClick={() => onHistory(user)}>
+      <GhostButton type='button' $fs='--fs-12' onClick={() => onHistory(user)}>
         <HistoryOutlinedIcon aria-hidden='true' fontSize='inherit' />
         Ver cambios de estado
       </GhostButton>

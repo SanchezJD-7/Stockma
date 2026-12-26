@@ -306,11 +306,11 @@ describe('PlatformService.getUserStatusHistory', () => {
       }),
     )
 
-    const result = await platformService.getUserStatusHistory('u1')
+    const result = await platformService.getUserStatusHistory('t1', 'u1')
 
     expect(requests).toHaveLength(1)
     expect(requests[0].method).toBe('get')
-    expect(requests[0].url).toContain('/api/platform/users/u1/status-history')
+    expect(requests[0].url).toContain('/api/platform/users/u1/status-history?tenantId=t1')
     expect(result.items).toHaveLength(1)
     expect(result.items[0].toStatus).toBe('Suspended')
   })

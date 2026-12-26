@@ -36,7 +36,7 @@
 
 .owner-users__panel-title .MuiSvgIcon-root {
   color: var(--brand-teal);
-  font-size: 18px;
+  font-size: var(--fs-18);
 }
 
 .owner-users__tenant-select {
@@ -90,7 +90,7 @@
 
 .owner-users__tenant-trigger-icon {
   color: var(--owner-muted);
-  font-size: 18px;
+  font-size: var(--fs-18);
   flex-shrink: 0;
 }
 
@@ -205,7 +205,7 @@
   transform: translateY(-50%);
   color: var(--owner-muted);
   pointer-events: none;
-  font-size: 18px;
+  font-size: var(--fs-18);
 }
 
 .owner-users__search-input {

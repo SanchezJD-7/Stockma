@@ -71,7 +71,7 @@
 
 .owner-user-history__item {
   padding: 16px 20px;
-  border-bottom: 1px solid rgba(24, 47, 79, 0.08);
+  border-bottom: 1px solid var(--owner-border);
 }
 
 .owner-user-history__item:last-child {

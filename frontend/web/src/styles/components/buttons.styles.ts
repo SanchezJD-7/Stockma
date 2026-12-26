@@ -55,7 +55,7 @@ export const GhostButton = styled.button<{ $fs?: string }>`
   border: none;
   background-color: transparent;
   color: var(--color-primary);
-  ${({ $fs }) => ($fs ? `font-size: ${$fs};` : '')}
+  ${({ $fs }) => ($fs ? `font-size: var(${$fs});` : '')}
 
   &:hover:not(:disabled) {
     background-color: var(--color-primary-bg);

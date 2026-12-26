@@ -75,7 +75,7 @@ public class GetPlatformUsersQueryTests
             return Task.FromResult(Result);
         }
 
-        public Task<PlatformUserStatusHistoryResult?> GetUserStatusHistoryAsync(Guid userId, CancellationToken cancellationToken = default)
+        public Task<PlatformUserStatusHistoryResult?> GetUserStatusHistoryAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken = default)
             => Task.FromResult<PlatformUserStatusHistoryResult?>(new PlatformUserStatusHistoryResult(userId, []));
     }
 }

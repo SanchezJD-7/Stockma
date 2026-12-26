@@ -18,7 +18,7 @@ function statusItemClass(status: string) {
 }
 
 export function UserStatusHistoryModal({ user, onClose }: Props) {
-  const { items } = useUserStatusHistory(user.id)
+  const { items } = useUserStatusHistory(user.tenantId, user.id)
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -48,7 +48,7 @@ export function UserStatusHistoryModal({ user, onClose }: Props) {
         <div className='owner-user-history__body'>
           {items.length === 0 ? (
             <div className='owner-user-history__empty'>
-              Este usuario no tiene cambios de estado registrados
+              Este usuario no tiene cambios de estado registrados.
             </div>
           ) : (
             <div className='owner-user-history__list'>

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import PlatformService from '../../api/platform-service'
 import type { PlatformUserStatusHistoryItem } from '../../api/platform-service'
 import { useGlobalLoadingStore } from '../../../../shared/state/loading-store'
@@ -6,7 +6,7 @@ import { notify } from '../../../../shared/notify/notify'
 
 const platformService = new PlatformService()
 
-export function useUserStatusHistory(userId: string) {
+export function useUserStatusHistory(tenantId: string, userId: string) {
   const [items, setItems] = useState<PlatformUserStatusHistoryItem[]>([])
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function useUserStatusHistory(userId: string) {
 
     loading.begin()
     platformService
-      .getUserStatusHistory(userId, controller.signal)
+      .getUserStatusHistory(tenantId, userId, controller.signal)
       .then((response) => {
         if (cancelled) return
         setItems(response.items)
@@ -39,7 +39,7 @@ export function useUserStatusHistory(userId: string) {
       controller.abort()
       finish()
     }
-  }, [userId])
+  }, [tenantId, userId])
 
   return { items }
 }
