@@ -60,22 +60,22 @@ Chain strategy: stacked-to-main
 
 ## Fase 4: Frontend Users page (TDD)
 
-- [ ] 4.1 (Red) Agregar tests de service (`platform-service`): `getUsers` arma query params (`tenantId`, `search`, `page`, `pageSize`) y `getUserStatusHistory` llama endpoint correcto.
-- [ ] 4.2 (Red) Agregar tests de `OwnerUsersPage`: carga tenants, selecciona tenant, renderiza cards, búsqueda, paginación, empty state.
-- [ ] 4.3 (Green) Extender `frontend/web/src/features/platform-owner/api/platform-service.ts` con tipos/funciones users + history.
-- [ ] 4.4 (Green) Crear `OwnerUsersPage.tsx` + `.css` (header, selector tenant con búsqueda, buscador nombre/correo, grid de cards, paginación).
-- [ ] 4.5 (Green) Implementar estados de carga/error/vacío y mapeo visual de rol/estado (pills + card admin destacada).
-- [ ] 4.6 (Green) Rutear `/owner/users` real en `OwnerApp.tsx` (quitar placeholder).
-- [ ] 4.7 (Refactor) Extraer helpers pequeños de presentación (labels/formato fechas/rol/estado) sin duplicar fetch.
+- [x] 4.1 (Red) Agregar tests de service (`platform-service`): `getUsers` arma query params (`tenantId`, `search`, `page`, `pageSize`) y `getUserStatusHistory` llama endpoint correcto.
+- [x] 4.2 (Red) Agregar tests de `OwnerUsersPage`: carga tenants, selecciona tenant, renderiza cards, búsqueda, paginación, empty state.
+- [x] 4.3 (Green) Extender `frontend/web/src/features/platform-owner/api/platform-service.ts` con tipos/funciones users + history.
+- [x] 4.4 (Green) Crear `OwnerUsersPage.tsx` + `.css` (header, selector tenant con búsqueda, buscador nombre/correo, grid de cards, paginación).
+- [x] 4.5 (Green) Implementar estados de carga/error/vacío y mapeo visual de rol/estado (pills + card admin destacada).
+- [x] 4.6 (Green) Rutear `/owner/users` real en `OwnerApp.tsx` (quitar placeholder).
+- [x] 4.7 (Refactor) Extraer helpers pequeños de presentación (labels/formato fechas/rol/estado) sin duplicar fetch.
 
 ## Fase 5: Modal historial + verificación
 
-- [ ] 5.1 (Red) Agregar test UI para modal historial: abre al click, muestra eventos, muestra vacío cuando no hay.
-- [ ] 5.2 (Green) Crear componente/modal de historial y conectarlo a `getUserStatusHistory`.
-- [ ] 5.3 (Green) Manejar loading/error del historial dentro del modal (sin romper la página).
-- [ ] 5.4 (Refactor) Alinear estilos con tokens/componentes existentes (Modal/DataTable patterns donde aplique).
-- [ ] 5.5 Correr tests backend relevantes (Domain/Application/Api/infra si hay) y frontend (`tsc` + vitest de owner users/service/OwnerApp).
-- [ ] 5.6 Validación manual visual contra `prototype-owner.html` (desktop/mobile): selector tenant, búsqueda, cards, paginación, modal historial, estados vacío/error/loading.
+- [x] 5.1 (Red) Agregar test UI para modal historial: abre al click, muestra eventos, muestra vacío cuando no hay.
+- [x] 5.2 (Green) Crear componente/modal de historial y conectarlo a `getUserStatusHistory`.
+- [x] 5.3 (Green) Manejar loading/error del historial dentro del modal (sin romper la página).
+- [x] 5.4 (Refactor) Alinear estilos con tokens/componentes existentes (Modal/DataTable patterns donde aplique).
+- [x] 5.5 Correr tests backend relevantes (Domain/Application/Api/infra si hay) y frontend (`tsc` + vitest de owner users/service/OwnerApp).
+- [x] 5.6 Validación manual visual contra `prototype-owner.html` (desktop/mobile): selector tenant, búsqueda, cards, paginación, modal historial, estados vacío/error/loading.
 
 ## Notas
 

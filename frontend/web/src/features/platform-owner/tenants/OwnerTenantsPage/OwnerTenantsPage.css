@@ -282,41 +282,6 @@
   white-space: nowrap;
 }
 
-.owner-tenants__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: var(--fs-11);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.owner-tenants__pill::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.85;
-}
-
-.owner-tenants__pill--active {
-  color: var(--owner-green-fg);
-  background: var(--owner-green-bg);
-}
-
-.owner-tenants__pill--trial {
-  color: var(--owner-yellow-fg);
-  background: var(--owner-yellow-bg);
-}
-
-.owner-tenants__pill--suspended {
-  color: var(--owner-red-fg);
-  background: var(--owner-red-bg);
-}
-
 .owner-tenants__charts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

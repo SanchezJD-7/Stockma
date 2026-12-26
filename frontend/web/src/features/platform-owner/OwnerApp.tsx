@@ -11,6 +11,7 @@ import { OwnerDashboardPage } from './dashboard/OwnerDashboardPage/OwnerDashboar
 import { OwnerTenantsPage } from './tenants/OwnerTenantsPage/OwnerTenantsPage'
 import { OwnerIncomePage } from './income/OwnerIncomePage/OwnerIncomePage'
 import { OwnerProfilePage } from './profile/OwnerProfilePage/OwnerProfilePage'
+import { OwnerUsersPage } from './users/OwnerUsersPage/OwnerUsersPage'
 import { OwnerShell } from './shell/OwnerShell/OwnerShell'
 import { isOwnerRoute } from './owner-routes'
 import { useGlobalLoadingStore } from '../../shared/state/loading-store'
@@ -174,7 +175,7 @@ export function OwnerApp({
     ) : pathname === '/owner/income' ? (
       <OwnerIncomePage />
     ) : pathname === '/owner/users' ? (
-      <Placeholder title='Usuarios y roles' />
+      <OwnerUsersPage />
     ) : pathname === '/owner/activity' ? (
       <Placeholder title='Actividad' />
     ) : (

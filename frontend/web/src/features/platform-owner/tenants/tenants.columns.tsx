@@ -1,6 +1,7 @@
 import type { DataTableColumn } from '../../../shared/components/DataTable/DataTable'
 import { formatLongDate } from '../../../shared/utils/date'
 import type { PlatformTenantListItem, TenantStatus } from '../api/platform-service'
+import { StatusPill, type StatusPillTone } from '../components/StatusPill/StatusPill'
 
 export function tenantStatusLabel(status: TenantStatus) {
   if (status === 'Active') return 'Activo'
@@ -8,10 +9,10 @@ export function tenantStatusLabel(status: TenantStatus) {
   return 'Suspendido'
 }
 
-export function tenantStatusPillClass(status: TenantStatus) {
-  if (status === 'Active') return 'owner-tenants__pill owner-tenants__pill--active'
-  if (status === 'Trial') return 'owner-tenants__pill owner-tenants__pill--trial'
-  return 'owner-tenants__pill owner-tenants__pill--suspended'
+export function tenantStatusTone(status: TenantStatus): StatusPillTone {
+  if (status === 'Active') return 'active'
+  if (status === 'Trial') return 'trial'
+  return 'suspended'
 }
 
 export function getTenantColumns(): DataTableColumn<PlatformTenantListItem>[] {
@@ -27,7 +28,7 @@ export function getTenantColumns(): DataTableColumn<PlatformTenantListItem>[] {
       key: 'status',
       label: 'Estado',
       render: (row) => (
-        <span className={tenantStatusPillClass(row.status)}>{tenantStatusLabel(row.status)}</span>
+        <StatusPill tone={tenantStatusTone(row.status)} label={tenantStatusLabel(row.status)} />
       ),
     },
     {

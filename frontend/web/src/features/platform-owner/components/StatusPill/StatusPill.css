@@ -1,0 +1,43 @@
+﻿.owner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-11);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.owner-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.owner-pill--active,
+.owner-pill--completed {
+  color: var(--owner-green-fg);
+  background: var(--owner-green-bg);
+}
+
+.owner-pill--trial,
+.owner-pill--pending {
+  color: var(--owner-yellow-fg);
+  background: var(--owner-yellow-bg);
+}
+
+.owner-pill--suspended,
+.owner-pill--failed {
+  color: var(--owner-red-fg);
+  background: var(--owner-red-bg);
+}
+
+.owner-pill--refunded,
+.owner-pill--neutral {
+  color: var(--owner-gray-fg);
+  background: var(--owner-gray-bg);
+}

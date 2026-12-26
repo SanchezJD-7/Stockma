@@ -349,6 +349,16 @@
 }
 
 @media (max-width: 860px) {
+  .owner-shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .owner-shell__main {
+    height: 100dvh;
+    min-width: 0;
+  }
+
   .owner-shell__sidebar {
     display: none;
   }
@@ -364,9 +374,12 @@
   }
 
   .owner-shell__content {
-    padding-left: 16px;
-    padding-right: 16px;
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    margin-top: var(--owner-topbar-h);
+    height: calc(100dvh - var(--owner-topbar-h));
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px));
+    scrollbar-gutter: stable;
   }
 
   .owner-shell__bottom-nav {
