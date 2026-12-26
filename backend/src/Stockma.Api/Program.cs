@@ -183,17 +183,31 @@ if (app.Environment.IsDevelopment())
     await EnsureLocalPostgresAsync(app);
 
     using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<Stockma.Infrastructure.Persistence.StockmaDbContext>();
-    const int maxAttempts = 10;
+    var dbOptions = scope.ServiceProvider.GetRequiredService<DbContextOptions<Stockma.Infrastructure.Persistence.StockmaDbContext>>();
+    var tenantContext = scope.ServiceProvider.GetRequiredService<Stockma.Application.Common.ITenantContext>();
+    using var db = new Stockma.Infrastructure.Persistence.StockmaDbContext(
+        new DbContextOptionsBuilder<Stockma.Infrastructure.Persistence.StockmaDbContext>(dbOptions)
+            .UseLoggerFactory(Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance)
+            .Options,
+        tenantContext);
 
+    const int maxAttempts = 10;
     for (var attempt = 1; attempt <= maxAttempts; attempt++)
     {
         try
         {
             if (await db.Database.CanConnectAsync())
             {
-                await db.Database.MigrateAsync();
-                app.Logger.LogInformation("Base de datos verificada y migraciones aplicadas.");
+                try
+                {
+                    await db.Database.MigrateAsync();
+                    app.Logger.LogInformation("Base de datos verificada y migraciones aplicadas.");
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    app.Logger.LogWarning("No se pudo migrar la BD de desarrollo automáticamente ({Message}). Continuamos sin bloquear el arranque.", ex.Message);
+                }
+
                 break;
             }
 
@@ -207,11 +221,11 @@ if (app.Environment.IsDevelopment())
         }
         catch (Exception ex) when (attempt < maxAttempts && ex is not OperationCanceledException)
         {
-            app.Logger.LogWarning(ex, "No se pudo conectar/migrar la BD de desarrollo (intento {Attempt}/{MaxAttempts}). Reintentando...", attempt, maxAttempts);
+            app.Logger.LogWarning("No se pudo conectar a la BD de desarrollo (intento {Attempt}/{MaxAttempts}): {Message}. Reintentando...", attempt, maxAttempts, ex.Message);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            app.Logger.LogWarning(ex, "No se pudo migrar la BD de desarrollo automáticamente. Continuamos sin bloquear el arranque.");
+            app.Logger.LogWarning("No se pudo verificar la BD de desarrollo ({Message}). Continuamos sin bloquear el arranque.", ex.Message);
             break;
         }
 
