@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Stockma.Application.Common;
+using Stockma.Application.Platform;
 using Stockma.Application.Platform.Users;
 using Stockma.Infrastructure.Persistence;
 
@@ -60,7 +61,7 @@ public sealed class PlatformUserReader(StockmaDbContext context, ITenantContext 
 
             return new PlatformUsersResult(
                 items,
-                new PlatformUsersPaginationDto(page, pageSize, totalItems, totalPages));
+                new PlatformPaginationDto(page, pageSize, totalItems, totalPages));
         });
     }
 

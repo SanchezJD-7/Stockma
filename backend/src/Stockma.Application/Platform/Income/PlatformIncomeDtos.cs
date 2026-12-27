@@ -6,7 +6,7 @@ public sealed record PlatformIncomeResult(
     PlatformIncomeSummaryDto Summary,
     IReadOnlyList<PlatformIncomeItemDto> Items,
     PlatformIncomeChartsDto Charts,
-    PlatformIncomePaginationDto Pagination);
+    PlatformPaginationDto Pagination);
 
 public sealed record PlatformIncomeSummaryDto(
     long TotalReceivedCop,
@@ -38,8 +38,6 @@ public sealed record PlatformIncomeEvolutionPointDto(DateTimeOffset Date, long A
 public sealed record PlatformIncomeMethodPointDto(string Label, long AmountCop);
 
 public sealed record PlatformIncomeStatusPointDto(string Label, int Count);
-
-public sealed record PlatformIncomePaginationDto(int Page, int PageSize, int TotalItems, int TotalPages);
 
 public sealed record PlatformIncomeFilter(
     string? Search,

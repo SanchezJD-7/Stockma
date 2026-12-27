@@ -1,4 +1,4 @@
-# Tasks: 010-owner-activity
+﻿# Tasks: 010-owner-activity
 
 ## Phase 1 - Dominio / Persistencia
 - [x] 1.1 (Red) Tests de dominio para `PlatformActivityEvent` (campos requeridos, actor sistema, occurredAt UTC/offset).
@@ -7,12 +7,12 @@
 - [x] 1.4 (Refactor) Alinear naming con convenciones del proyecto.
 
 ## Phase 2 - Backend lectura
-- [ ] 2.1 (Red) Tests API/Application para `GET /api/platform/activity`: 401/403 no-owner, 200 contrato paginado.
-- [ ] 2.2 (Red) Tests filtros: `search` por acción/tenant, `dateFrom/dateTo` rango inclusive, rango incompleto no filtra.
-- [ ] 2.3 (Red) Test lista vacía: 200 con paginación coherente.
-- [ ] 2.4 (Green) DTOs/query/reader SQL en `Application/Platform/Activity/*`.
-- [ ] 2.5 (Green) Endpoint `PlatformActivityController/PlatformController` + wiring DI.
-- [ ] 2.6 (Refactor) Reusar patrones de paginación/filtros owner existentes.
+- [x] 2.1 (Red) Tests API/Application para `GET /api/platform/activity`: 401/403 no-owner, 200 contrato paginado.
+- [x] 2.2 (Red) Tests filtros: `search` por acción/tenant, `dateFrom/dateTo` rango inclusive, rango incompleto no filtra.
+- [x] 2.3 (Red) Test lista vacía: 200 con paginación coherente.
+- [x] 2.4 (Green) DTOs/query/reader SQL en `Application/Platform/Activity/*`.
+- [x] 2.5 (Green) Endpoint `PlatformActivityController/PlatformController` + wiring DI.
+- [x] 2.6 (Refactor) Reusar patrones de paginación/filtros owner existentes.
 
 ## Phase 3 - Emisión de eventos reales
 - [ ] 3.1 Definir catálogo inicial de eventos a emitir (acciones reales existentes).

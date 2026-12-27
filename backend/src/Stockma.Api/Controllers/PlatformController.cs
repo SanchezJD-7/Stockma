@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Stockma.Application.Identity;
 using Stockma.Application.Identity.Queries;
+using Stockma.Application.Platform.Activity;
 using Stockma.Application.Platform.Dashboard;
 using Stockma.Application.Platform.Income;
 using Stockma.Application.Platform.Tenants;
@@ -99,6 +100,22 @@ public sealed class PlatformController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(
             new GetPlatformUsersQuery(tenantId, search, page, pageSize),
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("activity")]
+    public async Task<ActionResult<PlatformActivityResult>> GetActivity(
+        [FromQuery] string? search,
+        [FromQuery] DateTimeOffset? dateFrom,
+        [FromQuery] DateTimeOffset? dateTo,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 12,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetPlatformActivityQuery(search, dateFrom, dateTo, page, pageSize),
             cancellationToken);
 
         return Ok(result);

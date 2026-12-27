@@ -14,9 +14,9 @@ using Stockma.Infrastructure.Persistence.Interceptors;
 using Stockma.Infrastructure.Batches;
 using Stockma.Infrastructure.Tenants;
 using Stockma.Infrastructure.Products;
-using Stockma.Infrastructure.Tenants;
 using Stockma.Application.Identity;
 using Stockma.Application.Waitlist;
+using Stockma.Application.Platform.Activity;
 using Stockma.Application.Platform.Dashboard;
 using Stockma.Application.Platform.Income;
 using Stockma.Application.Platform.Tenants;
@@ -56,6 +56,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformTenantDirectoryReader, PlatformTenantDirectoryReader>();
         services.AddScoped<IPlatformIncomeReader, PlatformIncomeReader>();
         services.AddScoped<IPlatformUserReader, PlatformUserReader>();
+        services.AddScoped<IPlatformActivityReader, PlatformActivityReader>();
         QuestPDF.Settings.License = LicenseType.Community;
         services.AddSingleton<IPlatformIncomePdfExporter, QuestPdfPlatformIncomePdfExporter>();
         services.AddSingleton<IEmailQueue, EmailQueue>();

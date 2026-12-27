@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Stockma.Application.Platform;
 using Stockma.Application.Platform.Income;
 using Stockma.Domain.Enums;
 using Stockma.Infrastructure.Persistence;
@@ -74,7 +75,7 @@ public sealed class PlatformIncomeReader(StockmaDbContext context) : IPlatformIn
                 MovementCount: totalItems),
             items,
             new PlatformIncomeChartsDto(evolution, byMethod, byStatus),
-            new PlatformIncomePaginationDto(page, pageSize, totalItems, totalPages));
+            new PlatformPaginationDto(page, pageSize, totalItems, totalPages));
     }
 
     public async Task<IReadOnlyList<PlatformIncomeItemDto>> GetIncomeExportRowsAsync(

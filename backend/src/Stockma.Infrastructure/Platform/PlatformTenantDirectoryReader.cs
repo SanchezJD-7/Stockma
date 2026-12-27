@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Stockma.Application.Identity;
+using Stockma.Application.Platform;
 using Stockma.Application.Platform.Tenants;
-using Stockma.Infrastructure.Identity;
 using Stockma.Infrastructure.Persistence;
 
 namespace Stockma.Infrastructure.Platform;
@@ -114,7 +114,7 @@ public sealed class PlatformTenantDirectoryReader(StockmaDbContext context) : IP
 
         return new PlatformTenantsResult(
             items,
-            new PlatformTenantsPaginationDto(page, pageSize, totalItems, totalPages),
+            new PlatformPaginationDto(page, pageSize, totalItems, totalPages),
             new PlatformTenantsChartsDto(byStatus, byPlan, byBusinessType));
     }
 
