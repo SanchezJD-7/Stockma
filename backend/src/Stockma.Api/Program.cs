@@ -177,6 +177,8 @@ app.UseMiddleware<TenantMiddleware>();
 
 app.UseAuthorization();
 
+app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
+
 app.MapControllers();
 
 if (app.Environment.IsDevelopment())
