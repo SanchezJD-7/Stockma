@@ -23,6 +23,7 @@ public class StockmaDbContext(
     public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
     public DbSet<PlatformPayment> PlatformPayments => Set<PlatformPayment>();
     public DbSet<UserStatusHistory> UserStatusHistory => Set<UserStatusHistory>();
+    public DbSet<PlatformActivityEvent> PlatformActivityEvents => Set<PlatformActivityEvent>();
     public Guid CurrentTenantId => tenantContext.TenantId;
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

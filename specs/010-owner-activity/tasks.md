@@ -1,10 +1,10 @@
 # Tasks: 010-owner-activity
 
 ## Phase 1 - Dominio / Persistencia
-- [ ] 1.1 (Red) Tests de dominio para `PlatformActivityEvent` (campos requeridos, actor sistema, occurredAt UTC/offset).
-- [ ] 1.2 (Green) Crear entidad `PlatformActivityEvent` (o nombre final) con invariantes mínimas.
-- [ ] 1.3 (Green) Configuración EF + migración + índices (`occurred_at desc`, soporte búsqueda/filtro).
-- [ ] 1.4 (Refactor) Alinear naming con convenciones del proyecto.
+- [x] 1.1 (Red) Tests de dominio para `PlatformActivityEvent` (campos requeridos, actor sistema, occurredAt UTC/offset).
+- [x] 1.2 (Green) Crear entidad `PlatformActivityEvent` (o nombre final) con invariantes mínimas.
+- [x] 1.3 (Green) Configuración EF + migración + índices (`occurred_at desc`, soporte búsqueda/filtro).
+- [x] 1.4 (Refactor) Alinear naming con convenciones del proyecto.
 
 ## Phase 2 - Backend lectura
 - [ ] 2.1 (Red) Tests API/Application para `GET /api/platform/activity`: 401/403 no-owner, 200 contrato paginado.
