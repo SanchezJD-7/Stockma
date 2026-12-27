@@ -22,6 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\QuietTestcontainersLogger.cs" Link="Common\QuietTestcontainersLogger.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Stockma.Infrastructure\Stockma.Infrastructure.csproj" />
   </ItemGroup>
 
