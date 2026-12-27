@@ -1,4 +1,4 @@
-﻿import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { OwnerUsersPage } from './OwnerUsersPage'
 
@@ -114,4 +114,51 @@ describe('OwnerUsersPage', () => {
     expect(screen.getAllByText(/Activo/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Suspendido/).length).toBeGreaterThan(0)
   })
+})
+it('no refetchea una pagina ya cargada al volver', async () => {
+  getTenantUsersMock
+    .mockResolvedValueOnce({
+      items: [
+        {
+          id: 'u1',
+          tenantId: 't1',
+          name: 'Ana Torres',
+          email: 'ana@tenant.local',
+          role: 'Member',
+          status: 'Active',
+          lastAccessAt: null,
+          createdAt: '2026-01-01T00:00:00Z',
+          suspendedAt: null,
+        },
+      ],
+      pagination: { page: 1, pageSize: 12, totalItems: 13, totalPages: 2 },
+    })
+    .mockResolvedValueOnce({
+      items: [
+        {
+          id: 'u2',
+          tenantId: 't1',
+          name: 'Bruno Diaz',
+          email: 'bruno@tenant.local',
+          role: 'Member',
+          status: 'Active',
+          lastAccessAt: null,
+          createdAt: '2026-01-01T00:00:00Z',
+          suspendedAt: null,
+        },
+      ],
+      pagination: { page: 2, pageSize: 12, totalItems: 13, totalPages: 2 },
+    })
+
+  render(<OwnerUsersPage />)
+  await screen.findByText('Ana Torres')
+  const callsAfterFirstLoad = getTenantUsersMock.mock.calls.length
+
+  fireEvent.click(screen.getByRole('button', { name: /P.*gina siguiente/i }))
+  await screen.findByText('Bruno Diaz')
+  expect(getTenantUsersMock).toHaveBeenCalledTimes(callsAfterFirstLoad + 1)
+
+  fireEvent.click(screen.getByRole('button', { name: /P.*gina anterior/i }))
+  await screen.findByText('Ana Torres')
+  expect(getTenantUsersMock).toHaveBeenCalledTimes(callsAfterFirstLoad + 1)
 })

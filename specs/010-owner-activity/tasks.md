@@ -1,0 +1,34 @@
+# Tasks: 010-owner-activity
+
+## Phase 1 - Dominio / Persistencia
+- [ ] 1.1 (Red) Tests de dominio para `PlatformActivityEvent` (campos requeridos, actor sistema, occurredAt UTC/offset).
+- [ ] 1.2 (Green) Crear entidad `PlatformActivityEvent` (o nombre final) con invariantes mínimas.
+- [ ] 1.3 (Green) Configuración EF + migración + índices (`occurred_at desc`, soporte búsqueda/filtro).
+- [ ] 1.4 (Refactor) Alinear naming con convenciones del proyecto.
+
+## Phase 2 - Backend lectura
+- [ ] 2.1 (Red) Tests API/Application para `GET /api/platform/activity`: 401/403 no-owner, 200 contrato paginado.
+- [ ] 2.2 (Red) Tests filtros: `search` por acción/tenant, `dateFrom/dateTo` rango inclusive, rango incompleto no filtra.
+- [ ] 2.3 (Red) Test lista vacía: 200 con paginación coherente.
+- [ ] 2.4 (Green) DTOs/query/reader SQL en `Application/Platform/Activity/*`.
+- [ ] 2.5 (Green) Endpoint `PlatformActivityController/PlatformController` + wiring DI.
+- [ ] 2.6 (Refactor) Reusar patrones de paginación/filtros owner existentes.
+
+## Phase 3 - Emisión de eventos reales
+- [ ] 3.1 Definir catálogo inicial de eventos a emitir (acciones reales existentes).
+- [ ] 3.2 (Red) Tests de integración/unitarios: acción real genera registro de actividad.
+- [ ] 3.3 (Green) Registrar eventos desde casos de uso/servicios existentes (mínimo viable).
+- [ ] 3.4 (Refactor) Centralizar helper/servicio de registro para evitar duplicación.
+
+## Phase 4 - Frontend
+- [ ] 4.1 (Red) Tests `OwnerActivityPage`: render, loading/empty/error, filtros, paginación.
+- [ ] 4.2 (Green) Tipos + método `getActivity` en `platform-service.ts`.
+- [ ] 4.3 (Green) `OwnerActivityPage` (toolbar búsqueda/fechas, cards, paginación, empty state).
+- [ ] 4.4 (Green) Ruta/nav `/owner/activity` en shell owner.
+- [ ] 4.5 (Refactor) Extraer helpers de formato fecha local y presentación.
+
+## Phase 5 - Verificación
+- [ ] 5.1 Tests backend del módulo pasan.
+- [ ] 5.2 Tests frontend del módulo pasan.
+- [ ] 5.3 Verificación manual visual contra `prototype-owner.html` (desktop/mobile).
+- [ ] 5.4 Confirmar que no hay datos mock y que fechas se muestran en zona horaria local.

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import PlatformService from '../../api/platform-service'
 import type { PlatformTenantListItem, PlatformUserListItem } from '../../api/platform-service'
 import { notify } from '../../../../shared/notify/notify'
@@ -27,6 +27,7 @@ export function useOwnerUsersPage() {
   const [page, setPage] = useState(1)
   const [users, setUsers] = useState<UsersResponseState>(EMPTY_USERS)
   const [selectedUser, setSelectedUser] = useState<PlatformUserListItem | null>(null)
+  const usersPagesCacheRef = useRef(new Map<string, UsersResponseState>())
 
   useEffect(() => {
     let cancelled = false
@@ -67,6 +68,13 @@ export function useOwnerUsersPage() {
       return
     }
 
+    const cacheKey = `${selectedTenantId}::${appliedUserSearch.trim()}::${USERS_PAGE_SIZE}::${page}`
+    const cached = usersPagesCacheRef.current.get(cacheKey)
+    if (cached) {
+      setUsers(cached)
+      return
+    }
+
     let cancelled = false
     let ended = false
     const controller = new AbortController()
@@ -90,6 +98,8 @@ export function useOwnerUsersPage() {
       )
       .then((response) => {
         if (cancelled) return
+        const responseKey = `${selectedTenantId}::${appliedUserSearch.trim()}::${USERS_PAGE_SIZE}::${response.pagination.page}`
+        usersPagesCacheRef.current.set(responseKey, response)
         setUsers(response)
         if (response.pagination.page !== page) setPage(response.pagination.page)
       })
