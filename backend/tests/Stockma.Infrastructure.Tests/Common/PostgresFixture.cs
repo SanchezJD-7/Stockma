@@ -4,6 +4,7 @@ using Stockma.Application.Common;
 using Stockma.Infrastructure.Persistence;
 using Stockma.Infrastructure.Persistence.Interceptors;
 using Stockma.Infrastructure.Tenants;
+using Stockma.Testing;
 using Testcontainers.PostgreSql;
 
 namespace Stockma.Infrastructure.Tests;
@@ -12,11 +13,11 @@ public sealed class PostgresFixture : IAsyncLifetime
 {
     public const string AppUserPassword = "app_user_test_pwd";
 
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder()
-        .WithImage("postgres:16-alpine")
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16-alpine")
         .WithDatabase("stockma_test")
         .WithUsername("postgres")
         .WithPassword("postgres")
+        .WithLogger(new QuietTestcontainersLogger())
         .Build();
 
     public string ConnectionString => _container.GetConnectionString();

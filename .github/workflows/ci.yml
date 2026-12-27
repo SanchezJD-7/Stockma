@@ -25,7 +25,7 @@ jobs:
         run: dotnet build Stockma.sln --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test Stockma.sln --no-build --configuration Release --verbosity normal
+        run: dotnet test Stockma.sln --no-build --configuration Release --verbosity minimal --logger "console;verbosity=minimal"
 
   frontend:
     runs-on: ubuntu-latest

@@ -13,6 +13,7 @@ using Stockma.Domain.Entities;
 using Npgsql;
 using Stockma.Infrastructure.Persistence;
 using Stockma.Infrastructure.Tenants;
+using Stockma.Testing;
 using Testcontainers.PostgreSql;
 
 namespace Stockma.Api.Tests;
@@ -23,11 +24,11 @@ public sealed class StockmaApiFactory : WebApplicationFactory<Program>, IAsyncLi
     private const string SeedUserPassword = "Contrasena-Larga-1";
     private const string DefaultDeviceId = "api-test-device-0001";
 
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder()
-        .WithImage("postgres:16-alpine")
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16-alpine")
         .WithDatabase("stockma_api_test")
         .WithUsername("postgres")
         .WithPassword("postgres")
+        .WithLogger(new QuietTestcontainersLogger())
         .Build();
 
     public string SuperuserConnectionString => _container.GetConnectionString();
@@ -61,6 +62,18 @@ public sealed class StockmaApiFactory : WebApplicationFactory<Program>, IAsyncLi
                 ["Jwt:Audience"] = "stockma-web",
                 ["Jwt:ExpiresMinutes"] = "15",
                 [CorsConfigurationCheck.SectionName + ":0"] = "https://test.local",
+
+                // appsettings.Development.json fija Default=Debug y sube AspNetCore a
+                // Information; en tests solo queremos warnings reales, no el arranque
+                // completo del host ni los logs esperados de arranque fallido.
+                ["Logging:LogLevel:Default"] = "Warning",
+                ["Logging:LogLevel:Microsoft.AspNetCore"] = "Warning",
+                ["Logging:LogLevel:Microsoft.Extensions.Hosting"] = "None",
+                ["Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Command"] = "None",
+                ["Logging:LogLevel:Microsoft.EntityFrameworkCore.Update"] = "None",
+                ["Logging:LogLevel:LuckyPennySoftware.MediatR.License"] = "None",
+                ["Logging:LogLevel:Stockma.Infrastructure.Identity.ConsoleSmsSender"] = "None",
+                ["Logging:LogLevel:Stockma.Api"] = "Error",
             });
         });
     }
