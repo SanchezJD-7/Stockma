@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import LinearProgress from '@mui/material/LinearProgress'
 import ChevronLeftOutlinedIcon from '@mui/icons-material/ChevronLeftOutlined'
 import ChevronRightOutlinedIcon from '@mui/icons-material/ChevronRightOutlined'
 import {
@@ -32,6 +33,7 @@ interface Props<T> {
   icon?: ReactNode
   action?: ReactNode
   toolbar?: ReactNode
+  loading?: boolean
 }
 
 export function DataTable<T>({
@@ -47,6 +49,7 @@ export function DataTable<T>({
   icon,
   action,
   toolbar,
+  loading = false,
 }: Props<T>) {
   const isList = typeof renderRow === 'function'
 
@@ -61,8 +64,11 @@ export function DataTable<T>({
         </div>
       ) : null}
       {toolbar}
+      {loading ? <LinearProgress className='data-table__progress' /> : null}
       {rows.length === 0 ? (
-        <div className='data-table__empty'>{emptyMessage}</div>
+        loading ? null : (
+          <div className='data-table__empty'>{emptyMessage}</div>
+        )
       ) : isList ? (
         <div className='data-table__list'>
           {rows.map((row, index) => (
@@ -108,6 +114,7 @@ export function DataTable<T>({
             <PaginationIconButton
               onClick={() => pagination.onPageChange(Math.max(1, pagination.page - 1))}
               disabled={pagination.page === 1}
+              aria-label='Página anterior'
             >
               <ChevronLeftOutlinedIcon aria-hidden='true' className='data-table__page-icon' />
             </PaginationIconButton>
@@ -125,6 +132,7 @@ export function DataTable<T>({
                 pagination.onPageChange(Math.min(pagination.totalPages, pagination.page + 1))
               }
               disabled={pagination.page === pagination.totalPages}
+              aria-label='Página siguiente'
             >
               <ChevronRightOutlinedIcon aria-hidden='true' className='data-table__page-icon' />
             </PaginationIconButton>

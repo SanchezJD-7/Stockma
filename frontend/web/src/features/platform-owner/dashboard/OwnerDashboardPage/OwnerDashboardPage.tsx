@@ -6,6 +6,7 @@ import { DASHBOARD_STAT_CARDS, TENANT_COLUMNS } from '../../owner.constants'
 import { DataTable } from '../../../../shared/components/DataTable/DataTable'
 import { LinkButton } from '../../../../styles/components/buttons.styles'
 import { formatLongDateTime } from '../../../../shared/utils/date'
+import { paginate } from '../../../../shared/utils/pagination'
 import { TenantDetailModal } from '../../components/TenantDetailModal/TenantDetailModal'
 import { OwnerStatCards } from '../../components/OwnerStatCards/OwnerStatCards'
 import { PageHeader } from '../../../../shared/components/PageHeader/PageHeader'
@@ -16,11 +17,6 @@ const PAGE_SIZE = 5
 type Props = {
   dashboard: PlatformDashboard | null
   onNavigate: (path: string) => void
-}
-
-function paginate<T>(items: T[], page: number, size: number): T[] {
-  const start = (page - 1) * size
-  return items.slice(start, start + size)
 }
 
 export function OwnerDashboardPage({ dashboard, onNavigate }: Props) {

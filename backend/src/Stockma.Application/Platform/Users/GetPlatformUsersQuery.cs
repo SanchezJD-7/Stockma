@@ -17,23 +17,11 @@ public sealed class GetPlatformUsersQueryHandler(IPlatformUserReader reader): IR
             throw new ValidationFailedException("El tenantId es obligatorio");
         }
 
-        var search = Normalize(request.Search);
-        if (search is not null && search.Length < 3)
-        {
-            search = null;
-        }
+        var search = PlatformSearch.Normalize(request.Search);
 
-        var page = request.Page < 1 ? 1 : request.Page;
-        var pageSize = request.PageSize is < 1 or > MaxPageSize ? DefaultPageSize : request.PageSize;
+        var (page, pageSize) = PlatformPaging.Normalize(request.Page, request.PageSize, DefaultPageSize, MaxPageSize);
 
         var filter = new PlatformUsersFilter(request.TenantId, search, page, pageSize);
         return reader.GetUsersAsync(filter, cancellationToken);
-    }
-
-    private static string? Normalize(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return null; 
-
-        return value.Trim();
     }
 }

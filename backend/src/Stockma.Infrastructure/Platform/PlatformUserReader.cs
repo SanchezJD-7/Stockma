@@ -1,7 +1,8 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Stockma.Application.Common;
 using Stockma.Application.Platform;
 using Stockma.Application.Platform.Users;
+using Stockma.Infrastructure.Common;
 using Stockma.Infrastructure.Persistence;
 
 namespace Stockma.Infrastructure.Platform;
@@ -13,8 +14,7 @@ public sealed class PlatformUserReader(StockmaDbContext context, ITenantContext 
 
     public async Task<PlatformUsersResult> GetUsersAsync(PlatformUsersFilter filter, CancellationToken cancellationToken = default)
     {
-        var page = filter.Page < 1 ? 1 : filter.Page;
-        var pageSize = filter.PageSize is < 1 or > MaxPageSize ? DefaultPageSize : filter.PageSize;
+        var (page, pageSize) = PlatformPaging.Normalize(filter.Page, filter.PageSize, DefaultPageSize, MaxPageSize);
 
         return await WithTenantAsync(filter.TenantId, async () =>
         {
@@ -25,14 +25,14 @@ public sealed class PlatformUserReader(StockmaDbContext context, ITenantContext 
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
-                var pattern = $"%{EscapeLike(filter.Search)}%";
+                var pattern = $"%{SqlLike.Escape(filter.Search)}%";
                 baseQuery = baseQuery.Where(u =>
                     EF.Functions.ILike(u.DisplayName, pattern) ||
                     (u.Email != null && EF.Functions.ILike(u.Email, pattern)));
             }
 
             var totalItems = await baseQuery.CountAsync(cancellationToken);
-            var totalPages = totalItems == 0 ? 0 : (int)Math.Ceiling(totalItems / (double)pageSize);
+            var totalPages = PlatformPaging.TotalPages(totalItems, pageSize);
             if (totalPages > 0 && page > totalPages)
             {
                 page = totalPages;
@@ -115,9 +115,4 @@ public sealed class PlatformUserReader(StockmaDbContext context, ITenantContext 
             tenantContext.Set(previousTenant);
         }
     }
-
-    private static string EscapeLike(string value) =>
-        value.Replace("\\", "\\\\", StringComparison.Ordinal)
-             .Replace("%", "\\%", StringComparison.Ordinal)
-             .Replace("_", "\\_", StringComparison.Ordinal);
 }

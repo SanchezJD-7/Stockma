@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Stockma.Application.Platform;
 using Stockma.Application.Platform.Activity;
+using Stockma.Infrastructure.Common;
 using Stockma.Infrastructure.Persistence;
 
 namespace Stockma.Infrastructure.Platform;
@@ -12,8 +13,7 @@ public sealed class PlatformActivityReader(StockmaDbContext context) : IPlatform
 
     public async Task<PlatformActivityResult> GetActivityAsync(PlatformActivityFilter filter, CancellationToken cancellationToken = default)
     {
-        var page = filter.Page < 1 ? 1 : filter.Page;
-        var pageSize = filter.PageSize is < 1 or > MaxPageSize ? DefaultPageSize : filter.PageSize;
+        var (page, pageSize) = PlatformPaging.Normalize(filter.Page, filter.PageSize, DefaultPageSize, MaxPageSize);
 
         IQueryable<Domain.Entities.PlatformActivityEvent> query = context.PlatformActivityEvents
             .AsNoTracking()
@@ -21,7 +21,7 @@ public sealed class PlatformActivityReader(StockmaDbContext context) : IPlatform
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
-            var pattern = $"%{EscapeLike(filter.Search)}%";
+            var pattern = $"%{SqlLike.Escape(filter.Search)}%";
             query = query.Where(x =>
                 EF.Functions.ILike(x.Action, pattern) ||
                 EF.Functions.ILike(x.TenantName, pattern));
@@ -33,7 +33,7 @@ public sealed class PlatformActivityReader(StockmaDbContext context) : IPlatform
         }
 
         var totalItems = await query.CountAsync(cancellationToken);
-        var totalPages = totalItems == 0 ? 0 : (int)Math.Ceiling(totalItems / (double)pageSize);
+        var totalPages = PlatformPaging.TotalPages(totalItems, pageSize);
         if (totalPages > 0 && page > totalPages)
         {
             page = totalPages;
@@ -59,9 +59,4 @@ public sealed class PlatformActivityReader(StockmaDbContext context) : IPlatform
             items,
             new PlatformPaginationDto(page, pageSize, totalItems, totalPages));
     }
-
-    private static string EscapeLike(string value) =>
-        value.Replace("\\", "\\\\", StringComparison.Ordinal)
-            .Replace("%", "\\%", StringComparison.Ordinal)
-            .Replace("_", "\\_", StringComparison.Ordinal);
 }

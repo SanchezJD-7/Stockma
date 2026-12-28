@@ -48,17 +48,13 @@ public static class PlatformIncomeFilterFactory
         TimeProvider timeProvider,
         bool paginate = true)
     {
-        var normalizedSearch = Normalize(search);
-        if (normalizedSearch is not null && normalizedSearch.Length < 3)
-        {
-            normalizedSearch = null;
-        }
-
+        var normalizedSearch = PlatformSearch.Normalize(search);
         var normalizedPeriod = NormalizePeriod(period);
         var (resolvedFrom, resolvedTo) = ResolveRange(normalizedPeriod, from, to, timeProvider);
 
-        var safePage = paginate ? (page < 1 ? 1 : page) : 1;
-        var safePageSize = paginate ? (pageSize is < 1 or > DefaultPageSize ? DefaultPageSize : pageSize) : int.MaxValue;
+        var (safePage, safePageSize) = paginate
+            ? PlatformPaging.Normalize(page, pageSize, DefaultPageSize, DefaultPageSize)
+            : (1, int.MaxValue);
 
         return new PlatformIncomeFilter(
             Search: normalizedSearch,
@@ -91,22 +87,12 @@ public static class PlatformIncomeFilterFactory
 
     private static string NormalizePeriod(string? period)
     {
-        var normalized = Normalize(period)?.ToLowerInvariant();
+        var normalized = PlatformSearch.Normalize(period, minLength: 1)?.ToLowerInvariant();
         if (normalized is null || !SupportedPeriods.Contains(normalized))
         {
             return "all";
         }
 
         return normalized;
-    }
-
-    private static string? Normalize(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return null;
-        }
-
-        return value.Trim();
     }
 }

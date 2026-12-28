@@ -1,5 +1,6 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using Stockma.Application.Platform.Tenants;
+using Stockma.Application.Platform;
 using Stockma.Domain.Enums;
 
 namespace Stockma.Application.Tests;
@@ -66,7 +67,7 @@ public class GetPlatformTenantsQueryTests
                 "Pro",
                 "Retail",
                 new PlatformTenantDetailsDto("Bogota", "+57", null, null, 2, 0m, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, null))],
-            new PlatformTenantsPaginationDto(1, 10, 1, 1),
+            new PlatformPaginationDto(1, 10, 1, 1),
             new PlatformTenantsChartsDto(
                 [new PlatformTenantChartPointDto("Active", 1)],
                 [new PlatformTenantChartPointDto("Pro", 1)],

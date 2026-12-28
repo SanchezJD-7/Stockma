@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Stockma.Application.Platform.Income;
+using Stockma.Application.Platform;
 using Stockma.Domain.Enums;
 using Stockma.Domain.Exceptions;
 
@@ -178,7 +179,7 @@ public class ExportPlatformIncomeQueryTests
             new PlatformIncomeSummaryDto(0, 0, 0, 0, 0),
             [],
             new PlatformIncomeChartsDto([], [], []),
-            new PlatformIncomePaginationDto(1, 10, 0, 0));
+            new PlatformPaginationDto(1, 10, 0, 0));
 
         public Task<PlatformIncomeResult> GetIncomeAsync(PlatformIncomeFilter filter, CancellationToken cancellationToken = default)
         {

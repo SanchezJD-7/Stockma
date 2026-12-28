@@ -85,6 +85,7 @@ export function OwnerTenantsPage() {
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<PlatformTenantListItem | null>(null)
   const [data, setData] = useState<PlatformTenantsResponse>(EMPTY_RESPONSE)
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
@@ -94,9 +95,11 @@ export function OwnerTenantsPage() {
     const finish = () => {
       if (ended) return
       ended = true
+      setIsLoading(false)
       loading.end()
     }
     loading.begin()
+    setIsLoading(true)
     platformService
       .getTenants(toApiFilters(applied, page), controller.signal)
       .then((response) => {
@@ -189,6 +192,7 @@ export function OwnerTenantsPage() {
         <DataTable
           title='Listado de tenants'
           icon={<StorefrontOutlinedIcon aria-hidden='true' />}
+          loading={isLoading}
           action={
             <LinkButton type='button' onClick={clearFilters}>
               Limpiar filtros{' '}

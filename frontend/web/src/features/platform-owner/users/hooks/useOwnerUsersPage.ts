@@ -27,6 +27,8 @@ export function useOwnerUsersPage() {
   const [page, setPage] = useState(1)
   const [users, setUsers] = useState<UsersResponseState>(EMPTY_USERS)
   const [selectedUser, setSelectedUser] = useState<PlatformUserListItem | null>(null)
+  const [loadingUsers, setLoadingUsers] = useState(true)
+  const [tenantsLoaded, setTenantsLoaded] = useState(false)
   const usersPagesCacheRef = useRef(new Map<string, UsersResponseState>())
 
   useEffect(() => {
@@ -54,7 +56,10 @@ export function useOwnerUsersPage() {
         setTenantOptions([])
         setSelectedTenantId('')
       })
-      .finally(() => loading.end())
+      .finally(() => {
+        if (!cancelled) setTenantsLoaded(true)
+        loading.end()
+      })
 
     return () => {
       cancelled = true
@@ -65,6 +70,7 @@ export function useOwnerUsersPage() {
   useEffect(() => {
     if (!selectedTenantId) {
       setUsers(EMPTY_USERS)
+      setLoadingUsers(!tenantsLoaded)
       return
     }
 
@@ -72,6 +78,7 @@ export function useOwnerUsersPage() {
     const cached = usersPagesCacheRef.current.get(cacheKey)
     if (cached) {
       setUsers(cached)
+      setLoadingUsers(false)
       return
     }
 
@@ -82,10 +89,12 @@ export function useOwnerUsersPage() {
     const finish = () => {
       if (ended) return
       ended = true
+      setLoadingUsers(false)
       loading.end()
     }
 
     loading.begin()
+    setLoadingUsers(true)
     platformService
       .getTenantUsers(
         {
@@ -115,7 +124,7 @@ export function useOwnerUsersPage() {
       controller.abort()
       finish()
     }
-  }, [selectedTenantId, appliedUserSearch, page])
+  }, [selectedTenantId, appliedUserSearch, page, tenantsLoaded])
 
   useEffect(() => {
     if (tenantSearch === tenantSearchApplied) return
@@ -168,6 +177,7 @@ export function useOwnerUsersPage() {
     page,
     setPage,
     users,
+    loadingUsers,
     selectedUser,
     setSelectedUser,
   }

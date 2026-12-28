@@ -89,6 +89,7 @@ export function OwnerIncomePage() {
   const [rejectedDateKey, setRejectedDateKey] = useState('')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<PlatformIncomeResponse>(EMPTY_RESPONSE)
+  const [isLoading, setIsLoading] = useState(true)
   const [exportOpen, setExportOpen] = useState(false)
 
   useEffect(() => {
@@ -99,9 +100,11 @@ export function OwnerIncomePage() {
     const finish = () => {
       if (ended) return
       ended = true
+      setIsLoading(false)
       loading.end()
     }
     loading.begin()
+    setIsLoading(true)
     platformService
       .getIncome(toIncomeApiFilters(applied, page), controller.signal)
       .then((response) => {
@@ -200,6 +203,7 @@ export function OwnerIncomePage() {
         <DataTable
           title='Historial de pagos'
           icon={<PaymentsOutlinedIcon aria-hidden='true' />}
+          loading={isLoading}
           action={
             <div className='owner-income__table-actions'>
               <LinkButton type='button' className='owner-income__clear-btn' onClick={clearFilters}>

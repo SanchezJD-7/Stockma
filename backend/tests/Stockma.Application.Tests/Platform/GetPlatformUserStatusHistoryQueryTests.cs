@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Stockma.Application.Platform.Users;
+using Stockma.Application.Platform;
 using Stockma.Domain.Enums;
 using Stockma.Domain.Exceptions;
 
@@ -68,7 +69,7 @@ public class GetPlatformUserStatusHistoryQueryTests
             [new PlatformUserStatusHistoryItemDto(null, UserStatus.Active, DateTimeOffset.UtcNow, "Alta", "Owner")]);
 
         public Task<PlatformUsersResult> GetUsersAsync(PlatformUsersFilter filter, CancellationToken cancellationToken = default)
-            => Task.FromResult(new PlatformUsersResult([], new PlatformUsersPaginationDto(1, 12, 0, 0)));
+            => Task.FromResult(new PlatformUsersResult([], new PlatformPaginationDto(1, 12, 0, 0)));
 
         public Task<PlatformUserStatusHistoryResult?> GetUserStatusHistoryAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken = default)
         {
