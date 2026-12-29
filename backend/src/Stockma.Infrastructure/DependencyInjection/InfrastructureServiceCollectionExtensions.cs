@@ -57,6 +57,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformIncomeReader, PlatformIncomeReader>();
         services.AddScoped<IPlatformUserReader, PlatformUserReader>();
         services.AddScoped<IPlatformActivityReader, PlatformActivityReader>();
+        services.AddScoped<IPlatformActivityRecorder, PlatformActivityRecorder>();
         QuestPDF.Settings.License = LicenseType.Community;
         services.AddSingleton<IPlatformIncomePdfExporter, QuestPdfPlatformIncomePdfExporter>();
         services.AddSingleton<IEmailQueue, EmailQueue>();

@@ -15,8 +15,9 @@ public class RegisterUserCommandTests
 
     private readonly FakeUserAccounts accounts = new();
     private readonly FakeTenantContext tenantContext = new(TenantId);
+    private readonly FakePlatformActivityRecorder activityRecorder = new();
 
-    private RegisterUserCommandHandler CreateHandler() => new(accounts, tenantContext);
+    private RegisterUserCommandHandler CreateHandler() => new(accounts, tenantContext, activityRecorder, TimeProvider.System);
 
     private static RegisterUserCommand Command(
         string phoneNumber = PhoneNumber,
@@ -124,9 +125,20 @@ public class RegisterUserCommandTests
     [Fact]
     public async Task Register_TrimsTheEmail()
     {
-        await new RegisterUserCommandHandler(accounts, tenantContext)
+        await CreateHandler()
             .Handle(new RegisterUserCommand($"  {Email}  ", Password, PhoneNumber, TenantRoles.Member), default);
 
         accounts.Created!.Email.Should().Be(Email);
+    }
+
+    [Fact]
+    public async Task Register_RegistraActividadDePlataforma()
+    {
+        await CreateHandler().Handle(Command(), default);
+
+        var record = activityRecorder.Records.Should().ContainSingle().Subject;
+        record.Action.Should().Be("Usuario registrado");
+        record.TenantId.Should().Be(TenantId);
+        record.Detail.Should().Contain(Email);
     }
 }

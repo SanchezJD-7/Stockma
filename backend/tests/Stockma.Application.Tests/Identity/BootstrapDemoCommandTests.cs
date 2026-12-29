@@ -17,8 +17,9 @@ public class BootstrapDemoCommandTests
     private readonly FakeUserAccounts accounts = new();
     private readonly FakeTenantAccounts tenants = new();
     private readonly FakeTenantContext tenantContext = new(Guid.Empty);
+    private readonly FakePlatformActivityRecorder activityRecorder = new();
 
-    private BootstrapDemoCommandHandler CreateHandler() => new(tenants, accounts, tenantContext);
+    private BootstrapDemoCommandHandler CreateHandler() => new(tenants, accounts, tenantContext, activityRecorder, TimeProvider.System);
 
     private static BootstrapDemoCommand Command() => new(TenantId, Email, Password, PhoneNumber);
 

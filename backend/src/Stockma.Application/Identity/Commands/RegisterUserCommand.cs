@@ -1,5 +1,6 @@
 using MediatR;
 using Stockma.Application.Common;
+using Stockma.Application.Platform.Activity;
 using Stockma.Domain.Exceptions;
 
 namespace Stockma.Application.Identity.Commands;
@@ -12,7 +13,9 @@ public sealed record RegisterUserCommand(
 
 public sealed class RegisterUserCommandHandler(
     IUserAccounts accounts,
-    ITenantContext tenantContext) : IRequestHandler<RegisterUserCommand, RegisteredUser>
+    ITenantContext tenantContext,
+    IPlatformActivityRecorder activityRecorder,
+    TimeProvider timeProvider) : IRequestHandler<RegisterUserCommand, RegisteredUser>
 {
     public async Task<RegisteredUser> Handle(RegisterUserCommand command, CancellationToken cancellationToken)
     {
@@ -24,7 +27,7 @@ public sealed class RegisterUserCommandHandler(
         if (string.IsNullOrWhiteSpace(command.PhoneNumber))
         {
             throw new ValidationFailedException(
-                "El celular es obligatorio en el alta: sin el, el usuario no puede recibir el OTP.");
+                "El celular es obligatorio en el alta: sin él, el usuario no puede recibir el OTP.");
         }
 
         if (!TenantRoles.IsKnown(command.Role))
@@ -42,6 +45,16 @@ public sealed class RegisterUserCommandHandler(
 
         var userId = await accounts.CreateAsync(
             new NewUser(tenantContext.TenantId, email, command.Password, command.PhoneNumber.Trim(), command.Role),
+            cancellationToken);
+
+        await activityRecorder.RecordAsync(
+            new PlatformActivityRecord(
+                tenantContext.TenantId,
+                "Usuario registrado",
+                $"Se registró el usuario {email}.",
+                "Administrador",
+                "person_add",
+                timeProvider.GetUtcNow()),
             cancellationToken);
 
         return new RegisteredUser(userId, email);

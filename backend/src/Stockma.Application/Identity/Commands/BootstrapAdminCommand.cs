@@ -1,5 +1,6 @@
 using MediatR;
 using Stockma.Application.Common;
+using Stockma.Application.Platform.Activity;
 using Stockma.Domain.Exceptions;
 
 namespace Stockma.Application.Identity.Commands;
@@ -13,7 +14,9 @@ public sealed record BootstrapAdminCommand(
 public sealed class BootstrapAdminCommandHandler(
     ITenantAccounts tenants,
     IUserAccounts accounts,
-    ITenantContext tenantContext) : IRequestHandler<BootstrapAdminCommand, RegisteredUser>
+    ITenantContext tenantContext,
+    IPlatformActivityRecorder activityRecorder,
+    TimeProvider timeProvider) : IRequestHandler<BootstrapAdminCommand, RegisteredUser>
 {
     public async Task<RegisteredUser> Handle(BootstrapAdminCommand command, CancellationToken cancellationToken)
     {
@@ -33,7 +36,7 @@ public sealed class BootstrapAdminCommandHandler(
                     throw new TenantAlreadyBootstrappedException(command.TenantId);
                 }
 
-                var register = new RegisterUserCommandHandler(accounts, tenantContext);
+                var register = new RegisterUserCommandHandler(accounts, tenantContext, activityRecorder, timeProvider);
 
                 return await register.Handle(
                     new RegisterUserCommand(command.Email, command.Password, command.PhoneNumber, TenantRoles.TenantAdmin),

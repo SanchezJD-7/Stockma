@@ -1,4 +1,4 @@
-﻿# Tasks: 010-owner-activity
+# Tasks: 010-owner-activity
 
 ## Phase 1 - Dominio / Persistencia
 - [x] 1.1 (Red) Tests de dominio para `PlatformActivityEvent` (campos requeridos, actor sistema, occurredAt UTC/offset).
@@ -15,10 +15,10 @@
 - [x] 2.6 (Refactor) Reusar patrones de paginación/filtros owner existentes.
 
 ## Phase 3 - Emisión de eventos reales
-- [ ] 3.1 Definir catálogo inicial de eventos a emitir (acciones reales existentes).
-- [ ] 3.2 (Red) Tests de integración/unitarios: acción real genera registro de actividad.
-- [ ] 3.3 (Green) Registrar eventos desde casos de uso/servicios existentes (mínimo viable).
-- [ ] 3.4 (Refactor) Centralizar helper/servicio de registro para evitar duplicación.
+- [x] 3.1 Definir catálogo inicial de eventos a emitir (acciones reales existentes).
+- [x] 3.2 (Red) Tests de integración/unitarios: acción real genera registro de actividad.
+- [x] 3.3 (Green) Registrar eventos desde casos de uso/servicios existentes (mínimo viable).
+- [x] 3.4 (Refactor) Centralizar helper/servicio de registro para evitar duplicación.
 
 ## Phase 4 - Frontend
 - [ ] 4.1 (Red) Tests `OwnerActivityPage`: render, loading/empty/error, filtros, paginación.

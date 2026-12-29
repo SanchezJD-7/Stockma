@@ -12,9 +12,11 @@ public class SetUserEnabledCommandTests
     private readonly FakeUserAccounts accounts = new();
     private readonly FakeRefreshTokens refreshTokens = new();
     private readonly FakeTrustedDevices trustedDevices = new();
+    private readonly FakeTenantContext tenantContext = new(Guid.Parse("11111111-1111-1111-1111-111111111111"));
+    private readonly FakePlatformActivityRecorder activityRecorder = new();
 
     private SetUserEnabledCommandHandler CreateHandler() =>
-        new(accounts, refreshTokens, trustedDevices, TimeProvider.System);
+        new(accounts, refreshTokens, trustedDevices, tenantContext, activityRecorder, TimeProvider.System);
 
     [Fact]
     public async Task Disable_AMember_RevokesEveryDeviceAndSessionBeforeLockingTheAccount()
@@ -111,5 +113,19 @@ public class SetUserEnabledCommandTests
         accounts.AccountEnabledSet.Should().BeNull();
         trustedDevices.Revocations.Should().BeEmpty();
         refreshTokens.UserRevocations.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Disable_RegistraActividadDePlataforma()
+    {
+        accounts.CurrentRole = TenantRoles.Member;
+
+        await CreateHandler().Handle(new SetUserEnabledCommand(UserId, Enabled: false), default);
+
+        var record = activityRecorder.Records.Should().ContainSingle().Subject;
+        record.TenantId.Should().Be(tenantContext.TenantId);
+        record.Action.Should().Be("Usuario deshabilitado");
+        record.ActorName.Should().Be("Administrador");
+        record.Icon.Should().Be("person_off");
     }
 }

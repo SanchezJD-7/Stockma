@@ -1,4 +1,6 @@
 using MediatR;
+using Stockma.Application.Common;
+using Stockma.Application.Platform.Activity;
 using Stockma.Domain.Exceptions;
 
 namespace Stockma.Application.Identity.Commands;
@@ -11,6 +13,8 @@ public sealed class SetUserRoleCommandHandler(
     IUserAccounts accounts,
     IRefreshTokens refreshTokens,
     ITrustedDevices trustedDevices,
+    ITenantContext tenantContext,
+    IPlatformActivityRecorder activityRecorder,
     TimeProvider timeProvider) : IRequestHandler<SetUserRoleCommand, SetUserRoleResult>
 {
     public async Task<SetUserRoleResult> Handle(SetUserRoleCommand command,CancellationToken cancellationToken)
@@ -50,6 +54,16 @@ public sealed class SetUserRoleCommandHandler(
         }
 
         await accounts.SetRoleAsync(command.UserId, role, cancellationToken);
+
+        await activityRecorder.RecordAsync(
+            new PlatformActivityRecord(
+                tenantContext.TenantId,
+                "Rol de usuario actualizado",
+                $"Se actualizó el rol de un usuario a {role}.",
+                "Administrador",
+                "manage_accounts",
+                timeProvider.GetUtcNow()),
+            cancellationToken);
 
         return new SetUserRoleResult(command.UserId, role);
     }
