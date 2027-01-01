@@ -58,7 +58,7 @@ export function OwnerIncomePage() {
             key: 'completed',
             label: 'Completados',
             value: String(data.summary.completedCount),
-            meta: 'Pagos completados en el periodo.',
+            meta: 'Pagos completados',
           },
           {
             key: 'pending',
@@ -86,14 +86,14 @@ export function OwnerIncomePage() {
         />
         <OwnerChartCard
           type='doughnut'
-          title='Por método de pago'
+          title='Ingresos por método de pago'
           icon={<DonutLargeOutlinedIcon fontSize='inherit' />}
           labels={data.charts.byMethod.map((item) => item.label)}
           values={data.charts.byMethod.map((item) => item.amountCop)}
         />
         <OwnerChartCard
           type='bar'
-          title='Por estado'
+          title='Estado de los pagos'
           icon={<RuleOutlinedIcon fontSize='inherit' />}
           labels={data.charts.byStatus.map((item) => item.label)}
           values={data.charts.byStatus.map((item) => item.count)}

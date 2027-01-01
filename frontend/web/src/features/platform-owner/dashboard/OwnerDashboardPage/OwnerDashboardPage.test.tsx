@@ -1,6 +1,7 @@
 ﻿import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { OwnerDashboardPage } from './OwnerDashboardPage'
+import { resetOwnerDashboardCache } from '../hooks/useOwnerDashboard'
 
 const getDashboardMock = vi.hoisted(() => vi.fn())
 
@@ -44,6 +45,7 @@ const dashboard = {
 
 describe('OwnerDashboardPage', () => {
   beforeEach(() => {
+    resetOwnerDashboardCache()
     getDashboardMock.mockReset()
   })
 
