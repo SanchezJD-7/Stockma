@@ -10,8 +10,17 @@ import { activityIcon } from '../activity-icons'
 import './OwnerActivityPage.css'
 
 export function OwnerActivityPage() {
-  const { draft, setDraft, data, isLoading, setPage, applyDisabled, applyFilters, clearFilters } =
-    useOwnerActivityPage()
+  const {
+    draft,
+    setDraft,
+    data,
+    isLoading,
+    setPage,
+    applyDisabled,
+    applyFilters,
+    clearFilters,
+    hasAppliedFilters,
+  } = useOwnerActivityPage()
 
   return (
     <section className='owner-activity'>
@@ -62,7 +71,11 @@ export function OwnerActivityPage() {
           }
           rows={data.items}
           rowKey={(item) => item.id}
-          emptyMessage='No hay eventos que coincidan con los filtros'
+          emptyMessage={
+            hasAppliedFilters
+              ? 'No hay eventos que coincidan con los filtros'
+              : 'Sin registro de actividad'
+          }
           pagination={{
             page: data.pagination.page,
             totalPages: data.pagination.totalPages,

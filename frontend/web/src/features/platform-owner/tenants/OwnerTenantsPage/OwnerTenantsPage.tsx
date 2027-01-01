@@ -152,7 +152,9 @@ export function OwnerTenantsPage() {
         />
       </div>
 
-      {selected ? <TenantDetailModal tenant={selected} onClose={() => setSelected(null)} /> : null}
+      {selected ? (
+        <TenantDetailModal tenant={selected} onClose={() => setSelected(null)} showActions />
+      ) : null}
     </section>
   )
 }

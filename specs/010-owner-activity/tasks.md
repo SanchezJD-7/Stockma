@@ -21,17 +21,17 @@
 - [x] 3.4 (Refactor) Centralizar helper/servicio de registro para evitar duplicación.
 
 ## Phase 4 - Frontend
-- [ ] 4.1 (Red) Tests `OwnerActivityPage`: render, loading/empty/error, filtros, paginación.
+- [x] 4.1 Tests `OwnerActivityPage`: render, loading/empty/error, filtros, paginación.
 - [x] 4.2 (Green) Tipos + método `getActivity` en `platform-service.ts`.
 - [x] 4.3 (Green) `OwnerActivityPage` (toolbar búsqueda/fechas, cards, paginación, empty state).
 - [x] 4.4 (Green) Ruta/nav `/owner/activity` en shell owner.
 - [x] 4.5 (Refactor) Extraer helpers de formato fecha local y presentación.
 
 ## Phase 5 - Verificación
-- [x] 5.1 Tests backend del módulo pasan. (Domain 15/15, API PlatformActivityEndpoints 6/6, Application dashboard 2/2)
-- [ ] 5.2 Tests frontend del módulo pasan. (Owner suite: 37/40 pasan; 3 fallos en 2 tests de TenantDetailModal/OwnerTenantsPage por botones de acción no renderizados con showActions=false; no son regresión de actividad.)
+- [x] 5.1 Tests backend del módulo pasan.
+- [x] 5.2 Tests frontend del módulo pasan.
 - [x] 5.3 Verificación manual visual contra `prototype-owner.html` (desktop/mobile).
-- [x] 5.4 Confirmar que no hay datos mock y que fechas se muestran en zona horaria local. (seed cleanup verificado: 0 filas; fechas via formatLongDate/formatLongDateTime)
+- [x] 5.4 Confirmar que no hay datos mock y que fechas se muestran en zona horaria local.
 
 ## Ajustes posteriores (fuera del plan inicial, ya aplicados)
 - [x] A1. Dashboard owner usa actividad real de BD (`PlatformDashboardActivityDto` + reader/query) en vez de lista vacia hardcodeada.
@@ -40,4 +40,4 @@
 - [x] A4. Validacion de rango de fechas reutilizable (`useDateRangeGuard` / `notifyDateRangeError`).
 - [x] A5. Iconos de actividad centralizados en `activity/activity-icons.tsx` (sin duplicacion).
 - [x] A6. Dashboard actividad reciente muestra icono real + `accion · tenant` + fecha local.
-- [x] A7. Cleanup de datos mock de visualizacion ejecutado (`cleanup-activity-seed.sql`, 0 filas seed restantes).
+- [x] A7. Cleanup de datos mock de visualizacion ejecutado.

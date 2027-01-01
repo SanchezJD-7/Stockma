@@ -68,7 +68,7 @@ export function useOwnerActivityPage() {
       })
       .catch(() => {
         if (cancelled || controller.signal.aborted) return
-        notify.error('No se pudo cargar la actividad.')
+        notify.error('No se pudo cargar la actividad')
         setData(EMPTY_RESPONSE)
       })
       .finally(finish)
@@ -95,6 +95,8 @@ export function useOwnerActivityPage() {
     setPage(1)
   }
 
+  const hasAppliedFilters = Boolean(applied.search || applied.dateFrom || applied.dateTo)
+
   return {
     draft,
     setDraft,
@@ -106,5 +108,6 @@ export function useOwnerActivityPage() {
     applyDisabled,
     applyFilters,
     clearFilters,
+    hasAppliedFilters,
   }
 }
