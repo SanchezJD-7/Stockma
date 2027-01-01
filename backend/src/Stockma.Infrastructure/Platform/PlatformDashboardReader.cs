@@ -57,4 +57,21 @@ public sealed class PlatformDashboardReader(StockmaDbContext context) : IPlatfor
                     t.LastActivityAt)))
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<PlatformDashboardActivityDto>> GetRecentActivityAsync(int take, CancellationToken cancellationToken = default)
+    {
+        return await context.PlatformActivityEvents
+            .AsNoTracking()
+            .OrderByDescending(x => x.OccurredAt)
+            .Take(take)
+            .Select(x => new PlatformDashboardActivityDto(
+                x.Id,
+                x.Action,
+                x.Detail,
+                x.TenantName,
+                x.OccurredAt,
+                x.ActorName,
+                x.Icon))
+            .ToListAsync(cancellationToken);
+    }
 }

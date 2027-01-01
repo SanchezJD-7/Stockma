@@ -1,6 +1,21 @@
 ﻿import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { OwnerDashboardPage } from './OwnerDashboardPage'
+
+const getDashboardMock = vi.hoisted(() => vi.fn())
+
+vi.mock('../../api/platform-service', () => {
+  return {
+    default: class PlatformService {
+      getDashboard = getDashboardMock
+    },
+  }
+})
+
+vi.mock('../../../../shared/notify/notify', () => ({
+  notify: { error: vi.fn(), success: vi.fn() },
+  useNotify: () => ({ error: vi.fn(), success: vi.fn() }),
+}))
 
 const dashboard = {
   tenantSummary: { total: 12, active: 7, trial: 3, suspended: 2 },
@@ -28,11 +43,15 @@ const dashboard = {
 }
 
 describe('OwnerDashboardPage', () => {
-  it('renderiza KPIs y tenants recientes del dashboard', () => {
-    render(<OwnerDashboardPage dashboard={dashboard} onNavigate={vi.fn()} />)
+  beforeEach(() => {
+    getDashboardMock.mockReset()
+  })
 
-    expect(screen.getByText('Dashboard')).toBeTruthy()
-    expect(screen.getByText('TENANTS TOTALES')).toBeTruthy()
+  it('renderiza KPIs y tenants recientes del dashboard', async () => {
+    getDashboardMock.mockResolvedValue(dashboard)
+    render(<OwnerDashboardPage onNavigate={vi.fn()} />)
+
+    expect(await screen.findByText('TENANTS TOTALES')).toBeTruthy()
     expect(screen.getByText('12')).toBeTruthy()
     expect(screen.getByText('ACTIVOS')).toBeTruthy()
     expect(screen.getByText('7')).toBeTruthy()
@@ -48,45 +67,40 @@ describe('OwnerDashboardPage', () => {
   })
 
   it('no muestra contenido cuando aún no hay datos cargados', () => {
-    render(<OwnerDashboardPage dashboard={null} onNavigate={vi.fn()} />)
+    getDashboardMock.mockReturnValue(new Promise(() => {}))
+    render(<OwnerDashboardPage onNavigate={vi.fn()} />)
 
     expect(screen.queryByText('TENANTS TOTALES')).toBeNull()
   })
 
-  it('muestra estado vacío cuando no hay tenants recientes', () => {
-    render(
-      <OwnerDashboardPage
-        dashboard={{
-          tenantSummary: { total: 0, active: 0, trial: 0, suspended: 0 },
-          recentTenants: [],
-          recentActivity: [],
-        }}
-        onNavigate={vi.fn()}
-      />,
-    )
+  it('muestra estado vacío cuando no hay tenants recientes', async () => {
+    getDashboardMock.mockResolvedValue({
+      tenantSummary: { total: 0, active: 0, trial: 0, suspended: 0 },
+      recentTenants: [],
+      recentActivity: [],
+    })
+    render(<OwnerDashboardPage onNavigate={vi.fn()} />)
 
-    expect(screen.getByText(/no hay tenants registrados en el último mes/i)).toBeTruthy()
+    expect(await screen.findByText(/no hay tenants registrados en el último mes/i)).toBeTruthy()
   })
 
-  it('muestra actividad reciente vacía sin datos inventados', () => {
-    render(
-      <OwnerDashboardPage
-        dashboard={{
-          tenantSummary: { total: 1, active: 1, trial: 0, suspended: 0 },
-          recentTenants: [],
-          recentActivity: [],
-        }}
-        onNavigate={vi.fn()}
-      />,
-    )
+  it('muestra actividad reciente vacía sin datos inventados', async () => {
+    getDashboardMock.mockResolvedValue({
+      tenantSummary: { total: 1, active: 1, trial: 0, suspended: 0 },
+      recentTenants: [],
+      recentActivity: [],
+    })
+    render(<OwnerDashboardPage onNavigate={vi.fn()} />)
 
-    expect(screen.getByText('Sin actividad registrada hoy')).toBeTruthy()
+    expect(await screen.findByText('Sin actividad registrada')).toBeTruthy()
   })
 
   it('navega a tenants al hacer click en Ver todos y abre el detalle sin botones al clickear una fila', async () => {
+    getDashboardMock.mockResolvedValue(dashboard)
     const onNavigate = vi.fn()
-    render(<OwnerDashboardPage dashboard={dashboard} onNavigate={onNavigate} />)
+    render(<OwnerDashboardPage onNavigate={onNavigate} />)
 
+    await screen.findByText('Acme')
     fireEvent.click(screen.getByRole('button', { name: /ver todos/i }))
     expect(onNavigate).toHaveBeenCalledWith('/owner/tenants')
 

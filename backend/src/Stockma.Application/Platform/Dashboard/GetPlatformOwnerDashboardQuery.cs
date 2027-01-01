@@ -17,7 +17,8 @@ public sealed class GetPlatformOwnerDashboardQueryHandler(
 
         var summary = await reader.GetTenantSummaryAsync(cancellationToken);
         var recentTenants = await reader.GetRecentTenantsAsync(createdSinceUtc, cancellationToken);
+        var recentActivity = await reader.GetRecentActivityAsync(20, cancellationToken);
 
-        return new PlatformDashboardDto(summary, recentTenants, Array.Empty<object>());
+        return new PlatformDashboardDto(summary, recentTenants, recentActivity);
     }
 }

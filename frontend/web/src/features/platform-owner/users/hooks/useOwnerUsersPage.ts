@@ -138,15 +138,6 @@ export function useOwnerUsersPage() {
     setTenantSearchApplied(tenantSearch)
   }
 
-  useEffect(() => {
-    if (userSearch === appliedUserSearch) return
-    const handle = window.setTimeout(() => {
-      setPage(1)
-      setAppliedUserSearch(userSearch)
-    }, 350)
-    return () => window.clearTimeout(handle)
-  }, [userSearch, appliedUserSearch])
-
   function applyUserSearch() {
     setPage(1)
     setAppliedUserSearch(userSearch)
@@ -174,6 +165,7 @@ export function useOwnerUsersPage() {
     setUserSearch,
     applyUserSearch,
     clearUserSearch,
+    appliedUserSearch,
     page,
     setPage,
     users,

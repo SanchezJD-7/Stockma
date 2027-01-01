@@ -62,6 +62,9 @@ public class GetPlatformOwnerDashboardQueryTests
             LastCreatedSinceUtc = createdSinceUtc;
             return Task.FromResult(recentTenants);
         }
+
+        public Task<IReadOnlyList<PlatformDashboardActivityDto>> GetRecentActivityAsync(int take, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<PlatformDashboardActivityDto>>([]);
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider

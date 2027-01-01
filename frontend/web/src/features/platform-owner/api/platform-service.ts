@@ -29,10 +29,20 @@ export interface RecentTenant {
   details: PlatformTenantDetails
 }
 
+export interface PlatformDashboardActivity {
+  id: string
+  action: string
+  detail: string
+  tenantName: string
+  at: string
+  actor: string | null
+  icon: string
+}
+
 export interface PlatformDashboard {
   tenantSummary: TenantSummary
   recentTenants: RecentTenant[]
-  recentActivity: unknown[]
+  recentActivity: PlatformDashboardActivity[]
 }
 
 interface PlatformTenantDetails {
@@ -231,6 +241,37 @@ export interface PlatformUserStatusHistoryResponse {
   userId: string
   items: PlatformUserStatusHistoryItem[]
 }
+export interface PlatformActivityItem {
+  id: string
+  tenantId: string
+  tenantName: string
+  action: string
+  detail: string
+  actor: string
+  icon: string
+  occurredAt: string
+}
+
+interface PlatformActivityPagination {
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
+}
+
+export interface PlatformActivityResponse {
+  items: PlatformActivityItem[]
+  pagination: PlatformActivityPagination
+}
+
+export interface PlatformActivityFilters {
+  search?: string
+  dateFrom?: string
+  dateTo?: string
+  page?: number
+  pageSize?: number
+}
+
 let inflightProfile: Promise<PlatformProfile> | null = null
 
 class PlatformService {
@@ -289,6 +330,25 @@ class PlatformService {
     const query = buildIncomeParams(filters).toString()
     const { data } = await axios.get<PlatformIncomeResponse>(
       `${config.API_URL}/api/platform/income${query ? `?${query}` : ''}`,
+      { signal },
+    )
+    return data
+  }
+
+  async getActivity(
+    filters: PlatformActivityFilters = {},
+    signal?: AbortSignal,
+  ): Promise<PlatformActivityResponse> {
+    const params = new URLSearchParams()
+    if (filters.search?.trim()) params.set('search', filters.search.trim())
+    if (filters.dateFrom) params.set('dateFrom', filters.dateFrom)
+    if (filters.dateTo) params.set('dateTo', filters.dateTo)
+    if (filters.page) params.set('page', String(filters.page))
+    if (filters.pageSize) params.set('pageSize', String(filters.pageSize))
+
+    const query = params.toString()
+    const { data } = await axios.get<PlatformActivityResponse>(
+      `${config.API_URL}/api/platform/activity${query ? `?${query}` : ''}`,
       { signal },
     )
     return data

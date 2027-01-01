@@ -1,9 +1,10 @@
 ﻿import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined'
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined'
 import { useEffect, useRef, useState } from 'react'
 import { PageHeader } from '../../../../shared/components/PageHeader/PageHeader'
 import { DataTable } from '../../../../shared/components/DataTable/DataTable'
+import { SearchInput } from '../../../../shared/components/SearchInput/SearchInput'
+import { PrimaryButton } from '../../../../styles/components/buttons.styles'
 import { UserCard } from '../components/UserCard'
 import { UserStatusHistoryModal } from '../components/UserStatusHistoryModal'
 import { useOwnerUsersPage } from '../hooks/useOwnerUsersPage'
@@ -18,6 +19,8 @@ export function OwnerUsersPage() {
     selectTenant,
     userSearch,
     setUserSearch,
+    applyUserSearch,
+    appliedUserSearch,
     setPage,
     users,
     loadingUsers,
@@ -67,8 +70,7 @@ export function OwnerUsersPage() {
               {tenantOpen ? (
                 <div className='owner-users__tenant-menu' role='listbox'>
                   <div className='owner-users__tenant-menu-search'>
-                    <input
-                      type='text'
+                    <SearchInput
                       value={tenantSearch}
                       onChange={(event) => setTenantSearch(event.target.value)}
                       placeholder='Buscar tenant'
@@ -102,20 +104,23 @@ export function OwnerUsersPage() {
           }
           toolbar={
             <div className='owner-users__toolbar'>
-              <div className='owner-users__search-wrap'>
-                <SearchOutlinedIcon aria-hidden='true' className='owner-users__search-icon' />
-                <input
-                  className='owner-users__search-input'
-                  type='search'
-                  placeholder='Buscar por nombre o correo'
-                  value={userSearch}
-                  onChange={(event) => {
-                    setUserSearch(event.target.value)
-                  }}
-                  aria-label='Buscar usuario por nombre o correo'
-                  autoComplete='off'
-                />
-              </div>
+              <SearchInput
+                wrapperClassName='owner-users__search-wrap'
+                placeholder='Buscar por nombre o correo'
+                value={userSearch}
+                onChange={(event) => {
+                  setUserSearch(event.target.value)
+                }}
+                aria-label='Buscar usuario por nombre o correo'
+                autoComplete='off'
+              />
+              <PrimaryButton
+                type='button'
+                onClick={applyUserSearch}
+                disabled={userSearch === appliedUserSearch}
+              >
+                Aplicar filtros
+              </PrimaryButton>
             </div>
           }
           rows={users.items}

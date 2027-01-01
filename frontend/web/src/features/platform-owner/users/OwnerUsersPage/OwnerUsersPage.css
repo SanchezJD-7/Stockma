@@ -1,4 +1,4 @@
-﻿.owner-users {
+.owner-users {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -70,10 +70,7 @@
 .owner-users__tenant-trigger.is-open,
 .owner-users__tenant-trigger:focus,
 .owner-users__tenant-trigger:focus-visible,
-.owner-users__tenant-menu-search input:focus,
-.owner-users__search-input:focus,
 .owner-users__tenant-option:focus-visible,
-.owner-users__page-btn:focus-visible,
 .owner-users__page-btn:focus-visible {
   outline: none;
   border-color: var(--brand-teal);
@@ -111,18 +108,6 @@
   padding: 6px 6px 8px;
   border-bottom: 1px solid var(--owner-border);
   margin-bottom: 6px;
-}
-
-.owner-users__tenant-menu-search input {
-  width: 100%;
-  background: var(--owner-surface);
-  color: var(--owner-text);
-  border: 1px solid var(--owner-border);
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: var(--fs-12);
-  font-family: inherit;
-  font-weight: 500;
 }
 
 .owner-users__tenant-option {
@@ -185,44 +170,20 @@
 .owner-users__toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 12px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--owner-border);
   flex-wrap: wrap;
 }
 
+.owner-users__toolbar > button {
+  margin-left: auto;
+}
+
 .owner-users__search-wrap {
-  position: relative;
-  flex: 1 1 280px;
-  max-width: 420px;
-}
-
-.owner-users__search-icon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--owner-muted);
-  pointer-events: none;
-  font-size: var(--fs-18);
-}
-
-.owner-users__search-input {
-  width: 100%;
-  min-height: 42px;
-  border: 1px solid var(--owner-border);
-  background: var(--owner-surface);
-  color: var(--owner-text);
-  border-radius: var(--radius-card);
-  padding: 10px 12px 10px 40px;
-  font: inherit;
-  font-size: var(--fs-12);
-  font-weight: 500;
-}
-
-.owner-users__search-input::placeholder {
-  color: var(--owner-muted);
+  flex: 0 1 320px;
+  max-width: 320px;
 }
 
 .owner-users__cards {
@@ -264,11 +225,28 @@
   .owner-users__toolbar {
     padding: 16px;
   }
-  .owner-users__tenant-select,
+}
+
+@media (max-width: 560px) {
+  .owner-users .data-table__action {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .owner-users__tenant-select {
+    max-width: 100%;
+  }
   .owner-users__search-wrap {
     max-width: none;
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .owner-users__toolbar > button {
+    width: 100%;
+    margin-left: 0;
   }
 }
+
 .owner-users .data-table__list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

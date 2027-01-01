@@ -22,13 +22,22 @@
 
 ## Phase 4 - Frontend
 - [ ] 4.1 (Red) Tests `OwnerActivityPage`: render, loading/empty/error, filtros, paginación.
-- [ ] 4.2 (Green) Tipos + método `getActivity` en `platform-service.ts`.
-- [ ] 4.3 (Green) `OwnerActivityPage` (toolbar búsqueda/fechas, cards, paginación, empty state).
-- [ ] 4.4 (Green) Ruta/nav `/owner/activity` en shell owner.
-- [ ] 4.5 (Refactor) Extraer helpers de formato fecha local y presentación.
+- [x] 4.2 (Green) Tipos + método `getActivity` en `platform-service.ts`.
+- [x] 4.3 (Green) `OwnerActivityPage` (toolbar búsqueda/fechas, cards, paginación, empty state).
+- [x] 4.4 (Green) Ruta/nav `/owner/activity` en shell owner.
+- [x] 4.5 (Refactor) Extraer helpers de formato fecha local y presentación.
 
 ## Phase 5 - Verificación
 - [ ] 5.1 Tests backend del módulo pasan.
 - [ ] 5.2 Tests frontend del módulo pasan.
 - [ ] 5.3 Verificación manual visual contra `prototype-owner.html` (desktop/mobile).
 - [ ] 5.4 Confirmar que no hay datos mock y que fechas se muestran en zona horaria local.
+
+## Ajustes posteriores (fuera del plan inicial, ya aplicados)
+- [x] A1. Dashboard owner usa actividad real de BD (`PlatformDashboardActivityDto` + reader/query) en vez de lista vacia hardcodeada.
+- [x] A2. `OwnerDashboardPage` consume dashboard real por hook (`useOwnerDashboard`), sin props mock.
+- [x] A3. Logica de filtros/fetch/paginacion extraida a hooks por feature (`useOwnerActivityPage`, `useOwnerTenantsPage`, `useOwnerIncomePage`).
+- [x] A4. Validacion de rango de fechas reutilizable (`useDateRangeGuard` / `notifyDateRangeError`).
+- [x] A5. Iconos de actividad centralizados en `activity/activity-icons.tsx` (sin duplicacion).
+- [x] A6. Dashboard actividad reciente muestra icono real + `accion · tenant` + fecha local.
+- [ ] A7. Cleanup de datos mock de visualizacion: ejecutar `specs/010-owner-activity/cleanup-activity-seed.sql` cuando se confirme la UI.
