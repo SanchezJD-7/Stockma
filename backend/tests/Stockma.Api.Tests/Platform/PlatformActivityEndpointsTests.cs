@@ -102,7 +102,6 @@ public class PlatformActivityEndpointsTests(StockmaApiFactory factory) : IClassF
         var items = payload.GetProperty("items");
         items.GetArrayLength().Should().Be(2);
 
-        // orden desc por occurredAt
         items[0].GetProperty("tenantName").GetString().Should().Be("Tienda Beta");
         items[1].GetProperty("tenantName").GetString().Should().Be("Farmacia Alpha");
 
@@ -163,7 +162,6 @@ public class PlatformActivityEndpointsTests(StockmaApiFactory factory) : IClassF
         rangedPayload.GetProperty("pagination").GetProperty("totalItems").GetInt32().Should().Be(1);
         rangedPayload.GetProperty("items")[0].GetProperty("action").GetString().Should().Be("Fecha A2");
 
-        // rango incompleto => no filtra por fecha (usa search para acotar al set de esta prueba)
         var incomplete = await client.GetAsync("/api/platform/activity?search=Fecha&dateFrom=2027-06-10T00:00:00Z&page=1&pageSize=10");
         incomplete.StatusCode.Should().Be(HttpStatusCode.OK);
         var incompletePayload = await incomplete.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);

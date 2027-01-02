@@ -8,16 +8,17 @@ import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
 import logoHorizontal from '../../../../assets/Stockma_horizontal.png'
 import logoHorizontalDark from '../../../../assets/Stockma_horizontal_dark.png'
+import type { ElementType } from 'react'
 import { OWNER_ROUTES } from '../../owner-routes'
 import './OwnerShell.css'
 
-const NAV_ITEMS = [
+const NAV_ITEMS: { path: string; label: string; Icon: ElementType }[] = [
   { path: OWNER_ROUTES[0], label: 'Dashboard', Icon: DashboardOutlinedIcon },
   { path: OWNER_ROUTES[1], label: 'Tenants', Icon: StorefrontOutlinedIcon },
   { path: OWNER_ROUTES[2], label: 'Ingresos', Icon: PaymentsOutlinedIcon },
   { path: OWNER_ROUTES[3], label: 'Usuarios', Icon: GroupOutlinedIcon },
   { path: OWNER_ROUTES[4], label: 'Actividad', Icon: HistoryOutlinedIcon },
-] as const
+]
 
 type Props = {
   pathname: string
@@ -51,17 +52,20 @@ export function OwnerShell({
           </div>
         </div>
         <nav className='owner-shell__nav' aria-label='Navegación principal'>
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.path}
-              type='button'
-              className={`owner-shell__nav-button${item.path === pathname ? ' is-active' : ''}`}
-              onClick={() => onNavigate(item.path)}
-            >
-              <item.Icon aria-hidden='true' />
-              <span className='owner-shell__nav-label label'>{item.label}</span>
-            </button>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.Icon
+            return (
+              <button
+                key={item.path}
+                type='button'
+                className={`owner-shell__nav-button${item.path === pathname ? ' is-active' : ''}`}
+                onClick={() => onNavigate(item.path)}
+              >
+                <Icon aria-hidden='true' />
+                <span className='owner-shell__nav-label label'>{item.label}</span>
+              </button>
+            )
+          })}
         </nav>
       </aside>
 
@@ -130,18 +134,21 @@ export function OwnerShell({
       </div>
 
       <nav className='owner-shell__bottom-nav' aria-label='Navegación principal móvil'>
-        {NAV_ITEMS.map((item) => (
-          <button
-            key={item.path}
-            type='button'
-            className={`owner-shell__bottom-nav-button${item.path === pathname ? ' is-active' : ''}`}
-            onClick={() => onNavigate(item.path)}
-            aria-current={item.path === pathname ? 'page' : undefined}
-          >
-            <item.Icon aria-hidden='true' className='owner-shell__bottom-nav-icon' />
-            <span className='owner-shell__bottom-nav-label'>{item.label}</span>
-          </button>
-        ))}
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.Icon
+          return (
+            <button
+              key={item.path}
+              type='button'
+              className={`owner-shell__bottom-nav-button${item.path === pathname ? ' is-active' : ''}`}
+              onClick={() => onNavigate(item.path)}
+              aria-current={item.path === pathname ? 'page' : undefined}
+            >
+              <Icon aria-hidden='true' className='owner-shell__bottom-nav-icon' />
+              <span className='owner-shell__bottom-nav-label'>{item.label}</span>
+            </button>
+          )
+        })}
       </nav>
     </div>
   )

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import AuthService from '../auth/api/auth-service'
 import type { PlatformProfile } from './api/platform-service'
-import PlatformService from './api/platform-service'
 import { useAuthStore } from '../auth/store/auth-store'
 import { useSessionRenewer } from '../auth/hooks/useSessionRenewer'
 import { SessionExpiryModal } from '../auth/components/SessionExpiryModal/SessionExpiryModal'
@@ -15,13 +14,6 @@ import { OwnerUsersPage } from './users/OwnerUsersPage/OwnerUsersPage'
 import { OwnerActivityPage } from './activity/OwnerActivityPage/OwnerActivityPage'
 import { OwnerShell } from './shell/OwnerShell/OwnerShell'
 import { isOwnerRoute } from './owner-routes'
-
-import { notify } from '../../shared/notify/notify'
-import {
-  PlaceholderText,
-  PlaceholderTitle,
-  PlaceholderWrap,
-} from './shell/OwnerPlaceholder/OwnerPlaceholder.styles'
 import {
   EMPTY_OWNER_PROFILE,
   ownerInitials,
@@ -32,20 +24,10 @@ import {
 import { OWNER_THEME_KEY, applyOwnerTheme, readOwnerTheme, type OwnerTheme } from './owner-theme'
 
 const authService = new AuthService()
-const platformService = new PlatformService()
 
 function normalizePath(pathname: string): string {
   const clean = pathname.replace(/\/+$/, '') || '/owner'
   return clean === '/owner/' ? '/owner' : clean
-}
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <PlaceholderWrap>
-      <PlaceholderTitle>{title}</PlaceholderTitle>
-      <PlaceholderText>Este módulo estará disponible en un siguiente slice.</PlaceholderText>
-    </PlaceholderWrap>
-  )
 }
 
 export function OwnerApp({
