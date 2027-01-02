@@ -1,163 +1,36 @@
-import { useEffect, useState } from 'react'
-import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
+﻿import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
 import DonutLargeOutlinedIcon from '@mui/icons-material/DonutLargeOutlined'
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined'
-import StackedBarChartOutlinedIcon from '@mui/icons-material/StackedBarChartOutlined'
-
-import PlatformService from '../../api/platform-service'
-import type {
-  PlatformTenantListItem,
-  PlatformTenantsFilters,
-  PlatformTenantsResponse,
-} from '../../api/platform-service'
+import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined'
 import { DataTable } from '../../../../shared/components/DataTable/DataTable'
 import { DatePicker } from '../../../../shared/components/DatePicker/DatePicker'
-import { notify } from '../../../../shared/notify/notify'
-import { validateDateRange } from '../../../../shared/utils/date'
-import { useGlobalLoadingStore } from '../../../../shared/state/loading-store'
+import { SearchInput } from '../../../../shared/components/SearchInput/SearchInput'
 import { ChipButton, LinkButton, PrimaryButton } from '../../../../styles/components/buttons.styles'
-import { TenantDetailModal } from '../../components/TenantDetailModal/TenantDetailModal'
-import { getTenantColumns, tenantStatusLabel } from '../tenants.columns'
 import { PageHeader } from '../../../../shared/components/PageHeader/PageHeader'
 import { OwnerChartCard } from '../../../../shared/components/OwnerChartCard/OwnerChartCard'
-import {
-  TENANT_DEFAULT_DRAFT,
-  TenantGroupedFilter,
-  type TenantDraftFilters,
-  type TenantSortValue,
-} from './TenantGroupedFilter'
+import { TenantGroupedFilter } from './TenantGroupedFilter'
+import { TenantDetailModal } from '../../components/TenantDetailModal/TenantDetailModal'
+import { getTenantColumns, tenantStatusLabel } from '../tenants.columns'
+import { useOwnerTenantsPage, type TenantFilterChip } from '../hooks/useOwnerTenantsPage'
 import './OwnerTenantsPage.css'
 
-const PAGE_SIZE = 10
-const platformService = new PlatformService()
-
-const SORT_TO_API: Record<TenantSortValue, PlatformTenantsFilters['sort']> = {
-  recent: 'recent',
-  oldest: 'oldest',
-  az: 'az',
-}
-
-function sameDraft(a: TenantDraftFilters, b: TenantDraftFilters) {
-  return (
-    a.search === b.search &&
-    a.sort === b.sort &&
-    a.from === b.from &&
-    a.to === b.to &&
-    a.statuses.join('|') === b.statuses.join('|') &&
-    a.plans.join('|') === b.plans.join('|') &&
-    a.businessTypes.join('|') === b.businessTypes.join('|')
-  )
-}
-
-function toApiFilters(filters: TenantDraftFilters, page: number): PlatformTenantsFilters {
-  return {
-    search: filters.search.trim() || undefined,
-    status: filters.statuses.length > 0 ? filters.statuses : undefined,
-    plan: filters.plans.length > 0 ? filters.plans : undefined,
-    businessType: filters.businessTypes.length > 0 ? filters.businessTypes : undefined,
-    from: filters.from ? new Date(`${filters.from}T00:00:00`).toISOString() : undefined,
-    to: filters.to ? new Date(`${filters.to}T23:59:59.999`).toISOString() : undefined,
-    sort: SORT_TO_API[filters.sort],
-    page,
-    pageSize: PAGE_SIZE,
-  }
-}
-
-const EMPTY_RESPONSE: PlatformTenantsResponse = {
-  items: [],
-  pagination: { page: 1, pageSize: PAGE_SIZE, totalItems: 0, totalPages: 1 },
-  charts: { byStatus: [], byPlan: [], byBusinessType: [] },
-}
-
-type ChipField = 'statuses' | 'plans' | 'businessTypes'
-
-type FilterChip = {
-  key: string
-  field: ChipField
-  value: string
-  label: string
-}
-
 export function OwnerTenantsPage() {
-  const [draft, setDraft] = useState<TenantDraftFilters>(TENANT_DEFAULT_DRAFT)
-  const [applied, setApplied] = useState<TenantDraftFilters>(TENANT_DEFAULT_DRAFT)
-  const [rejectedDateKey, setRejectedDateKey] = useState('')
-  const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState<PlatformTenantListItem | null>(null)
-  const [data, setData] = useState<PlatformTenantsResponse>(EMPTY_RESPONSE)
+  const {
+    draft,
+    setDraft,
+    data,
+    isLoading,
+    setPage,
+    selected,
+    setSelected,
+    incompleteRange,
+    applyDisabled,
+    applyFilters,
+    clearFilters,
+    removeChip,
+  } = useOwnerTenantsPage()
 
-  useEffect(() => {
-    let cancelled = false
-    let ended = false
-    const controller = new AbortController()
-    const loading = useGlobalLoadingStore.getState()
-    const finish = () => {
-      if (ended) return
-      ended = true
-      loading.end()
-    }
-    loading.begin()
-    platformService
-      .getTenants(toApiFilters(applied, page), controller.signal)
-      .then((response) => {
-        if (cancelled) return
-        setData(response)
-        if (response.pagination.page !== page) setPage(response.pagination.page)
-      })
-      .catch(() => {
-        if (cancelled || controller.signal.aborted) return
-        notify.error('No se pudieron cargar los tenants. Intenta de nuevo.')
-        setData(EMPTY_RESPONSE)
-      })
-      .finally(finish)
-
-    return () => {
-      cancelled = true
-      controller.abort()
-      finish()
-    }
-  }, [applied, page])
-
-  const dateKey = `${draft.from}|${draft.to}`
-  const incompleteRange = Boolean(draft.from) !== Boolean(draft.to)
-  const applyDisabled = sameDraft(draft, applied) || incompleteRange || dateKey === rejectedDateKey
-
-  const applyFilters = () => {
-    const error = validateDateRange(draft.from, draft.to)
-    if (error) {
-      setRejectedDateKey(dateKey)
-      notify.error(error)
-      return
-    }
-    setRejectedDateKey('')
-    setPage(1)
-    setApplied({ ...draft })
-  }
-
-  const clearFilters = () => {
-    setRejectedDateKey('')
-    setDraft(TENANT_DEFAULT_DRAFT)
-    setApplied(TENANT_DEFAULT_DRAFT)
-    setPage(1)
-  }
-
-  const removeChip = (field: ChipField, value?: string) => {
-    const next: TenantDraftFilters = {
-      ...draft,
-      statuses: [...draft.statuses],
-      plans: [...draft.plans],
-      businessTypes: [...draft.businessTypes],
-    }
-
-    if (field === 'statuses') next.statuses = next.statuses.filter((item) => item !== value)
-    if (field === 'plans') next.plans = next.plans.filter((item) => item !== value)
-    if (field === 'businessTypes')
-      next.businessTypes = next.businessTypes.filter((item) => item !== value)
-
-    setDraft(next)
-  }
-
-  const chips: FilterChip[] = []
+  const chips: TenantFilterChip[] = []
   draft.businessTypes.forEach((value) => {
     chips.push({
       key: `businessTypes-${value}`,
@@ -189,16 +62,16 @@ export function OwnerTenantsPage() {
         <DataTable
           title='Listado de tenants'
           icon={<StorefrontOutlinedIcon aria-hidden='true' />}
+          loading={isLoading}
           action={
             <LinkButton type='button' onClick={clearFilters}>
-              Limpiar filtros{' '}
+              Limpiar filtros
             </LinkButton>
           }
           toolbar={
             <div className='owner-tenants__filters'>
               <div className='owner-tenants__toolbar'>
-                <input
-                  className='owner-tenants__input'
+                <SearchInput
                   aria-label='Buscar por negocio o administrador'
                   value={draft.search}
                   onChange={(event) => setDraft({ ...draft, search: event.target.value })}
@@ -272,15 +145,15 @@ export function OwnerTenantsPage() {
         />
         <OwnerChartCard
           type='bar'
-          title='Tenants por rubro'
-          icon={<StackedBarChartOutlinedIcon fontSize='inherit' />}
+          title='Tenants por tipo de negocio'
+          icon={<CategoryOutlinedIcon fontSize='inherit' />}
           labels={data.charts.byBusinessType.map((item) => item.label)}
           values={data.charts.byBusinessType.map((item) => item.count)}
         />
       </div>
 
       {selected ? (
-        <TenantDetailModal tenant={selected} showActions onClose={() => setSelected(null)} />
+        <TenantDetailModal tenant={selected} onClose={() => setSelected(null)} showActions />
       ) : null}
     </section>
   )

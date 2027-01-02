@@ -30,6 +30,8 @@ El sistema MUST exponer lectura de usuarios de plataforma solo a identidad auten
 
 El endpoint MUST aceptar `search` (nombre o correo). La búsqueda efectiva MUST aplicarse solo cuando `search` tiene 3+ caracteres (trim); si tiene 1-2 caracteres se trata como sin búsqueda efectiva (no filtra por texto parcial). La paginación MUST recalcularse sobre el resultado filtrado. La UI MUST mostrar buscador, paginación y estado vacío cuando no hay resultados.
 
+Solo en este módulo (Usuarios por tenant), la UI MUST cachear por sesión de vista las páginas ya consultadas para la misma combinación `tenantId + search + pageSize`: al navegar a una página no consultada ejecuta endpoint; al volver/avanzar a una página ya consultada MUST mostrar datos guardados sin ejecutar endpoint. La caché se invalida al cambiar tenant, búsqueda efectiva o `pageSize`. Este comportamiento aplica solo aquí por bajo volumen/cambio esperado de usuarios por tenant.
+
 #### Scenario: Búsqueda por nombre o correo
 - GIVEN un tenant con usuarios
 - WHEN el owner busca con 3+ caracteres que coinciden por nombre o correo
@@ -84,6 +86,15 @@ Las respuestas MUST NOT exponer secretos, hashes, tokens, ni datos sensibles inn
 - GIVEN un usuario persistido con campos sensibles de identidad
 - WHEN el owner consulta directorio o historial
 - THEN la respuesta no incluye password hash, tokens, claims internos ni secretos
+
+### Requirement: Fechas en zona horaria local del usuario
+
+Todas las fechas/fechas-hora mostradas en este módulo MUST renderizarse en la zona horaria local del lugar/país donde se visualiza (zona horaria del navegador/usuario), no en UTC crudo ni en una zona fija del servidor.
+
+#### Scenario: Visualización de fechas
+- GIVEN un evento/fecha almacenada por el sistema
+- WHEN el owner la visualiza en `/owner/users` (alta, último acceso, suspensión, historial)
+- THEN la fecha/hora se muestra convertida a la zona horaria local del usuario
 
 ## MODIFIED Requirements
 

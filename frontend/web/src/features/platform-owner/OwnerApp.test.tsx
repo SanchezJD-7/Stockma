@@ -1,6 +1,7 @@
 ﻿import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { OwnerApp } from './OwnerApp'
+import { resetOwnerDashboardCache } from './dashboard/hooks/useOwnerDashboard'
 import { useAuthStore } from '../auth/store/auth-store'
 import { json, mockApi, restoreHttp } from '../../shared/http/http.testkit'
 
@@ -39,6 +40,7 @@ const dashboard = {
 }
 
 beforeEach(() => {
+  resetOwnerDashboardCache()
   localStorage.clear()
   document.documentElement.removeAttribute('data-theme')
   window.history.pushState({}, '', '/owner')
@@ -80,7 +82,7 @@ describe('OwnerApp shell', () => {
 
     expect(await screen.findByText('TENANTS TOTALES')).toBeTruthy()
     expect(screen.getByText('Acme')).toBeTruthy()
-    expect(screen.getByText('Sin actividad registrada hoy')).toBeTruthy()
+    expect(screen.getByText('Sin actividad registrada')).toBeTruthy()
   })
 
   it('cambia tema y lo persiste', async () => {

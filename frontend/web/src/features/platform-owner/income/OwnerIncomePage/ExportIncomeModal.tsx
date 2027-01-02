@@ -5,12 +5,12 @@ import PlatformService from '../../api/platform-service'
 import { ActionButton, ChipButton, LinkButton } from '../../../../styles/components/buttons.styles'
 import { Modal } from '../../../../shared/components/Modal/Modal'
 import { DatePicker } from '../../../../shared/components/DatePicker/DatePicker'
-import { validateDateRange } from '../../../../shared/utils/date'
+import { SearchInput } from '../../../../shared/components/SearchInput/SearchInput'
+import { TextInput } from '../../../../shared/components/TextInput/TextInput'
+import { useDateRangeGuard } from '../../../../shared/hooks/useDateRangeGuard'
 import {
   INCOME_DEFAULT_DRAFT,
-  INCOME_METHOD_LABEL,
-  INCOME_PERIOD_LABEL,
-  INCOME_STATUS_LABEL,
+  buildIncomeChips,
   toIncomeApiFilters,
   type IncomeDraftFilters,
   type IncomeFilterChip,
@@ -62,39 +62,15 @@ function buildDefaultFileName(draft: IncomeDraftFilters) {
   return `Report_${today}`
 }
 
-function buildChips(draft: IncomeDraftFilters): IncomeFilterChip[] {
-  const chips: IncomeFilterChip[] = []
-  draft.statuses.forEach((value) =>
-    chips.push({
-      key: `status-${value}`,
-      field: 'statuses',
-      value,
-      label: `Estado: ${INCOME_STATUS_LABEL[value]}`,
-    }),
-  )
-  draft.methods.forEach((value) =>
-    chips.push({
-      key: `method-${value}`,
-      field: 'methods',
-      value,
-      label: `Método: ${INCOME_METHOD_LABEL[value]}`,
-    }),
-  )
-  if (draft.period !== 'all')
-    chips.push({
-      key: `period-${draft.period}`,
-      field: 'period',
-      label: `Periodo: ${INCOME_PERIOD_LABEL[draft.period]}`,
-    })
-  return chips
-}
-
 export function ExportIncomeModal({ open, onClose, initialFilters }: Props) {
   const [draft, setDraft] = useState<IncomeDraftFilters>(initialFilters)
   const [format, setFormat] = useState<'csv' | 'pdf'>('csv')
   const [fileName, setFileName] = useState('')
   const [busy, setBusy] = useState(false)
-  const [rejectedDateKey, setRejectedDateKey] = useState('')
+  const { incompleteRange, isRejected, validate, clearRejected } = useDateRangeGuard(
+    draft.from,
+    draft.to,
+  )
 
   useEffect(() => {
     if (!open) return
@@ -106,8 +82,8 @@ export function ExportIncomeModal({ open, onClose, initialFilters }: Props) {
     setFormat('csv')
     setFileName('')
     setBusy(false)
-    setRejectedDateKey('')
-  }, [open, initialFilters])
+    clearRejected()
+  }, [open, initialFilters, clearRejected])
 
   const onDateFromChange = (value: string) =>
     setDraft((prev) => ({ ...prev, from: value, period: 'all' }))
@@ -131,18 +107,11 @@ export function ExportIncomeModal({ open, onClose, initialFilters }: Props) {
     setDraft(next)
   }
 
-  const dateKey = `${draft.from}|${draft.to}`
-  const incompleteRange = Boolean(draft.from) !== Boolean(draft.to)
-  const downloadDisabled = busy || incompleteRange || dateKey === rejectedDateKey
+  const downloadDisabled = busy || incompleteRange || isRejected
 
   const handleDownload = async () => {
     if (busy) return
-    const error = validateDateRange(draft.from, draft.to)
-    if (error) {
-      setRejectedDateKey(dateKey)
-      notify.error(error)
-      return
-    }
+    if (!validate()) return
     const safeName = normalizeFileName(fileName) || buildDefaultFileName(draft)
     setBusy(true)
     const loading = useGlobalLoadingStore.getState()
@@ -164,7 +133,7 @@ export function ExportIncomeModal({ open, onClose, initialFilters }: Props) {
     }
   }
 
-  const chips = buildChips(draft)
+  const chips = buildIncomeChips(draft)
 
   return (
     <Modal
@@ -196,8 +165,7 @@ export function ExportIncomeModal({ open, onClose, initialFilters }: Props) {
         </LinkButton>
       </div>
       <div className='owner-income__modal-filters'>
-        <input
-          className='owner-income__input'
+        <SearchInput
           aria-label='Buscar por tenant o referencia para exportar'
           value={draft.search}
           onChange={(event) => setDraft({ ...draft, search: event.target.value })}
@@ -262,8 +230,7 @@ export function ExportIncomeModal({ open, onClose, initialFilters }: Props) {
       <div className='owner-income__modal-label owner-income__modal-label--section'>
         Nombre del archivo
       </div>
-      <input
-        className='owner-income__input'
+      <TextInput
         aria-label='Nombre del archivo'
         value={fileName}
         onChange={(event) => setFileName(event.target.value)}

@@ -215,6 +215,34 @@ function PaymentMethodIcon({
   return <Icon className='owner-income__pay-generic-icon' aria-hidden='true' fontSize='small' />
 }
 
+export function buildIncomeChips(draft: IncomeDraftFilters): IncomeFilterChip[] {
+  const chips: IncomeFilterChip[] = []
+  draft.statuses.forEach((value) =>
+    chips.push({
+      key: `status-${value}`,
+      field: 'statuses',
+      value,
+      label: `Estado: ${INCOME_STATUS_LABEL[value]}`,
+    }),
+  )
+  draft.methods.forEach((value) =>
+    chips.push({
+      key: `method-${value}`,
+      field: 'methods',
+      value,
+      label: `Método: ${INCOME_METHOD_LABEL[value]}`,
+    }),
+  )
+  if (draft.period !== 'all') {
+    chips.push({
+      key: `period-${draft.period}`,
+      field: 'period',
+      label: `Periodo: ${INCOME_PERIOD_LABEL[draft.period]}`,
+    })
+  }
+  return chips
+}
+
 export function getIncomeColumns(): DataTableColumn<PlatformIncomeItem>[] {
   return [
     {

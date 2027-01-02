@@ -2,7 +2,7 @@
 
 namespace Stockma.Application.Platform.Users;
 
-public sealed record PlatformUsersResult(IReadOnlyList<PlatformUserListItemDto> Items, PlatformUsersPaginationDto Pagination);
+public sealed record PlatformUsersResult(IReadOnlyList<PlatformUserListItemDto> Items, PlatformPaginationDto Pagination);
 
 public sealed record PlatformUserListItemDto(
     Guid Id,
@@ -14,7 +14,5 @@ public sealed record PlatformUserListItemDto(
     DateTimeOffset? LastAccessAt,
     DateTimeOffset CreatedAt,
     DateTimeOffset? SuspendedAt);
-
-public sealed record PlatformUsersPaginationDto(int Page, int PageSize, int TotalItems, int TotalPages);
 
 public sealed record PlatformUsersFilter(Guid TenantId, string? Search, int Page, int PageSize);

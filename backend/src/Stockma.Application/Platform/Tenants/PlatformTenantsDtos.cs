@@ -2,7 +2,7 @@
 
 namespace Stockma.Application.Platform.Tenants;
 
-public sealed record PlatformTenantsResult(IReadOnlyList<PlatformTenantListItemDto> Items, PlatformTenantsPaginationDto Pagination, PlatformTenantsChartsDto Charts);
+public sealed record PlatformTenantsResult(IReadOnlyList<PlatformTenantListItemDto> Items, PlatformPaginationDto Pagination, PlatformTenantsChartsDto Charts);
 
 public sealed record PlatformTenantListItemDto(Guid Id, string Name, TenantStatus Status, string? Plan, string? BusinessType, PlatformTenantDetailsDto Details);
 
@@ -16,8 +16,6 @@ public sealed record PlatformTenantDetailsDto(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
     DateTimeOffset? LastActivityAt);
-
-public sealed record PlatformTenantsPaginationDto(int Page, int PageSize, int TotalItems, int TotalPages);
 
 public sealed record PlatformTenantsChartsDto(
     IReadOnlyList<PlatformTenantChartPointDto> ByStatus,

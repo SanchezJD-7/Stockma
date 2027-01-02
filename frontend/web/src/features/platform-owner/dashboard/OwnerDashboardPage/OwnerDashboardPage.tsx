@@ -1,29 +1,27 @@
 import { useState } from 'react'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
-import type { PlatformDashboard, RecentTenant } from '../../api/platform-service'
+import { activityIcon } from '../../activity/activity-icons'
+import type { RecentTenant } from '../../api/platform-service'
 import { DASHBOARD_STAT_CARDS, TENANT_COLUMNS } from '../../owner.constants'
 import { DataTable } from '../../../../shared/components/DataTable/DataTable'
 import { LinkButton } from '../../../../styles/components/buttons.styles'
 import { formatLongDateTime } from '../../../../shared/utils/date'
+import { paginate } from '../../../../shared/utils/pagination'
 import { TenantDetailModal } from '../../components/TenantDetailModal/TenantDetailModal'
 import { OwnerStatCards } from '../../components/OwnerStatCards/OwnerStatCards'
 import { PageHeader } from '../../../../shared/components/PageHeader/PageHeader'
+import { useOwnerDashboard } from '../hooks/useOwnerDashboard'
 import './OwnerDashboardPage.css'
 
 const PAGE_SIZE = 5
 
 type Props = {
-  dashboard: PlatformDashboard | null
   onNavigate: (path: string) => void
 }
 
-function paginate<T>(items: T[], page: number, size: number): T[] {
-  const start = (page - 1) * size
-  return items.slice(start, start + size)
-}
-
-export function OwnerDashboardPage({ dashboard, onNavigate }: Props) {
+export function OwnerDashboardPage({ onNavigate }: Props) {
+  const { dashboard } = useOwnerDashboard()
   const [tenantsPage, setTenantsPage] = useState(1)
   const [activityPage, setActivityPage] = useState(1)
   const [selectedTenant, setSelectedTenant] = useState<RecentTenant | null>(null)
@@ -87,8 +85,8 @@ export function OwnerDashboardPage({ dashboard, onNavigate }: Props) {
                   </LinkButton>
                 }
                 rows={activity}
-                rowKey={(item, index) => String((item as { id?: string }).id ?? index)}
-                emptyMessage='Sin actividad registrada hoy'
+                rowKey={(item) => item.id}
+                emptyMessage='Sin actividad registrada'
                 pagination={{
                   page: activityPage,
                   totalPages: activityTotalPages,
@@ -97,14 +95,22 @@ export function OwnerDashboardPage({ dashboard, onNavigate }: Props) {
                 renderRow={(item) => (
                   <div className='owner-dashboard__activity'>
                     <div className='owner-dashboard__activity-dot' aria-hidden='true'>
-                      <HistoryOutlinedIcon className='owner-dashboard__activity-icon' />
+                      <span className='owner-dashboard__activity-icon'>
+                        {activityIcon(item.icon)}
+                      </span>
                     </div>
                     <div>
                       <div className='owner-dashboard__activity-text'>
-                        {String((item as { action?: string }).action ?? 'Actividad')}
+                        {item.action}
+                        {item.tenantName ? (
+                          <span className='owner-dashboard__activity-tenant'>
+                            {' '}
+                            · {item.tenantName}
+                          </span>
+                        ) : null}
                       </div>
                       <div className='owner-dashboard__activity-time'>
-                        {formatLongDateTime((item as { at?: string }).at)}
+                        {formatLongDateTime(item.at)}
                       </div>
                     </div>
                   </div>

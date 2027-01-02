@@ -12,9 +12,11 @@ public class SetUserRoleCommandTests
     private readonly FakeUserAccounts accounts = new();
     private readonly FakeRefreshTokens refreshTokens = new();
     private readonly FakeTrustedDevices trustedDevices = new();
+    private readonly FakeTenantContext tenantContext = new(Guid.Parse("11111111-1111-1111-1111-111111111111"));
+    private readonly FakePlatformActivityRecorder activityRecorder = new();
 
     private SetUserRoleCommandHandler CreateHandler() =>
-        new(accounts, refreshTokens, trustedDevices, TimeProvider.System);
+        new(accounts, refreshTokens, trustedDevices, tenantContext, activityRecorder, TimeProvider.System);
 
     [Fact]
     public async Task SetRole_PromotesAMemberWithoutTouchingSessions()
@@ -116,5 +118,18 @@ public class SetUserRoleCommandTests
         result.Role.Should().Be(TenantRoles.Member);
         accounts.RoleSet.Should().BeNull("no hay nada que cambiar");
         refreshTokens.UserRevocations.Should().BeEmpty();
+        activityRecorder.Records.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task SetRole_RegistraActividadDePlataforma()
+    {
+        accounts.CurrentRole = TenantRoles.Member;
+
+        await CreateHandler().Handle(new SetUserRoleCommand(UserId, TenantRoles.TenantAdmin), default);
+
+        var record = activityRecorder.Records.Should().ContainSingle().Subject;
+        record.Action.Should().Be("Rol de usuario actualizado");
+        record.TenantId.Should().Be(tenantContext.TenantId);
     }
 }

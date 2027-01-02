@@ -87,47 +87,10 @@
 .owner-income__toolbar {
   display: grid;
   grid-template-columns:
-    minmax(220px, 1.4fr) minmax(170px, 0.9fr) minmax(180px, 1fr) minmax(180px, 1fr)
+    minmax(220px, 320px) minmax(170px, 0.9fr) minmax(180px, 1fr) minmax(180px, 1fr)
     auto auto;
   gap: 12px;
   align-items: end;
-}
-
-.owner-income__input {
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-  background: var(--owner-surface);
-  color: var(--owner-text);
-  border: 1px solid var(--owner-border);
-  padding: 0 12px;
-  border-radius: var(--radius-card);
-  font-size: var(--fs-13);
-  font-weight: 500;
-  font-family: inherit;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-
-.owner-income__input::placeholder {
-  color: var(--owner-muted);
-}
-
-.owner-income__input:hover {
-  border-color: var(--owner-border-strong);
-}
-
-.owner-income__input:focus {
-  outline: none;
-  border-color: var(--brand-teal);
-  box-shadow: var(--owner-focus-ring);
-}
-
-.owner-income__field-hint {
-  margin: 0;
-  font-size: var(--fs-12);
-  color: var(--owner-muted);
 }
 
 .owner-income__select {

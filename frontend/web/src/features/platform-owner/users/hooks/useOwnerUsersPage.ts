@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import PlatformService from '../../api/platform-service'
 import type { PlatformTenantListItem, PlatformUserListItem } from '../../api/platform-service'
 import { notify } from '../../../../shared/notify/notify'
@@ -27,6 +27,9 @@ export function useOwnerUsersPage() {
   const [page, setPage] = useState(1)
   const [users, setUsers] = useState<UsersResponseState>(EMPTY_USERS)
   const [selectedUser, setSelectedUser] = useState<PlatformUserListItem | null>(null)
+  const [loadingUsers, setLoadingUsers] = useState(true)
+  const [tenantsLoaded, setTenantsLoaded] = useState(false)
+  const usersPagesCacheRef = useRef(new Map<string, UsersResponseState>())
 
   useEffect(() => {
     let cancelled = false
@@ -53,7 +56,10 @@ export function useOwnerUsersPage() {
         setTenantOptions([])
         setSelectedTenantId('')
       })
-      .finally(() => loading.end())
+      .finally(() => {
+        if (!cancelled) setTenantsLoaded(true)
+        loading.end()
+      })
 
     return () => {
       cancelled = true
@@ -64,6 +70,15 @@ export function useOwnerUsersPage() {
   useEffect(() => {
     if (!selectedTenantId) {
       setUsers(EMPTY_USERS)
+      setLoadingUsers(!tenantsLoaded)
+      return
+    }
+
+    const cacheKey = `${selectedTenantId}::${appliedUserSearch.trim()}::${USERS_PAGE_SIZE}::${page}`
+    const cached = usersPagesCacheRef.current.get(cacheKey)
+    if (cached) {
+      setUsers(cached)
+      setLoadingUsers(false)
       return
     }
 
@@ -74,10 +89,12 @@ export function useOwnerUsersPage() {
     const finish = () => {
       if (ended) return
       ended = true
+      setLoadingUsers(false)
       loading.end()
     }
 
     loading.begin()
+    setLoadingUsers(true)
     platformService
       .getTenantUsers(
         {
@@ -90,6 +107,8 @@ export function useOwnerUsersPage() {
       )
       .then((response) => {
         if (cancelled) return
+        const responseKey = `${selectedTenantId}::${appliedUserSearch.trim()}::${USERS_PAGE_SIZE}::${response.pagination.page}`
+        usersPagesCacheRef.current.set(responseKey, response)
         setUsers(response)
         if (response.pagination.page !== page) setPage(response.pagination.page)
       })
@@ -105,7 +124,7 @@ export function useOwnerUsersPage() {
       controller.abort()
       finish()
     }
-  }, [selectedTenantId, appliedUserSearch, page])
+  }, [selectedTenantId, appliedUserSearch, page, tenantsLoaded])
 
   useEffect(() => {
     if (tenantSearch === tenantSearchApplied) return
@@ -118,15 +137,6 @@ export function useOwnerUsersPage() {
   function applyTenantSearch() {
     setTenantSearchApplied(tenantSearch)
   }
-
-  useEffect(() => {
-    if (userSearch === appliedUserSearch) return
-    const handle = window.setTimeout(() => {
-      setPage(1)
-      setAppliedUserSearch(userSearch)
-    }, 350)
-    return () => window.clearTimeout(handle)
-  }, [userSearch, appliedUserSearch])
 
   function applyUserSearch() {
     setPage(1)
@@ -155,9 +165,11 @@ export function useOwnerUsersPage() {
     setUserSearch,
     applyUserSearch,
     clearUserSearch,
+    appliedUserSearch,
     page,
     setPage,
     users,
+    loadingUsers,
     selectedUser,
     setSelectedUser,
   }

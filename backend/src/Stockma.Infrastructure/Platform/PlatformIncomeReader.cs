@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Stockma.Application.Platform;
 using Stockma.Application.Platform.Income;
 using Stockma.Domain.Enums;
+using Stockma.Infrastructure.Common;
 using Stockma.Infrastructure.Persistence;
 
 namespace Stockma.Infrastructure.Platform;
@@ -11,8 +13,7 @@ public sealed class PlatformIncomeReader(StockmaDbContext context) : IPlatformIn
 
     public async Task<PlatformIncomeResult> GetIncomeAsync(PlatformIncomeFilter filter, CancellationToken cancellationToken = default)
     {
-        var page = filter.Page < 1 ? 1 : filter.Page;
-        var pageSize = filter.PageSize is < 1 or > DefaultPageSize ? DefaultPageSize : filter.PageSize;
+        var (page, pageSize) = PlatformPaging.Normalize(filter.Page, filter.PageSize, DefaultPageSize, DefaultPageSize);
 
         var filteredPayments = BuildFilteredPayments(filter);
 
@@ -22,7 +23,7 @@ public sealed class PlatformIncomeReader(StockmaDbContext context) : IPlatformIn
             .ToListAsync(cancellationToken);
 
         var totalItems = statusGroups.Sum(x => x.Count);
-        var totalPages = totalItems == 0 ? 0 : (int)Math.Ceiling(totalItems / (double)pageSize);
+        var totalPages = PlatformPaging.TotalPages(totalItems, pageSize);
         if (totalPages > 0 && page > totalPages)
         {
             page = totalPages;
@@ -74,7 +75,7 @@ public sealed class PlatformIncomeReader(StockmaDbContext context) : IPlatformIn
                 MovementCount: totalItems),
             items,
             new PlatformIncomeChartsDto(evolution, byMethod, byStatus),
-            new PlatformIncomePaginationDto(page, pageSize, totalItems, totalPages));
+            new PlatformPaginationDto(page, pageSize, totalItems, totalPages));
     }
 
     public async Task<IReadOnlyList<PlatformIncomeItemDto>> GetIncomeExportRowsAsync(
@@ -119,7 +120,7 @@ public sealed class PlatformIncomeReader(StockmaDbContext context) : IPlatformIn
             return payments;
         }
 
-        var pattern = $"%{EscapeLike(filter.Search)}%";
+        var pattern = $"%{SqlLike.Escape(filter.Search)}%";
         return payments.Where(payment =>
             EF.Functions.ILike(payment.Reference, pattern) ||
             context.Tenants.AsNoTracking().Any(tenant =>
@@ -141,9 +142,4 @@ public sealed class PlatformIncomeReader(StockmaDbContext context) : IPlatformIn
                payment.Reference,
                payment.AmountCop,
                payment.Status);
-
-    private static string EscapeLike(string value) =>
-        value.Replace(@"\", @"\\", StringComparison.Ordinal)
-             .Replace("%", @"\%", StringComparison.Ordinal)
-             .Replace("_", @"\_", StringComparison.Ordinal);
 }

@@ -19,6 +19,8 @@ Módulo owner read-only para consultar usuarios por tenant. Extiende el patrón 
 | Listado | SQL paginado por `tenantId` + búsqueda (`ILIKE` en nombre/email) | Consistente con 007/008; sin cargar todo en memoria |
 | Búsqueda | Efectiva con `search.Trim().Length >= 3` sobre nombre o email | Consistencia con specs previas |
 | Paginación | `page` default 1, `pageSize` fijo/máximo 12 | Alineado al prototipo (12 por página) |
+| Cache de páginas (solo módulo Usuarios) | Cache en memoria de vista por `tenantId + search efectivo + pageSize`; no refetch al volver a página ya cargada | Bajo volumen esperado; invalida al cambiar tenant/búsqueda/pageSize |
+| Fechas | Render en zona horaria local del navegador/usuario | Regla global de visualización; backend mantiene timestamps fuente (UTC/offset) |
 | Selector tenant | Reusar `GET /api/platform/tenants` (lista existente) en frontend | Evita endpoint duplicado |
 | Historial endpoint | `GET /api/platform/users/{userId}/status-history` | Simple, lazy-load al abrir modal |
 | Orden | Nombre ASC, luego email ASC | Estable y predecible para directorio |

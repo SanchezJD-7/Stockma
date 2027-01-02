@@ -1,5 +1,6 @@
 using Stockma.Application.Common;
 using Stockma.Application.Identity;
+using Stockma.Application.Platform.Activity;
 using Stockma.Application.Identity.Queries;
 using Stockma.Application.Tenants;
 using Stockma.Domain.Entities;
@@ -484,4 +485,15 @@ public sealed class FakeTenantSettingsProvider(ITenantContext tenantContext) : I
 
     public Task<string?> GetCountryCodeAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(CountryCode);
+}
+
+
+public sealed class FakePlatformActivityRecorder : IPlatformActivityRecorder
+{
+    public List<PlatformActivityRecord> Records { get; } = [];
+    public Task RecordAsync(PlatformActivityRecord record, CancellationToken cancellationToken = default)
+    {
+        Records.Add(record);
+        return Task.CompletedTask;
+    }
 }

@@ -49,7 +49,9 @@ public class BootstrapAdminTests(PostgresFixture postgres) : IClassFixture<Postg
         var handler = new BootstrapAdminCommandHandler(
             scope.ServiceProvider.GetRequiredService<ITenantAccounts>(),
             scope.ServiceProvider.GetRequiredService<IUserAccounts>(),
-            scope.ServiceProvider.GetRequiredService<ITenantContext>());
+            scope.ServiceProvider.GetRequiredService<ITenantContext>(),
+            scope.ServiceProvider.GetRequiredService<Stockma.Application.Platform.Activity.IPlatformActivityRecorder>(),
+            scope.ServiceProvider.GetRequiredService<TimeProvider>());
 
         return await handler.Handle(new BootstrapAdminCommand(tenantId, email, Password, "+573001234567"), default);
     }

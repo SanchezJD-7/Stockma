@@ -16,8 +16,9 @@ public class BootstrapAdminCommandTests
     private readonly FakeUserAccounts accounts = new();
     private readonly FakeTenantAccounts tenants = new();
     private readonly FakeTenantContext tenantContext = new(Guid.NewGuid());
+    private readonly FakePlatformActivityRecorder activityRecorder = new();
 
-    private BootstrapAdminCommandHandler CreateHandler() => new(tenants, accounts, tenantContext);
+    private BootstrapAdminCommandHandler CreateHandler() => new(tenants, accounts, tenantContext, activityRecorder, TimeProvider.System);
 
     private static BootstrapAdminCommand Command() => new(TenantId, Email, Password, PhoneNumber);
 

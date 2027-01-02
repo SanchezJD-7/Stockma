@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Stockma.Application.Identity;
+using Stockma.Application.Platform;
 using Stockma.Application.Platform.Tenants;
-using Stockma.Infrastructure.Identity;
+using Stockma.Infrastructure.Common;
 using Stockma.Infrastructure.Persistence;
 
 namespace Stockma.Infrastructure.Platform;
@@ -12,8 +13,7 @@ public sealed class PlatformTenantDirectoryReader(StockmaDbContext context) : IP
 
     public async Task<PlatformTenantsResult> GetTenantsAsync(PlatformTenantsFilter filter, CancellationToken cancellationToken = default)
     {
-        var page = filter.Page < 1 ? 1 : filter.Page;
-        var pageSize = filter.PageSize is < 1 or > DefaultPageSize ? DefaultPageSize : filter.PageSize;
+        var (page, pageSize) = PlatformPaging.Normalize(filter.Page, filter.PageSize, DefaultPageSize, DefaultPageSize);
 
         var normalizedAdminRole = TenantRoles.TenantAdmin.ToUpperInvariant();
 
@@ -21,7 +21,7 @@ public sealed class PlatformTenantDirectoryReader(StockmaDbContext context) : IP
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
-            var pattern = $"%{EscapeLike(filter.Search)}%";
+            var pattern = $"%{SqlLike.Escape(filter.Search)}%";
             baseQuery = baseQuery.Where(t =>
                EF.Functions.ILike(t.Name, pattern) ||
                 context.Users.IgnoreQueryFilters().Any(u =>
@@ -59,7 +59,7 @@ public sealed class PlatformTenantDirectoryReader(StockmaDbContext context) : IP
         }
 
         var totalItems = await baseQuery.CountAsync(cancellationToken);
-        var totalPages = totalItems == 0 ? 0 : (int)Math.Ceiling(totalItems / (double)pageSize);
+        var totalPages = PlatformPaging.TotalPages(totalItems, pageSize);
         if (totalPages > 0 && page > totalPages)
         {
             page = totalPages;
@@ -114,7 +114,7 @@ public sealed class PlatformTenantDirectoryReader(StockmaDbContext context) : IP
 
         return new PlatformTenantsResult(
             items,
-            new PlatformTenantsPaginationDto(page, pageSize, totalItems, totalPages),
+            new PlatformPaginationDto(page, pageSize, totalItems, totalPages),
             new PlatformTenantsChartsDto(byStatus, byPlan, byBusinessType));
     }
 
@@ -132,9 +132,4 @@ public sealed class PlatformTenantDirectoryReader(StockmaDbContext context) : IP
             _ => query.OrderByDescending(t => t.CreatedAt)
         };
     }
-
-    private static string EscapeLike(string value) =>
-        value.Replace("\\", "\\\\", StringComparison.Ordinal)
-             .Replace("%", "\\%", StringComparison.Ordinal)
-             .Replace("_", "\\_", StringComparison.Ordinal);
 }

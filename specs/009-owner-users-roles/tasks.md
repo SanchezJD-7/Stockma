@@ -92,3 +92,8 @@ Chain strategy: stacked-to-main
 - [ ] **Sesiones/revocaci√≥n/2FA/bit√°cora completa**: diferido (Spec 5 pendientes).
 - [ ] **Auditor√≠a cross-m√≥dulo**: diferido; 009 solo historial de estado de usuario.
 - [ ] **LastAccessAt real completo**: si no existe se√±al confiable, dejar nullable y cerrar en pasada final.
+
+## Phase 6 - Ajuste solicitado
+- [x] 6.1 (Green) Cachear p·ginas ya consultadas en /owner/users (sin refetch al volver/avanzar a p·ginas ya cargadas; invalidar al cambiar tenant/b˙squeda efectiva/pageSize).
+- [ ] 6.2 (Green) Asegurar que todas las fechas del mÛdulo se muestren en zona horaria local del navegador/usuario.
+- [~] 6.3 (Test) Cubrir cache de paginaciÛn y formato de fecha local. (cache cubierto; falta formato fecha local)

@@ -97,17 +97,25 @@
 }
 
 .owner-dashboard__activity-dot {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--owner-surface-alt);
   color: var(--brand-teal);
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  border: 1px solid var(--owner-border);
 }
 
 .owner-dashboard__activity-icon {
-  width: 20px !important;
-  height: 20px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.owner-dashboard__activity-icon .MuiSvgIcon-root {
+  font-size: var(--fs-18);
 }
 
 .owner-dashboard__activity-text {
@@ -117,10 +125,15 @@
   line-height: 1.35;
 }
 
+.owner-dashboard__activity-tenant {
+  color: var(--owner-muted);
+  font-weight: 500;
+}
+
 .owner-dashboard__activity-time {
   font-size: var(--fs-12);
   color: var(--owner-muted);
-  margin-top: 2px;
+  margin-top: 4px;
   font-variant-numeric: tabular-nums;
 }
 

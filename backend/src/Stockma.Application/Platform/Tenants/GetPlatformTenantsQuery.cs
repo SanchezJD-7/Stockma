@@ -20,47 +20,20 @@ public sealed class GetPlatformTenantsQueryHandler(IPlatformTenantDirectoryReade
 
     public Task<PlatformTenantsResult> Handle(GetPlatformTenantsQuery request, CancellationToken cancellationToken)
     {
-        var search = Normalize(request.Search);
-        if (search is not null && search.Length < 3)
-        {
-            search = null;
-        }
+        var search = PlatformSearch.Normalize(request.Search);
 
+        var (page, pageSize) = PlatformPaging.Normalize(request.Page, request.PageSize, DefaultPageSize, DefaultPageSize);
         var filter = new PlatformTenantsFilter(
             Search: search,
-            Sort: Normalize(request.Sort),
-            BusinessTypes: NormalizeList(request.BusinessTypes),
+            Sort: PlatformSearch.Normalize(request.Sort, minLength: 1),
+            BusinessTypes: PlatformSearch.NormalizeList(request.BusinessTypes),
             Statuses: request.Statuses?.Distinct().ToArray() ?? [],
-            Plans: NormalizeList(request.Plans),
+            Plans: PlatformSearch.NormalizeList(request.Plans),
             From: request.From,
             To: request.To,
-            Page: request.Page < 1 ? 1 : request.Page,
-            PageSize: request.PageSize is < 1 or > DefaultPageSize ? DefaultPageSize : request.PageSize);
+            Page: page,
+            PageSize: pageSize);
 
         return reader.GetTenantsAsync(filter, cancellationToken);
-    }
-
-    private static string? Normalize(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return null;
-        }
-
-        return value.Trim();
-    }
-
-    private static IReadOnlyList<string> NormalizeList(IReadOnlyList<string>? values)
-    {
-        if (values is null || values.Count == 0)
-        {
-            return [];
-        }
-
-        return values
-            .Where(v => !string.IsNullOrWhiteSpace(v))
-            .Select(v => v.Trim())
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
     }
 }

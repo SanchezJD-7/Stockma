@@ -13,6 +13,8 @@
 
 .datepicker__trigger {
   width: 100%;
+  min-width: 0;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -20,9 +22,9 @@
   background: var(--owner-surface);
   color: var(--owner-text);
   border: 1px solid var(--owner-border);
-  padding: 10px 12px;
+  padding: 0 12px;
   border-radius: var(--radius-card);
-  font-size: var(--fs-13);
+  font-size: var(--fs-12);
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;

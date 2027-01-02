@@ -1,5 +1,6 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using Stockma.Application.Platform.Users;
+using Stockma.Application.Platform;
 using Stockma.Domain.Enums;
 using Stockma.Domain.Exceptions;
 
@@ -67,7 +68,7 @@ public class GetPlatformUsersQueryTests
                 null,
                 DateTimeOffset.UtcNow,
                 null)],
-            new PlatformUsersPaginationDto(1, 12, 1, 1));
+            new PlatformPaginationDto(1, 12, 1, 1));
 
         public Task<PlatformUsersResult> GetUsersAsync(PlatformUsersFilter filter, CancellationToken cancellationToken = default)
         {
