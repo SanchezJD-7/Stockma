@@ -106,8 +106,8 @@ export function DeviceOtpForm({
         {resendAvailableAt !== undefined && (
           <Hint>
             {resendInMs > 0
-              ? `¿No llegó el código? En ${formatClock(resendInMs)} puedes volver a iniciar sesión para pedir otro.`
-              : '¿No llegó el código? Vuelve a iniciar sesión para pedir otro.'}
+              ? `¿No llegó el código? En ${formatClock(resendInMs)} puedes volver a iniciar sesión para pedir otro`
+              : '¿No llegó el código? Vuelve a iniciar sesión para pedir otro'}
           </Hint>
         )}
         <ActionRow>
